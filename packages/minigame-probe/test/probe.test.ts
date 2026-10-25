@@ -83,6 +83,41 @@ describe('platform probe', () => {
     expect(probe.log[0]).toContain('登录 出错: fake failure');
   });
 
+  it('runs the unattended checks without opening share sheets', async () => {
+    const host = fakeHost('wechat');
+    const probe = startProbe({ platform: createMiniGamePlatform(host.api, 'wechat'), ctx: fakeCtx().ctx, width: 390, height: 844, onTap: () => {} });
+    const results = await probe.runAuto(500);
+    expect(results.map((r) => r.label)).toEqual(['屏幕与安全区', '启动参数', '存储读写', '震动', '登录', '预加载广告', '激励视频', '侧边栏（抖音）', '录屏开始/停止（抖音）']);
+    expect(results.every((r) => !r.timedOut && r.lines.length > 0)).toBe(true);
+    expect(results.find((r) => r.label === '存储读写')?.lines).toEqual(['存储: 写入、读回、删除都正常']);
+    expect(results.find((r) => r.label === '侧边栏（抖音）')?.lines).toEqual(['侧边栏: 这个平台没有']);
+    expect(host.calls.shareAppMessage).toBeUndefined();
+  });
+
+  it('posts the unattended results when built with a report address', async () => {
+    const out = await build({
+      entryPoints: [fileURLToPath(new URL('../src/main.ts', import.meta.url))],
+      bundle: true,
+      format: 'iife',
+      target: 'es2017',
+      write: false,
+      logLevel: 'silent',
+      define: { __PROBE_REPORT__: JSON.stringify('http://127.0.0.1:4318/report') },
+    });
+    const host = fakeHost('wechat');
+    const canvas = { width: 0, height: 0, getContext: () => fakeCtx().ctx };
+    const wx = { ...host.api, createCanvas: () => canvas, onTouchStart: () => {}, getSystemInfoSync: () => ({ SDKVersion: '3.8.0', platform: 'devtools', secret: 'x' }) };
+    const quiet = { log: () => {} };
+    runInNewContext(out.outputFiles[0].text, { wx, console: quiet, setTimeout, Date, JSON, Math, Promise, URLSearchParams, Object });
+    await new Promise((r) => setTimeout(r, 1200));
+    const sent = host.calls.request?.[0] as { url: string; method: string; data: { kind: string; system: object; results: { label: string }[] } };
+    expect(sent.url).toBe('http://127.0.0.1:4318/report');
+    expect(sent.method).toBe('POST');
+    expect(sent.data.kind).toBe('wechat');
+    expect(sent.data.system).toEqual({ SDKVersion: '3.8.0', platform: 'devtools' });
+    expect(sent.data.results).toHaveLength(9);
+  });
+
   it('boots the bundled game.js against a WeChat-like global', async () => {
     const out = await build({
       entryPoints: [fileURLToPath(new URL('../src/main.ts', import.meta.url))],

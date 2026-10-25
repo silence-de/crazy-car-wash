@@ -164,6 +164,18 @@ describe('WashCar', () => {
     for (const b of bugs) if (b.kind === 'ladybug') expect(b.dead === true || b.state === 'sit').toBe(true);
   });
 
+  it('shoos away ladybugs the player cannot reach', () => {
+    const wc = new WashCar(getGeometry('bus'), plan({ ladybugs: 3 }), 12);
+    const bugs = alive(wc, 'ladybug');
+    expect(bugs).toHaveLength(3);
+    const cut = [...bugs].sort((a, b) => a.y - b.y)[1].y;
+    expect(wc.shoo((_x, y) => y <= cut)).toBe(2);
+    expect(alive(wc, 'ladybug')).toHaveLength(1);
+    const gone = wc.takeEvents().filter((e) => e.type === 'removed');
+    expect(gone.map((e) => e.type === 'removed' && e.how)).toEqual(['away', 'away']);
+    expect(wc.shoo(() => true)).toBe(1);
+  });
+
   it('only polishes paint that is already washed', () => {
     const wc = new WashCar(getGeometry('convertible'), plan({ dull: true }), 12);
     expect(wc.dull).not.toBeNull();

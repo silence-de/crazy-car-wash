@@ -341,6 +341,22 @@ export class WashCar {
     this.events.push({ type: 'bugfly', x: o.x, y: o.y });
   }
 
+  /**
+   * Sends away for good every ladybug sitting, or about to land, where `unreachable` says the player
+   * cannot get at it (the part of a long vehicle that has already rolled out of the bay).
+   */
+  shoo(unreachable: (x: number, y: number) => boolean): number {
+    let n = 0;
+    for (const o of this.objects) {
+      if (o.dead || o.kind !== 'ladybug' || (o.state === 'fly' && !o.land)) continue;
+      const [x, y] = o.land ?? [o.x, o.y];
+      if (!unreachable(x, y)) continue;
+      this.kill(o, 'away');
+      n++;
+    }
+    return n;
+  }
+
   /** Shared by every tool: leaves get flicked away, ladybugs take off. */
   touchCritters(x: number, y: number, r: number, vx: number, vy: number, flickLeaves = true): void {
     for (const o of this.objects) {

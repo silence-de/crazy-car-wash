@@ -2,10 +2,14 @@
   "name": "@ccw/tools",
   "version": "0.1.0",
   "private": true,
-  "description": "开发工具：从网页原型烘焙车型几何数据、生成对照测试数据",
+  "description": "开发工具：从网页原型烘焙车型几何数据、生成对照测试数据、数值校准机器人",
   "type": "module",
   "scripts": {
-    "bake": "node bake-geometry.mjs"
+    "bake": "node bake-geometry.mjs",
+    "calibrate": "node run-ts.mjs src/calibrate.ts"
+  },
+  "dependencies": {
+    "@ccw/core": "0.1.0"
   },
   "devDependencies": {
     "playwright-core": "1.58.2"

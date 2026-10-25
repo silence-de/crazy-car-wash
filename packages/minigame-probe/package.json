@@ -5,7 +5,8 @@
   "description": "平台层探针：在微信 / 抖音开发者工具里逐项测试 @ccw/platform",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "report": "node serve-report.mjs"
   },
   "dependencies": {
     "@ccw/platform": "0.1.0"

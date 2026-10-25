@@ -10,11 +10,14 @@
     "packages/tools"
   ],
   "scripts": {
-    "typecheck": "tsc -p packages/core && tsc -p packages/core/tsconfig.test.json && tsc -p packages/platform && tsc -p packages/minigame-probe && tsc -p packages/minigame-probe/tsconfig.test.json",
+    "typecheck": "tsc -p packages/core && tsc -p packages/core/tsconfig.test.json && tsc -p packages/platform && tsc -p packages/minigame-probe && tsc -p packages/minigame-probe/tsconfig.test.json && tsc -p packages/tools",
     "test": "vitest run",
     "check": "npm run typecheck && npm run test",
-    "probe:build": "npm run build -w @ccw/minigame-probe",
-    "bake": "npm run bake -w @ccw/tools"
+    "probe:build": "npm run build -w @ccw/minigame-probe --",
+    "bake": "npm run bake -w @ccw/tools",
+    "calibrate": "npm run calibrate -w @ccw/tools --",
+    "balance": "npm run calibrate -- --players strong,human --seeds 5 --check",
+    "probe:report": "npm run report -w @ccw/minigame-probe --"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

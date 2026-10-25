@@ -22,3 +22,6 @@ packages/game/profiles/
 
 # generated copies of core / platform inside the Cocos project
 packages/game/assets/scripts/lib/
+
+# results the platform probe posts back from the developer tools
+packages/minigame-probe/reports/

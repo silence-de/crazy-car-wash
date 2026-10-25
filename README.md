@@ -69,9 +69,10 @@ Windows 上命令完全一样，在 PowerShell 或命令提示符里运行。
 npm install
 npm run check
 npm run probe:build
+npm run calibrate
 ```
 
-`npm run check` 跑类型检查和全部单测；`npm run probe:build` 构建平台层探针，可以导入微信 / 抖音开发者工具试用，步骤见 [`packages/minigame-probe/README.md`](packages/minigame-probe/README.md)。目录规划和移植进度见 [`docs/mini-game-port.md`](docs/mini-game-port.md)。
+`npm run check` 跑类型检查和全部单测；`npm run probe:build` 构建平台层探针，可以导入微信 / 抖音开发者工具试用，步骤见 [`packages/minigame-probe/README.md`](packages/minigame-probe/README.md)；`npm run calibrate` 让数值机器人从新存档连续打 10 天，看每天的收入和目标（十几秒），`npm run balance` 检查数值底线。目录规划和移植进度见 [`docs/mini-game-port.md`](docs/mini-game-port.md)。
 
 ## 文档
 
@@ -88,7 +89,7 @@ npm run probe:build
 ## 现在在哪一步
 
 - 网页原型 v0.3 已完成，在线试玩链接在 [`claude-demo/README.md`](claude-demo/README.md)。
-- 小游戏移植进入 M1（技术验证）：玩法核心的内容表、经济、存档、清洗模拟和平台层已完成，并用对照测试确认和原型一致；下一步是营业日和 Node 版数值模拟，以及 Cocos 工程。
+- 小游戏移植进入 M1（技术验证）：玩法核心（内容表、经济、存档、清洗模拟、营业日）和平台层已完成，并用对照测试确认和原型一致；Node 版数值机器人重跑了 v0.3 的校准。下一步是 Cocos 工程。
 
 ## 不在仓库里的
 

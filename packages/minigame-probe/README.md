@@ -24,6 +24,23 @@ npm run probe:build
 2. 填你的抖音小游戏 AppID。
 3. 编译和预览同上。
 
+## 自动测一遍（不用逐个点）
+
+开两个终端，都在仓库根目录：
+
+```bash
+npm run probe:report
+```
+
+```bash
+npm run probe:build -- --report http://127.0.0.1:4318/report
+```
+
+第一个终端等结果；第二个构建出带自动测试的探针。然后照上面的步骤在开发者工具里打开 `dist/wechat`（或 `dist/douyin`）。探针启动后会把不需要人操作的项目跑一遍（屏幕与安全区、启动参数、存储、震动、登录、广告、侧边栏和录屏检测；分享和打开侧边栏会弹面板，不自动跑），结果显示在屏幕上和开发者工具的控制台里，同时发回第一个终端，存成 `packages/minigame-probe/reports/平台-时间.json`。
+
+- 这依赖开发者工具里“不校验合法域名”（探针工程已经关掉了域名校验）。手机预览时 `127.0.0.1` 指的是手机自己，结果发不回来，看屏幕上的日志就行。
+- 微信开发者工具在“设置 → 安全设置”里打开“服务端口”以后，可以用命令行打开工程，整个过程不用碰界面：`/Applications/wechatwebdevtools.app/Contents/MacOS/cli open --project <dist/wechat 的绝对路径>`。
+
 ## 每个按钮应该看到什么
 
 | 按钮 | 微信 | 抖音 |

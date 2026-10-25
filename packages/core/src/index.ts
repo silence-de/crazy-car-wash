@@ -25,3 +25,4 @@ export * from './save/offline';
 export * from './events';
 
 export * from './sim';
+export * from './day';

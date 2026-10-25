@@ -26,18 +26,36 @@ const CREAM = '#FFF4DD';
 const LEMON = '#FFD35C';
 const MAX_LOG = 14;
 
+/** What one capability check wrote to the log during an unattended run. */
+export interface ProbeResult {
+  label: string;
+  lines: string[];
+  ms: number;
+  timedOut: boolean;
+}
+
 export interface Probe {
   log: string[];
   buttons: { label: string; x: number; y: number; w: number; h: number }[];
   tap(x: number, y: number): void;
+  /**
+   * Runs every check that needs no one at the screen (no share sheets, no opened sidebar), one after
+   * another, each given at most `timeoutMs`.
+   */
+  runAuto(timeoutMs?: number): Promise<ProbeResult[]>;
 }
+
+/** A button: label, what a tap does, and what an unattended run does (true: the same; omitted: skip). */
+type Action = [string, () => void | Promise<void>, (true | (() => void | Promise<void>))?];
 
 export function startProbe(env: ProbeEnv): Probe {
   const { platform: p, ctx, width, height } = env;
   const log: string[] = [];
   let lastVideo: string | null = null;
 
+  let capture: string[] | null = null;
   const write = (line: string): void => {
+    capture?.push(line);
     log.unshift(`${clock()} ${line}`);
     if (log.length > MAX_LOG) log.length = MAX_LOG;
     draw();
@@ -51,9 +69,9 @@ export function startProbe(env: ProbeEnv): Probe {
     }
   };
 
-  const actions: [string, () => void | Promise<void>][] = [
-    ['屏幕与安全区', () => show('屏幕', p.screen())],
-    ['启动参数', () => show('启动', p.launchInfo())],
+  const actions: Action[] = [
+    ['屏幕与安全区', () => show('屏幕', p.screen()), true],
+    ['启动参数', () => show('启动', p.launchInfo()), true],
     [
       '存储读写',
       () => {
@@ -64,6 +82,7 @@ export function startProbe(env: ProbeEnv): Probe {
         p.storage.remove(key);
         write(`存储: ${back === value && p.storage.get(key) === null ? '写入、读回、删除都正常' : `异常，读回 ${String(back)}`}`);
       },
+      true,
     ],
     [
       '震动',
@@ -71,16 +90,18 @@ export function startProbe(env: ProbeEnv): Probe {
         p.vibrate('medium');
         write('震动: 已调用（手机上才有感觉）');
       },
+      true,
     ],
-    ['登录', async () => show('登录', await p.login())],
+    ['登录', async () => show('登录', await p.login()), true],
     [
       '预加载广告',
       () => {
         p.preloadRewardedAd('timeUp');
         write('广告: 已开始预加载');
       },
+      true,
     ],
-    ['激励视频', async () => show('激励视频', await p.showRewardedAd('timeUp'))],
+    ['激励视频', async () => show('激励视频', await p.showRewardedAd('timeUp')), true],
     ['分享', async () => show('分享', await p.share({ title: '疯狂洗车行 · 平台层探针', query: 'from=probe' }))],
     [
       '侧边栏（抖音）',
@@ -90,6 +111,7 @@ export function startProbe(env: ProbeEnv): Probe {
         write(`侧边栏: ${ok ? '有入口，正在打开' : '这个宿主没有入口'}`);
         if (ok) show('打开侧边栏', await p.sidebar.open());
       },
+      async () => write(`侧边栏: ${p.sidebar ? ((await p.sidebar.available()) ? '有入口' : '这个宿主没有入口') : '这个平台没有'}`),
     ],
     [
       '录屏开始/停止（抖音）',
@@ -102,6 +124,14 @@ export function startProbe(env: ProbeEnv): Probe {
         }
         lastVideo = await r.stop();
         show('录屏结束', lastVideo);
+      },
+      async () => {
+        const r = p.recorder;
+        if (!r) return write('录屏: 这个平台没有');
+        r.start(30);
+        await new Promise((done) => setTimeout(done, 2000));
+        lastVideo = await r.stop();
+        show('录屏 2 秒', lastVideo);
       },
     ],
     [
@@ -167,13 +197,29 @@ export function startProbe(env: ProbeEnv): Probe {
     if (b) void b.run();
   };
 
+  const runAuto = async (timeoutMs = 4000): Promise<ProbeResult[]> => {
+    const results: ProbeResult[] = [];
+    for (const [label, run, auto] of actions) {
+      if (!auto) continue;
+      const lines: string[] = [];
+      capture = lines;
+      const t0 = Date.now();
+      const done = guard(label, auto === true ? run : auto)().then(() => false);
+      const timedOut = await Promise.race([done, new Promise<boolean>((r) => setTimeout(() => r(true), timeoutMs))]);
+      capture = null;
+      if (timedOut) write(`${label}: ${timeoutMs / 1000} 秒没有结果`);
+      results.push({ label, lines, ms: Date.now() - t0, timedOut });
+    }
+    return results;
+  };
+
   env.onTap(tap);
   p.onShow((info) => show('回到前台', info));
   p.onHide(() => write('切到后台'));
   p.setMenuShare(() => ({ title: '疯狂洗车行 · 平台层探针', query: 'from=menu' }));
   draw();
   write(`就绪：${p.kind}`);
-  return { log, buttons: buttons.map(({ label, x, y, w, h }) => ({ label, x, y, w, h })), tap };
+  return { log, buttons: buttons.map(({ label, x, y, w, h }) => ({ label, x, y, w, h })), tap, runAuto };
 }
 
 function clock(): string {
