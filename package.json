@@ -6,13 +6,15 @@
   "workspaces": [
     "packages/core",
     "packages/platform",
-    "packages/minigame-probe"
+    "packages/minigame-probe",
+    "packages/tools"
   ],
   "scripts": {
-    "typecheck": "tsc -p packages/core && tsc -p packages/platform && tsc -p packages/minigame-probe && tsc -p packages/minigame-probe/tsconfig.test.json",
+    "typecheck": "tsc -p packages/core && tsc -p packages/core/tsconfig.test.json && tsc -p packages/platform && tsc -p packages/minigame-probe && tsc -p packages/minigame-probe/tsconfig.test.json",
     "test": "vitest run",
     "check": "npm run typecheck && npm run test",
-    "probe:build": "npm run build -w @ccw/minigame-probe"
+    "probe:build": "npm run build -w @ccw/minigame-probe",
+    "bake": "npm run bake -w @ccw/tools"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

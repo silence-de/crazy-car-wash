@@ -23,3 +23,5 @@ export * from './save/rewards';
 export * from './save/offline';
 
 export * from './events';
+
+export * from './sim';
