@@ -91,7 +91,7 @@ export class UI {
         <button class="round-btn" data-act="settings" aria-label="设置">${ICON.gear}</button>
       </header>
       <div class="home-title">
-        <h1>泡泡湾洗车铺</h1>
+        <h1>疯狂洗车行</h1>
         <p data-hsub>小小洗车铺 · 第 1 天</p>
       </div>
       <div class="home-panel">
@@ -531,7 +531,7 @@ export function resultsHTML(r) {
 }
 
 export function levelUpHTML(level, cards) {
-  return `<div class="lvup"><div class="lv-burst">Lv.${level}</div><span class="kicker">店铺升级</span><h2>泡泡湾更有名了！</h2>
+  return `<div class="lvup"><div class="lv-burst">Lv.${level}</div><span class="kicker">店铺升级</span><h2>疯狂洗车行更有名了！</h2>
     <div class="unlock-cards">${cards
       .map((c) => `<div class="ucard">${c.img ? `<img src="${c.img}" alt=""/>` : `<span class="uic">${c.icon}</span>`}<b>${c.title}</b><small>${c.sub}</small></div>`)
       .join('')}</div>
@@ -639,7 +639,7 @@ export function offlineHTML(o, rate) {
 export function dayIntroHTML(day, event, plan, info) {
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const ch = plan.challenge;
-  return `<div class="dayintro"><span class="kicker">泡泡湾洗车铺</span><h2>第 ${day} 天${ch ? ' · 挑战日' : ''}</h2>
+  return `<div class="dayintro"><span class="kicker">疯狂洗车行</span><h2>第 ${day} 天${ch ? ' · 挑战日' : ''}</h2>
     ${ch ? `<div class="ev challenge"><span class="ev-ic">${ch.icon}</span><div><b>${ch.name}</b><small>${ch.desc}</small></div></div>` : ''}
     <div class="ev"><span class="ev-ic">${event.icon}</span><div><b>${event.name}</b><small>${event.desc}</small></div></div>
     ${plan.timed ? `<div class="goals"><div><small>营业时间</small><b>${mmss(plan.time)}</b></div><div><small>★ 达标</small><b>¥${fmtMoney(plan.stars[0])}</b></div><div><small>★★</small><b>¥${fmtMoney(plan.stars[1])}</b></div><div><small>★★★</small><b>¥${fmtMoney(plan.stars[2])}</b></div></div>` : ''}
@@ -704,7 +704,7 @@ const SAVE_HINT = CAN_DOWNLOAD ? '手机上长按图片即可保存。' : '手�
 export function shareHTML(url) {
   return `<div class="share"><span class="kicker">发给朋友看看这辆车有多脏</span><h2>炫耀图</h2><img class="share-img" src="${url}" alt="洗车前后对比图"/>
     <p class="share-note">${SAVE_HINT}正式版接入 <b>wx.shareAppMessage / tt.shareAppMessage</b>，一键分享到群聊或发抖音。</p>
-    <div class="btn-row"><button class="btn ghost" data-act="closeModal">关闭</button>${CAN_DOWNLOAD ? `<a class="btn primary" download="泡泡湾-洗车前后.png" href="${url}">保存图片</a>` : ''}</div></div>`;
+    <div class="btn-row"><button class="btn ghost" data-act="closeModal">关闭</button>${CAN_DOWNLOAD ? `<a class="btn primary" download="疯狂洗车行-洗车前后.png" href="${url}">保存图片</a>` : ''}</div></div>`;
 }
 
 export function adHTML() {

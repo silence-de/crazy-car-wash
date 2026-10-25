@@ -312,7 +312,7 @@ function makeShareCard(best) {
   x.stroke();
   x.fillStyle = '#23374D';
   x.font = '900 30px "PingFang SC",sans-serif';
-  x.fillText('泡泡湾洗车铺 · 来比比谁洗得快', W / 2, 986);
+  x.fillText('疯狂洗车行 · 来比比谁洗得快', W / 2, 986);
   return c.toDataURL('image/png');
 }
 

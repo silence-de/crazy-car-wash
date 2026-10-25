@@ -1,6 +1,6 @@
-# 泡泡湾洗车铺 · Claude Demo
+# 疯狂洗车行 · Claude Demo
 
-竖屏、单手、触控的「解压洗车 + 轻经营」可玩 Demo。和 `kimi-demo/`、`codex-demo/` 完全独立，不依赖任何图片、音频或字体文件：车辆、顾客、店面全部用 Canvas 程序化绘制，音效和背景音乐用 Web Audio 实时合成。
+竖屏、单手、触控的「解压洗车 + 轻经营」可玩 Demo（原名「泡泡湾洗车铺」，已统一更名为「疯狂洗车行」）。和 `kimi-demo/`、`codex-demo/` 完全独立，不依赖任何图片、音频或字体文件：车辆、顾客、店面全部用 Canvas 程序化绘制，音效和背景音乐用 Web Audio 实时合成。
 
 设计依据和对原规划的复核见 [`../docs/game-design-review-v0.2.md`](../docs/game-design-review-v0.2.md)；v0.3 的爽感、卡点、激励广告和多工位设计见 [`../docs/game-design-v0.3-juice-gates-bays.md`](../docs/game-design-v0.3-juice-gates-bays.md)；正式版（微信 / 抖音小游戏）的技术架构与路线见 [`../docs/tech-architecture-v1.md`](../docs/tech-architecture-v1.md)。
 
