@@ -10,15 +10,55 @@
 | [`docs/`](docs/) | 设计和技术文档 |
 | [`publishing/`](publishing/) | 上线手续：微信和抖音的上线清单、软著申请材料、隐私政策和自审自查报告模板、合伙协议模板 |
 
-## 运行原型
+## 在自己电脑上运行原型
+
+不想装环境的话，也可以等仓库主人在 claude.ai 分享页的分享菜单里开放访问，然后直接用手机打开在线试玩版（链接在 [`claude-demo/README.md`](claude-demo/README.md)）。
+
+### 1. 准备
+
+- **Node.js 22.12 或更高版本**：到 <https://nodejs.org/> 下载 LTS 版安装即可（20.x 的话要 20.19 以上，这是 Vite 7 的要求）。装好后在终端里运行 `node -v`，能看到版本号就行。npm 会随 Node.js 一起装好。
+- **仓库访问权限**：这是私有仓库，需要仓库主人在 Settings → Collaborators 邀请你，你在邮件或 GitHub 通知里接受邀请。
+- **Git**，或者图形界面的 GitHub Desktop。
+
+### 2. 下载代码
 
 ```bash
-cd claude-demo
+git clone https://github.com/silence-de/crazy-car-wash.git
+```
+
+第一次用 git 访问私有仓库时会要求登录 GitHub。不想用命令行的话，可以用 GitHub Desktop 克隆同一个地址。
+
+### 3. 安装并启动
+
+```bash
+cd crazy-car-wash/claude-demo
 npm install
 npm run dev
 ```
 
-然后打开 <http://127.0.0.1:5175/>。玩法说明、调试参数和打包方式见 [`claude-demo/README.md`](claude-demo/README.md)。
+终端里出现 `Local: http://127.0.0.1:5175/` 以后，用浏览器打开这个地址。要停止，在终端按 Ctrl+C。
+
+### 4. 怎么看效果最好
+
+- 电脑上会显示一个手机外框。按 F12 打开开发者工具，切到手机尺寸，更接近真实效果。
+- **用手机玩**：把启动命令换成 `npm run dev -- --host 0.0.0.0`，终端会多出一行 `Network: http://192.168.x.x:5175/`。手机连同一个 Wi‑Fi，打开这个地址。电脑防火墙弹出提示时选“允许”。
+- 第一次打开会直接进入第 1 天的教学。
+- **想快速看后面的内容**：在地址后面加 `?debug&speed=3`，例如 <http://127.0.0.1:5175/?debug&speed=3>。游戏以 3 倍速运行，左下角会出现加钱、加经验、直接洗完、结束当天等调试按钮。
+- 进度存在浏览器里。想从头玩，点调试按钮里的“重置”。
+- 美术图鉴：<http://127.0.0.1:5175/gallery.html>，能看到全部车型干净和脏的样子，以及动物顾客的表情。
+
+### 5. 常见问题
+
+| 现象 | 解决办法 |
+|---|---|
+| `npm install` 很慢或失败（国内网络） | 先运行 `npm config set registry https://registry.npmmirror.com`，再重新 `npm install` |
+| 提示 Node.js 版本太低 | 按第 1 步装新版 Node.js |
+| 提示端口 5175 被占用 | 关掉占用它的程序，或者换个端口：`npm run dev -- --port 5180` |
+| 手机打不开局域网地址 | 确认手机和电脑连的是同一个 Wi‑Fi，并允许了防火墙提示；公司或公共 Wi‑Fi 可能禁止设备之间互访 |
+
+Windows 上命令完全一样，在 PowerShell 或命令提示符里运行。
+
+更多玩法说明、调试参数和打包方式见 [`claude-demo/README.md`](claude-demo/README.md)。
 
 ## 文档
 
