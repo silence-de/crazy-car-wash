@@ -6,7 +6,8 @@
 
 | 目录 | 内容 |
 |---|---|
-| [`claude-demo/`](claude-demo/) | 可玩的网页原型（Vite + Canvas 2D，不依赖任何图片和音频文件）。玩法、数值和爽感都先在这里验证。游戏内标题还是工作名“泡泡湾洗车铺” |
+| [`claude-demo/`](claude-demo/) | 可玩的网页原型（Vite + Canvas 2D，不依赖任何图片和音频文件）。玩法、数值和爽感都先在这里验证 |
+| [`packages/`](packages/) | 小游戏正式版的代码（移植中）：玩法核心 `core`、平台层 `platform`（微信 / 抖音 / 网页）、平台层探针 `minigame-probe` |
 | [`docs/`](docs/) | 设计和技术文档 |
 | [`publishing/`](publishing/) | 上线手续：微信和抖音的上线清单、软著申请材料、隐私政策和自审自查报告模板、合伙协议模板 |
 
@@ -60,6 +61,18 @@ Windows 上命令完全一样，在 PowerShell 或命令提示符里运行。
 
 更多玩法说明、调试参数和打包方式见 [`claude-demo/README.md`](claude-demo/README.md)。
 
+## 小游戏代码（移植中）
+
+在仓库根目录运行（`npm install` 只需第一次）：
+
+```bash
+npm install
+npm run check
+npm run probe:build
+```
+
+`npm run check` 跑类型检查和全部单测；`npm run probe:build` 构建平台层探针，可以导入微信 / 抖音开发者工具试用，步骤见 [`packages/minigame-probe/README.md`](packages/minigame-probe/README.md)。目录规划和移植进度见 [`docs/mini-game-port.md`](docs/mini-game-port.md)。
+
 ## 文档
 
 | 文档 | 内容 |
@@ -68,13 +81,14 @@ Windows 上命令完全一样，在 PowerShell 或命令提示符里运行。
 | [`docs/game-design-review-v0.2.md`](docs/game-design-review-v0.2.md) | 规划复核和新的核心设计 |
 | [`docs/game-design-v0.3-juice-gates-bays.md`](docs/game-design-v0.3-juice-gates-bays.md) | 爽感、卡点、激励广告、多工位，附机器人校准数据 |
 | [`docs/tech-architecture-v1.md`](docs/tech-architecture-v1.md) | 正式版技术架构和分阶段路线（Cocos Creator 3.8 + TypeScript，2D） |
+| [`docs/mini-game-port.md`](docs/mini-game-port.md) | 小游戏移植：目录结构、原型代码的去处、M1 步骤和进度 |
 | [`publishing/README.md`](publishing/README.md) | 双端上线总览和已定的决策：个人主体、只做广告变现、软著登记方式、游戏名 |
 | [`publishing/tech-stack-evaluation.md`](publishing/tech-stack-evaluation.md) | 早先的另一份技术评估，按“3D + 实时联机”的设想写的，目前搁置 |
 
 ## 现在在哪一步
 
-- 网页原型 v0.3 已完成。在线试玩版是 claude.ai 的私有分享页，链接在 [`claude-demo/README.md`](claude-demo/README.md)。
-- 下一步是技术架构里的 M0（软著、开发者账号、域名备案）和 M1（Cocos 技术验证）。
+- 网页原型 v0.3 已完成，在线试玩链接在 [`claude-demo/README.md`](claude-demo/README.md)。
+- 小游戏移植进入 M1（技术验证）：玩法核心的内容表、经济、存档和平台层已完成并有单测；下一步是清洗模拟、营业日，以及 Cocos 工程。
 
 ## 不在仓库里的
 

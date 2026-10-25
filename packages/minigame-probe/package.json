@@ -1,0 +1,13 @@
+{
+  "name": "@ccw/minigame-probe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "平台层探针：在微信 / 抖音开发者工具里逐项测试 @ccw/platform",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@ccw/platform": "0.1.0"
+  }
+}

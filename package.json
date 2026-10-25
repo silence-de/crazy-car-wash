@@ -1,0 +1,26 @@
+{
+  "name": "crazy-car-wash",
+  "private": true,
+  "description": "疯狂洗车行：微信 / 抖音小游戏",
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/platform",
+    "packages/minigame-probe"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p packages/core && tsc -p packages/platform && tsc -p packages/minigame-probe && tsc -p packages/minigame-probe/tsconfig.test.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test",
+    "probe:build": "npm run build -w @ccw/minigame-probe"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "esbuild": "^0.25.12",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

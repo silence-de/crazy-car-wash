@@ -1,0 +1,12 @@
+{
+  "description": "疯狂洗车行 · 平台层探针（微信小游戏）",
+  "compileType": "game",
+  "appid": "touristappid",
+  "projectname": "ccw-platform-probe",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "minified": false
+  }
+}
