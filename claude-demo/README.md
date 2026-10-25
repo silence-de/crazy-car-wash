@@ -23,7 +23,9 @@ npm run build:single   # 额外生成 dist/bubble-bay.html，单文件 200 KB，
 npm run build:artifact # 生成 claude.ai 分享页用的版本 dist-artifact/bubble-bay.html（去掉下载按钮，不带 html/head 外壳）
 ```
 
-在线试玩版（claude.ai 分享页）：<https://claude.ai/artifact/9K1Zw2ZRzEh3UJe6fpFsaz>。默认只有你能打开，要在页面的分享菜单里开放后朋友才能访问。
+在线试玩（GitHub Pages，公开可直接打开）：<https://silence-de.github.io/crazy-car-wash-demo/>。单文件构建，内容与 `npm run build:single` 产物一致。
+
+另有一份 claude.ai 分享页：<https://claude.ai/artifact/9K1Zw2ZRzEh3UJe6fpFsaz>（旧名「泡泡湾洗车铺」版本，需在作者账号里更新）。默认只有你能打开，要在页面的分享菜单里开放后朋友才能访问。
 
 `gallery.html`（开发服务器下访问 `/gallery.html`）是美术图鉴：14 种车的干净 / 脏版本和 12 种动物顾客的 6 种表情。
 
