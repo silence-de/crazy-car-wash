@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>疯狂洗车行 V1.0 软件说明书</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; color: #23374D; }
+  .page {
+    width: 210mm; height: 297mm;
+    page-break-after: always;
+    padding: 14mm 16mm 12mm;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .page:last-child { page-break-after: auto; }
+  .hdr {
+    display: flex; justify-content: space-between;
+    font-size: 9pt; color: #5a6a7d;
+    border-bottom: 1px solid #c8d2dd; padding-bottom: 2mm; margin-bottom: 6mm;
+  }
+  .ftr {
+    position: absolute; bottom: 9mm; left: 16mm; right: 16mm;
+    text-align: center; font-size: 9pt; color: #5a6a7d;
+    border-top: 1px solid #c8d2dd; padding-top: 2mm;
+  }
+  h1 { font-size: 20pt; margin: 0 0 5mm; }
+  h2 { font-size: 15pt; margin: 0 0 4mm; color: #1b2b3d; }
+  h3 { font-size: 12pt; margin: 4mm 0 2mm; color: #1b2b3d; }
+  p, li { font-size: 10.5pt; line-height: 1.75; text-align: justify; }
+  ul, ol { padding-left: 6mm; margin: 2mm 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 3mm 0; }
+  th, td { border: 1px solid #b9c4d1; padding: 1.6mm 2.5mm; text-align: left; line-height: 1.5; }
+  th { background: #eef3f8; }
+  .shot { text-align: center; margin: 4mm 0; }
+  .shot img { width: 66mm; border: 1px solid #b9c4d1; border-radius: 3mm; }
+  .cap { font-size: 9pt; color: #5a6a7d; margin-top: 1.5mm; }
+  /* cover */
+  .cover { justify-content: center; align-items: center; text-align: center; }
+  .cover .title { font-size: 34pt; font-weight: 900; letter-spacing: 4px; margin-bottom: 6mm; }
+  .cover .sub { font-size: 16pt; color: #5a6a7d; margin-bottom: 26mm; }
+  .cover .meta { font-size: 12pt; line-height: 2.4; }
+  /* toc */
+  .toc-line { display: flex; font-size: 11.5pt; line-height: 2.5; }
+  .toc-line .dots { flex: 1; border-bottom: 1px dotted #8a94a6; margin: 0 2mm 1.6mm; }
+</style>
+</head>
+<body>
+
+<!-- 1 封面 -->
+<div class="page cover">
+  <div class="title">疯狂洗车行</div>
+  <div class="sub">软件说明书</div>
+  <div class="meta">
+    版本号：V1.0<br>
+    软件类型：休闲模拟经营游戏<br>
+    编制日期：2026 年 10 月
+  </div>
+  <div class="ftr">疯狂洗车行 V1.0 软件说明书</div>
+</div>
+
+<!-- 2 目录 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h1>目 录</h1>
+  <div class="toc-line"><span>1. 软件概述</span><span class="dots"></span><span>3</span></div>
+  <div class="toc-line"><span>2. 运行环境</span><span class="dots"></span><span>4</span></div>
+  <div class="toc-line"><span>3. 软件架构说明</span><span class="dots"></span><span>5</span></div>
+  <div class="toc-line"><span>4. 主要功能说明</span><span class="dots"></span><span>7</span></div>
+  <div class="toc-line"><span style="padding-left:6mm">4.1 店铺主页</span><span class="dots"></span><span>7</span></div>
+  <div class="toc-line"><span style="padding-left:6mm">4.2 接单与待洗车辆</span><span class="dots"></span><span>8</span></div>
+  <div class="toc-line"><span style="padding-left:6mm">4.3 洗车操作</span><span class="dots"></span><span>9</span></div>
+  <div class="toc-line"><span style="padding-left:6mm">4.4 完成交付</span><span class="dots"></span><span>10</span></div>
+  <div class="toc-line"><span style="padding-left:6mm">4.5 打烊结算</span><span class="dots"></span><span>11</span></div>
+  <div class="toc-line"><span style="padding-left:6mm">4.6 升级系统</span><span class="dots"></span><span>12</span></div>
+  <div class="toc-line"><span style="padding-left:6mm">4.7 图鉴收集</span><span class="dots"></span><span>13</span></div>
+  <div class="toc-line"><span style="padding-left:6mm">4.8 经营与成长系统</span><span class="dots"></span><span>14</span></div>
+  <div class="toc-line"><span>5. 操作说明</span><span class="dots"></span><span>15</span></div>
+  <div class="toc-line"><span>6. 其他说明</span><span class="dots"></span><span>16</span></div>
+  <div class="ftr">第 2 页</div>
+</div>
+
+<!-- 3 软件概述 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h2>1. 软件概述</h2>
+  <p>《疯狂洗车行》是一款竖屏、单手即可游玩的休闲洗车模拟经营游戏。玩家经营一家洗车铺，接待猫咪、狗狗、熊猫等十二种动物顾客，为十四种造型各异的车辆提供清洗服务：按住车身来回拖动，用水枪冲掉泥巴、用刮刀撕掉小广告、用泡沫软化鸟屎和油污、用抛光机把氧化车漆打亮，把满是污垢的车洗得闪闪发光，赚取车费和小费。</p>
+  <h3>1.1 功能定位</h3>
+  <ul>
+    <li>核心体验为「解压清洁」：污渍在手指下一块块碎裂、露出鲜亮车漆，配合金币爆出、连洗计数、超压爆发等即时反馈，获得短平快的爽感；</li>
+    <li>外围为轻经营循环：营业日限时收入目标、工具与店铺升级、多工位扩建、顾客排队与耐心管理、图鉴收集、每日任务与离线收益，构成中长期目标；</li>
+    <li>单局节奏短（一个营业日约两分钟），适合移动端碎片化游玩。</li>
+  </ul>
+  <h3>1.2 主要特色</h3>
+  <ul>
+    <li>全部美术（车辆、顾客、店面）由 Canvas 程序化绘制，无图片资源依赖；</li>
+    <li>全部音效与背景音乐由 Web Audio 实时合成，无音频资源依赖；</li>
+    <li>格子化污渍模型 + 噪声阈值遮罩，污渍呈碎块状剥落而非整体变淡；</li>
+    <li>每 5 天一个挑战日（泥巴越野赛、VIP 车队、暴雨夜），每日随机事件（雨后、落叶季、网红打卡日等）保持新鲜感。</li>
+  </ul>
+  <div class="ftr">第 3 页</div>
+</div>
+
+<!-- 4 运行环境 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h2>2. 运行环境</h2>
+  <h3>2.1 软件环境</h3>
+  <table>
+    <tr><th>项目</th><th>要求</th></tr>
+    <tr><td>操作系统</td><td>iOS 12+ / Android 8+ / Windows 10+ / macOS 11+</td></tr>
+    <tr><td>运行容器</td><td>支持 Canvas 2D 与 Web Audio API 的现代浏览器（Chrome、Safari、Edge、Firefox 最新版），或微信 / 抖音小游戏运行环境</td></tr>
+    <tr><td>开发与构建</td><td>Node.js 18+，Vite 7（仅开发期需要，产物为纯静态页面）</td></tr>
+    <tr><td>第三方依赖</td><td>运行时无任何第三方库依赖；无需联网、无需安装插件</td></tr>
+  </table>
+  <h3>2.2 硬件环境</h3>
+  <table>
+    <tr><th>项目</th><th>要求</th></tr>
+    <tr><td>屏幕</td><td>竖屏设计，建议逻辑分辨率 390×844 及以上；桌面浏览器会以手机外框形式居中显示</td></tr>
+    <tr><td>输入</td><td>触摸屏（首选）或鼠标 / 键盘</td></tr>
+    <tr><td>存储</td><td>浏览器 localStorage 约 50 KB（用于存档）</td></tr>
+  </table>
+  <h3>2.3 分发形态</h3>
+  <p>构建产物为纯静态 HTML / JS，可直接部署于任意静态服务器；也可打包为单文件 HTML（约 200 KB）直接发送打开；移植微信 / 抖音小游戏时，需在引擎层替换 DOM 界面并接入平台能力接口。</p>
+  <div class="ftr">第 4 页</div>
+</div>
+
+<!-- 5 架构 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h2>3. 软件架构说明</h2>
+  <p>软件采用原生 ES Module 模块化组织，无框架依赖。主循环为「固定时间步进更新 + requestAnimationFrame 渲染」，逻辑与渲染分离。各模块职责如下：</p>
+  <table>
+    <tr><th>源文件</th><th>职责</th></tr>
+    <tr><td>main.js</td><td>入口：画布与尺寸适配、屏幕切换、弹窗流程、输入分发、主循环、调试面板</td></tr>
+    <tr><td>config.js</td><td>全部数据与调参：车型、顾客、台词、工具、升级、等级解锁、随机事件、宝物、每日任务、营业日目标</td></tr>
+    <tr><td>util.js</td><td>通用工具：随机数、数值格式化、缓动函数等</td></tr>
+    <tr><td>save.js</td><td>存档读写（localStorage）、派生数值（工具强度、经济倍率）、每日任务、离线收益结算</td></tr>
+    <tr><td>audio.js</td><td>Web Audio 合成：全部音效、工具循环声、程序化背景音乐</td></tr>
+    <tr><td>home.js</td><td>店铺主页程序化插画（随等级与升级项目变化）</td></tr>
+    <tr><td>ui.js</td><td>DOM 界面：HUD、工具栏、顾客卡、排队区、提示、全部弹窗</td></tr>
+    <tr><td>wash.js</td><td>营业日核心：限时与目标、顾客到达与排队、多工位、工具作用、爆金币与连洗、道具、星级 / 小费 / 连击、超压、长车分段、结算</td></tr>
+    <tr><td>dirt.js</td><td>清洁核心：格子化污渍量 + 噪声阈值遮罩、泡沫 / 氧化层、离散污渍对象（小广告、鸟屎、油污、干泥块、落叶、瓢虫、宝物）、部位完成判定</td></tr>
+    <tr><td>carArt.js</td><td>14 种俯视角车辆的程序化绘制、部位划分、清洁轮廓</td></tr>
+    <tr><td>avatar.js</td><td>12 种动物顾客绘制：界面头像（6 种表情）与车内俯视头像</td></tr>
+    <tr><td>particles.js</td><td>粒子、飘字、弹跳后飞进钱包的金币</td></tr>
+  </table>
+  <div class="ftr">第 5 页</div>
+</div>
+
+<!-- 6 清洁核心原理 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h2>3.1 清洁系统原理</h2>
+  <p>清洁表现是本软件的核心技术点，其实现方式如下：</p>
+  <ol>
+    <li><b>格子化污渍量</b>：每辆车按 4 个车身单位划分逻辑格子，逐格记录泥巴、泡沫、氧化层的剩余量；</li>
+    <li><b>笔刷衰减</b>：玩家拖动时，笔刷按衰减半径减少覆盖范围内格子的污渍量；</li>
+    <li><b>噪声阈值遮罩</b>：显示时，将双线性插值后的剩余比例与一张预生成的噪声图比较阈值，生成遮罩——因此污渍是一块块碎掉、剥落，而不是整体变淡；</li>
+    <li><b>逻辑与画面同源</b>：部位（引擎盖、车顶、车窗等）是否完成按「还看得见的残留」判定，完成后统一清空残留；</li>
+    <li><b>防卡死兜底</b>：若剩少量找不到的薄层，在快洗完的车上持续擦拭 3.5 秒会自动扫净，保证不会卡在 99%。</li>
+  </ol>
+  <h3>3.2 表现与音频</h3>
+  <p>金币从泥中爆出后先弹跳、再沿曲线飞进钱包；整车洗净时播放白闪、震屏与金币爆发。音效（水枪、刷洗、收款、好评等）与背景音乐全部由 Web Audio 振荡器与噪声源实时合成，无需任何音频文件。</p>
+  <h3>3.3 数据持久化</h3>
+  <p>存档保存在浏览器 localStorage（键名 bubblebay.claude.v1），记录金币、等级、经验、升级项、图鉴收集、每日任务与上次离线时间；切换到后台时自动暂停并保存，重新打开时可结算离线收益。</p>
+  <div class="ftr">第 6 页</div>
+</div>
+
+<!-- 7 店铺主页 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h2>4. 主要功能说明</h2>
+  <h3>4.1 店铺主页</h3>
+  <p>主页展示随等级与升级项目变化的店铺插画，顶部为金币与等级经验条。中部预告下一级解锁内容；底部三个入口分别为「升级」「图鉴」「任务」。点击「开始营业」进入当天的洗车营业，按钮下方显示今日事件预报与收入目标。</p>
+  <div class="shot"><img src="../shots/01-home.png" alt="店铺主页"></div>
+  <div class="cap">图 4-1　店铺主页：店铺插画、等级进度、开始营业与功能入口</div>
+  <div class="ftr">第 7 页</div>
+</div>
+
+<!-- 8 接单与待洗车辆 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h3>4.2 接单与待洗车辆</h3>
+  <p>营业日开始后，动物顾客驾车到达并排队。顾客卡显示顾客头像、姓名、车型与台词；星级计时条随等待时间流逝，等太久的顾客会生气离开。车辆进场时覆盖灰褐色污垢膜，不同订单附带不同污渍：泥巴、小广告、鸟屎、油污、干泥块、落叶、氧化车漆等，部分车辆泥下还藏着硬币、顾客失物或收藏品。</p>
+  <div class="shot"><img src="../shots/04-wash-dirty.png" alt="待洗车辆"></div>
+  <div class="cap">图 4-2　营业画面：猫咪顾客送来一辆布满泥巴的车，底部为工具栏与部位进度</div>
+  <div class="ftr">第 8 页</div>
+</div>
+
+<!-- 9 洗车操作 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h3>4.3 洗车操作</h3>
+  <p>按住车身来回拖动，即可用当前工具清洗：水枪冲掉泥巴后露出鲜亮车漆；泥块要反复冲几遍才碎。清洗过程中金币不断从泥里蹦出并飞进钱包；手不停顿地洗会累积「连洗 ×N」计数，到达 20 / 50 / 100 等节点有额外奖励。持续清洗还会为「超压」充能，充满后自动进入 6 秒超压状态：水柱更粗、清洁更快、部位奖励翻倍。</p>
+  <p>底部工具栏可切换工具（水枪 / 刮刀 / 泡沫 / 抛光，随等级解锁）；下方部位芯片（轮胎、车窗、车顶、引擎盖、后备箱、车身）实时显示各部位完成情况。</p>
+  <div class="shot"><img src="../shots/05-wash-mid.png" alt="洗车中"></div>
+  <div class="cap">图 4-3　清洗进行中：刷痕处泥块碎裂、露出车漆，泥屑与金币飞溅</div>
+  <div class="ftr">第 9 页</div>
+</div>
+
+<!-- 10 完成交付 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h3>4.4 完成交付</h3>
+  <p>整车洗净后播放交付演出：白闪、震屏、三星评价与金币爆发，并结算车费与小费。星级由清洗速度决定：在标准时间内完成可获得三星；连续三星会提升小费。随后车辆驶离，下一位排队顾客进场。</p>
+  <div class="shot"><img src="../shots/06-wash-clean.png" alt="完成交付"></div>
+  <div class="cap">图 4-4　完美交付：三星评价、车费与小费结算、金币爆发</div>
+  <div class="ftr">第 10 页</div>
+</div>
+
+<!-- 11 打烊结算 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h3>4.5 打烊结算</h3>
+  <p>营业时间结束（或最后一位顾客离开）后进入打烊结算：按服务顾客数、三星好评数、最高连击、流失顾客统计当日表现，并给出车费、小费构成的收入明细；「今日最脏」板块展示当日最脏车辆洗前 / 洗后对比，可一键生成炫耀分享图；同时预告下一等级解锁内容。限时营业日（第 2 天起）未达收入目标时，可选择观看广告（演示）延长 30 秒、使用加时卡或收工重试，已赚收入保留。</p>
+  <div class="shot"><img src="../shots/07-settle.png" alt="打烊结算"></div>
+  <div class="cap">图 4-5　打烊结算：当日统计、收入明细、最脏车对比、升级预告</div>
+  <div class="ftr">第 11 页</div>
+</div>
+
+<!-- 12 升级系统 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h3>4.6 升级系统</h3>
+  <p>升级面板分「工具」「店铺」两栏。工具类升级直接强化清洗效率：扩口喷嘴（水柱更粗）、增压水泵（冲洗力度）、锋利刀片（刮除效率）、超压引擎（超压时长与充能）、大容量泡沫罐、高速抛光电机；店铺类升级改善经营：候车沙发（排队耐心）、咖啡角（小费）、霓虹招牌（车费）、鸭鸭学徒（离线收益并帮忙预冲洗）、第二 / 第三工位（多工位并行洗车）。升级价格随等级递增，未达解锁等级的项目显示解锁条件。</p>
+  <div class="shot"><img src="../shots/03-upgrades.png" alt="升级面板"></div>
+  <div class="cap">图 4-6　升级面板：工具与店铺两条成长线</div>
+  <div class="ftr">第 12 页</div>
+</div>
+
+<!-- 13 图鉴收集 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h3>4.7 图鉴收集</h3>
+  <p>图鉴分「车辆」「顾客」「宝物」三栏：洗过的车、接待过的顾客、从泥里挖到的宝物都会记录在册；未解锁条目以剪影和解锁等级提示。收集到达指定数量可领取里程碑奖励。宝物包括顾客失物（车钥匙、钻戒、发卡——归还可获得大额小费）与收藏品（橡皮小鸭、四叶草、小宝石等）。</p>
+  <div class="shot"><img src="../shots/02-album.png" alt="图鉴"></div>
+  <div class="cap">图 4-7　图鉴：车辆 / 顾客 / 宝物三栏收集与里程碑奖励</div>
+  <div class="ftr">第 13 页</div>
+</div>
+
+<!-- 14 经营系统 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h3>4.8 经营与成长系统</h3>
+  <ul>
+    <li><b>限时营业</b>：第 2 天起每天有营业时长与收入目标（一 / 二 / 三星三档），目标随天数与店铺水平动态调整；</li>
+    <li><b>挑战日</b>：每 5 天一个高强度挑战日——泥巴越野赛（更厚泥巴、更多干泥块）、VIP 车队（出手大方但没耐心）、暴雨夜（泥巴落叶满天飞、营业时间更短）；</li>
+    <li><b>随机事件</b>：每天有晴天、雨后、落叶季、鸟群过境、小广告突袭、周末、网红打卡日等事件，影响污渍构成与经济收益；</li>
+    <li><b>道具</b>：加时卡（营业 +30 秒）、泡泡炸弹（当前车辆洗掉大半）、超压瓶（立即进入超压）、安抚咖啡（排队耐心回满），由升级礼包赠送，用尽可观看广告（演示）领取；</li>
+    <li><b>多工位</b>：店铺可扩建第二、第三工位；未操作的工位由鸭鸭学徒自动预冲洗，只剩少量泥巴的车会在后台自动洗完结算；</li>
+    <li><b>每日任务与离线收益</b>：每日刷新的任务清单（洗车数、三星数、挖宝数等）提供额外奖励；雇佣学徒后离线期间也会持续产生收益。</li>
+  </ul>
+  <div class="ftr">第 14 页</div>
+</div>
+
+<!-- 15 操作说明 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h2>5. 操作说明</h2>
+  <p>游戏面向竖屏单手触控设计，全部操作均可通过触摸完成；桌面端可用鼠标与键盘等价操作。</p>
+  <table>
+    <tr><th>操作</th><th>触控</th><th>桌面端</th><th>说明</th></tr>
+    <tr><td>清洗车辆</td><td>按住车身来回拖动</td><td>按住鼠标左键拖动</td><td>用当前工具清洗笔刷覆盖的区域</td></tr>
+    <tr><td>切换工具</td><td>点击底部工具按钮</td><td>点击按钮或按数字键 1–4</td><td>水枪 / 刮刀 / 泡沫 / 抛光，随等级解锁</td></tr>
+    <tr><td>开始营业</td><td>点击「开始营业」按钮</td><td>同左</td><td>进入当天营业</td></tr>
+    <tr><td>切换工位</td><td>点击洗车区顶部工位标签</td><td>同左</td><td>解锁第二 / 第三工位后可用</td></tr>
+    <tr><td>使用道具</td><td>点击道具按钮</td><td>同左</td><td>加时卡 / 泡泡炸弹 / 超压瓶 / 安抚咖啡</td></tr>
+    <tr><td>暂停</td><td>点击右上角暂停按钮</td><td>Esc</td><td>打开暂停菜单；切到后台自动暂停</td></tr>
+    <tr><td>界面操作</td><td>点击按钮 / 标签</td><td>同左</td><td>升级、图鉴、任务、弹窗确认等</td></tr>
+  </table>
+  <p>新玩家首日会进入教学营业日：画面中央出现操作提示气泡，引导玩家按住车身拖动完成第一次清洗。</p>
+  <div class="ftr">第 15 页</div>
+</div>
+
+<!-- 16 其他说明 -->
+<div class="page">
+  <div class="hdr"><span>疯狂洗车行 V1.0</span><span>软件说明书</span></div>
+  <h2>6. 其他说明</h2>
+  <h3>6.1 存档与隐私</h3>
+  <p>全部进度仅保存在玩家本机浏览器 localStorage 中，软件不采集、不上传任何个人信息；清除浏览器数据会删除存档。</p>
+  <h3>6.2 音频</h3>
+  <p>音效与背景音乐为程序实时合成的轻量占位音频，无需下载音频资源；首次播放遵循浏览器自动播放策略，在第一次点击 / 触摸后解锁。</p>
+  <h3>6.3 性能</h3>
+  <p>游戏以 60 帧为目标：粒子、飘字、金币等对象全部对象池复用，单帧不分配新对象；污渍遮罩按车身分块缓存，仅在被刷洗的区域重绘。每辆新车生成纹理时可能有一次约 30–90 毫秒的过场卡顿，发生在换车动画期间，不影响游玩。</p>
+  <h3>6.4 兼容性说明</h3>
+  <p>本版本为浏览器验证版，界面使用 HTML/CSS 实现；移植微信 / 抖音小游戏平台时需在引擎层重做界面层，并接入平台登录、分享、激励视频、震动与音频接口。广告位均为演示实现，未接入任何广告 SDK。</p>
+  <div class="ftr">第 16 页</div>
+</div>
+
+</body>
+</html>

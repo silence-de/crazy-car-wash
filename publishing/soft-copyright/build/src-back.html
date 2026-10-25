@@ -1,0 +1,1623 @@
+<html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Menlo, "PingFang SC", monospace; }
+.page {
+  width: 210mm; height: 297mm;
+  page-break-after: always;
+  padding: 11mm 13mm 9mm;
+  display: flex; flex-direction: column;
+}
+.page:last-child { page-break-after: auto; }
+.hdr {
+  display: flex; justify-content: space-between;
+  font: bold 10.5pt/1 "PingFang SC", sans-serif;
+  border-bottom: 1.5px solid #23374D;
+  padding-bottom: 2.2mm; margin-bottom: 3mm;
+  color: #23374D;
+}
+pre {
+  flex: 1;
+  font: 9pt/1.42 Menlo, "PingFang SC", monospace;
+  white-space: pre;
+  color: #111;
+}
+.ftr {
+  border-top: 1px solid #999;
+  padding-top: 2mm;
+  text-align: center;
+  font: 9pt/1 "PingFang SC", sans-serif;
+  color: #23374D;
+}
+.ln { color: #8a94a6; }
+</style></head><body><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">    1  </span>      for (const s of [1, -1]) {
+<span class="ln">    2  </span>        ctx.fillRect(s &gt; 0 ? 7 : -19, -222, 12, 160);
+<span class="ln">    3  </span>        ctx.fillRect(s &gt; 0 ? 7 : -19, 114, 12, 110);
+<span class="ln">    4  </span>      }
+<span class="ln">    5  </span>      ctx.restore();
+<span class="ln">    6  </span>      sf(ctx, m.cockpit, &#x27;#E9D8BF&#x27;, 2.6);
+<span class="ln">    7  </span>      ctx.save();
+<span class="ln">    8  </span>      ctx.clip(m.cockpit);
+<span class="ln">    9  </span>      ctx.fillStyle = &#x27;#D6BE9C&#x27;;
+<span class="ln">   10  </span>      ctx.fillRect(-90, -60, 180, 22);
+<span class="ln">   11  </span>      ctx.restore();
+<span class="ln">   12  </span>      for (const sx of [-40, 40]) {
+<span class="ln">   13  </span>        const seat = roundRectPath(sx - 25, -26, 50, 62, 14);
+<span class="ln">   14  </span>        sf(ctx, seat, &#x27;#B9643F&#x27;, 2.4);
+<span class="ln">   15  </span>        ctx.fillStyle = &#x27;rgba(255,255,255,0.18)&#x27;;
+<span class="ln">   16  </span>        ctx.fillRect(sx - 17, -18, 8, 46);
+<span class="ln">   17  </span>      }
+<span class="ln">   18  </span>      const bench = roundRectPath(-72, 64, 144, 38, 14);
+<span class="ln">   19  </span>      sf(ctx, bench, &#x27;#B9643F&#x27;, 2.4);
+<span class="ln">   20  </span>      ctx.beginPath();
+<span class="ln">   21  </span>      ctx.arc(-40, -38, 15, 0, Math.PI * 2);
+<span class="ln">   22  </span>      ctx.lineWidth = 5;
+<span class="ln">   23  </span>      ctx.strokeStyle = &#x27;#2F3440&#x27;;
+<span class="ln">   24  </span>      ctx.stroke();
+<span class="ln">   25  </span>      // windscreen
+<span class="ln">   26  </span>      const ws = new Path2D();
+<span class="ln">   27  </span>      ws.moveTo(-88, -60);
+<span class="ln">   28  </span>      ws.quadraticCurveTo(0, -96, 88, -60);
+<span class="ln">   29  </span>      ws.lineTo(86, -46);
+<span class="ln">   30  </span>      ws.quadraticCurveTo(0, -78, -86, -46);
+<span class="ln">   31  </span>      ws.closePath();
+<span class="ln">   32  </span>      sf(ctx, ws, &#x27;#7EA3C4&#x27;, 2.4);
+<span class="ln">   33  </span>      ctx.fillStyle = &#x27;rgba(255,255,255,0.35)&#x27;;
+<span class="ln">   34  </span>      ctx.beginPath();
+<span class="ln">   35  </span>      ctx.moveTo(-60, -66);
+<span class="ln">   36  </span>      ctx.quadraticCurveTo(-20, -80, 10, -82);
+<span class="ln">   37  </span>      ctx.lineTo(10, -76);
+<span class="ln">   38  </span>      ctx.quadraticCurveTo(-20, -74, -58, -60);
+<span class="ln">   39  </span>      ctx.fill();
+<span class="ln">   40  </span>    },
+<span class="ln">   41  </span>    lights(ctx) {
+<span class="ln">   42  </span>      for (const s of [1, -1]) {
+<span class="ln">   43  </span>        lamp(ctx, s * 70, -200, 20, 7, HEAD, s * 0.35);
+<span class="ln">   44  </span>        lamp(ctx, s * 72, 204, 20, 6, TAIL, -s * 0.25);
+<span class="ln">   45  </span>      }
+<span class="ln">   46  </span>    },
+<span class="ln">   47  </span>    mirrorsY: -64,
+<span class="ln">   48  </span>    parts(m) {
+<span class="ln">   49  </span>      return [
+<span class="ln">   50  </span>        wheelPart(m),
+<span class="ln">   51  </span>        { id: &#x27;cockpit&#x27;, name: &#x27;座舱&#x27;, test: (x, y) =&gt; inPath(m.cockpit, x, y) }
+<span class="ln">   52  </span>  ,
+<span class="ln">   53  </span>        { id: &#x27;hood&#x27;, name: &#x27;引擎盖&#x27;, test: (x, y) =&gt; y &lt; -50 },
+<span class="ln">   54  </span>        { id: &#x27;trunk&#x27;, name: &#x27;后备箱&#x27;, test: (x, y) =&gt; y &gt; 112 },</pre><div class="ftr">第 1 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">   55  </span>        { id: &#x27;sides&#x27;, name: &#x27;车身&#x27;, test: () =&gt; true },
+<span class="ln">   56  </span>      ];
+<span class="ln">   57  </span>    },
+<span class="ln">   58  </span>  },
+<span class="ln">   59  </span>
+<span class="ln">   60  </span>  bus: {
+<span class="ln">   61  </span>    W: 232, L: 722,
+<span class="ln">   62  </span>    body: [[0, -360], [70, -358], [104, -350], [114, -332], [116, -300], [116, 3
+<span class="ln">   63  </span>  38], [113, 354], [94, 360], [0, 361]],
+<span class="ln">   64  </span>    wheels: [{ x: 110, y: -262, w: 30, h: 70 }, { x: 110, y: 236, w: 30, h: 70 }
+<span class="ln">   65  </span>  ],
+<span class="ln">   66  </span>    glass: [[0, -314], [92, -311], [109, -300], [110, -272], [110, 344], [103, 3
+<span class="ln">   67  </span>  52], [0, 354]],
+<span class="ln">   68  </span>    roof: [[0, -278], [96, -276], [104, -266], [104, 336], [98, 344], [0, 346]],
+<span class="ln">   69  </span>    driver: [-48, -292, 24],
+<span class="ln">   70  </span>    detail(ctx, m) {
+<span class="ln">   71  </span>      bumper(ctx, m, -363, -350, &#x27;#3A3F4B&#x27;);
+<span class="ln">   72  </span>      bumper(ctx, m, 350, 364, &#x27;#3A3F4B&#x27;);
+<span class="ln">   73  </span>      ctx.fillStyle = rgba(INK, 0.4);
+<span class="ln">   74  </span>      for (let i = -4; i &lt;= 4; i++) {
+<span class="ln">   75  </span>        ctx.fillRect(i * 14 - 2, -346, 4, 26);
+<span class="ln">   76  </span>      }
+<span class="ln">   77  </span>    },
+<span class="ln">   78  </span>    lights(ctx) {
+<span class="ln">   79  </span>      for (const s of [1, -1]) {
+<span class="ln">   80  </span>        lamp(ctx, s * 86, -350, 13, 7, HEAD);
+<span class="ln">   81  </span>        lamp(ctx, s * 100, 352, 9, 6, TAIL);
+<span class="ln">   82  </span>      }
+<span class="ln">   83  </span>    },
+<span class="ln">   84  </span>    top(ctx) {
+<span class="ln">   85  </span>      ctx.save();
+<span class="ln">   86  </span>      ctx.fillStyle = &#x27;#2E3440&#x27;;
+<span class="ln">   87  </span>      for (const s of [1, -1]) ctx.fillRect(s &gt; 0 ? 94 : -104, -266, 10, 600);
+<span class="ln">   88  </span>      ctx.restore();
+<span class="ln">   89  </span>      for (const y0 of [-170, 150]) {
+<span class="ln">   90  </span>        const p = roundRectPath(-30, y0, 60, 60, 8);
+<span class="ln">   91  </span>        sf(ctx, p, &#x27;#F2B228&#x27;, 2.6);
+<span class="ln">   92  </span>        ctx.strokeStyle = rgba(INK, 0.4);
+<span class="ln">   93  </span>        ctx.lineWidth = 2;
+<span class="ln">   94  </span>        ctx.strokeRect(-20, y0 + 10, 40, 40);
+<span class="ln">   95  </span>      }
+<span class="ln">   96  </span>      for (const [x, y] of [[-84, -264], [84, -264], [-84, 330], [84, 330]]) lam
+<span class="ln">   97  </span>  p(ctx, x, y, 8, 8, &#x27;#FF9F45&#x27;);
+<span class="ln">   98  </span>      text(ctx, &#x27;校车&#x27;, 0, -10, 64, rgba(INK, 0.85), 900);
+<span class="ln">   99  </span>      text(ctx, &#x27;SCHOOL BUS&#x27;, 0, 44, 17, rgba(INK, 0.6), 800);
+<span class="ln">  100  </span>    },
+<span class="ln">  101  </span>    mirrorsY: -330,
+<span class="ln">  102  </span>    mirrorOut: 24,
+<span class="ln">  103  </span>    parts(m) {
+<span class="ln">  104  </span>      return [
+<span class="ln">  105  </span>        wheelPart(m),
+<span class="ln">  106  </span>        glassPart(m),
+<span class="ln">  107  </span>        { id: &#x27;roofF&#x27;, name: &#x27;前车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) &amp;&amp; y
+<span class="ln">  108  </span>   &lt; -90 },</pre><div class="ftr">第 2 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  109  </span>        { id: &#x27;roofM&#x27;, name: &#x27;中车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) &amp;&amp; y
+<span class="ln">  110  </span>   &lt; 130 },
+<span class="ln">  111  </span>        { id: &#x27;roofB&#x27;, name: &#x27;后车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) },
+<span class="ln">  112  </span>        { id: &#x27;hood&#x27;, name: &#x27;车头&#x27;, test: (x, y) =&gt; y &lt; 0 },
+<span class="ln">  113  </span>        { id: &#x27;rear&#x27;, name: &#x27;车尾&#x27;, test: () =&gt; true },
+<span class="ln">  114  </span>      ];
+<span class="ln">  115  </span>    },
+<span class="ln">  116  </span>  },
+<span class="ln">  117  </span>
+<span class="ln">  118  </span>  vintage: {
+<span class="ln">  119  </span>    W: 214, L: 470,
+<span class="ln">  120  </span>    body: [[0, -235], [34, -233], [52, -226], [58, -208], [60, -150], [66, -100]
+<span class="ln">  121  </span>  , [78, -70], [82, -40], [82, 110], [80, 170], [72, 210], [54, 228], [28, 233],
+<span class="ln">  122  </span>   [0, 234]],
+<span class="ln">  123  </span>    extraMirror: [
+<span class="ln">  124  </span>      [[64, -206], [94, -196], [108, -166], [108, -122], [96, -98], [70, -94], [
+<span class="ln">  125  </span>  62, -150]],
+<span class="ln">  126  </span>      [[78, 112], [100, 122], [110, 150], [110, 192], [100, 214], [76, 218], [72
+<span class="ln">  127  </span>  , 160]],
+<span class="ln">  128  </span>    ],
+<span class="ln">  129  </span>    wheels: [],
+<span class="ln">  130  </span>    glass: [[0, -66], [62, -62], [76, -48], [78, -12], [78, 96], [70, 114], [0, 
+<span class="ln">  131  </span>  118]],
+<span class="ln">  132  </span>    roof: [[0, -36], [64, -34], [70, -24], [70, 88], [64, 98], [0, 100]],
+<span class="ln">  133  </span>    roofColor: &#x27;#F5ECDC&#x27;,
+<span class="ln">  134  </span>    driver: [-32, -48, 21],
+<span class="ln">  135  </span>    sil: [circlePts(0, 246, 27)],
+<span class="ln">  136  </span>    under(ctx) {
+<span class="ln">  137  </span>      const p = new Path2D();
+<span class="ln">  138  </span>      p.arc(0, 246, 27, 0, Math.PI * 2);
+<span class="ln">  139  </span>      sf(ctx, p, TIRE, 2.6);
+<span class="ln">  140  </span>      ctx.beginPath();
+<span class="ln">  141  </span>      ctx.arc(0, 246, 13, 0, Math.PI * 2);
+<span class="ln">  142  </span>      ctx.fillStyle = CHROME;
+<span class="ln">  143  </span>      ctx.fill();
+<span class="ln">  144  </span>      ctx.lineWidth = 2;
+<span class="ln">  145  </span>      ctx.strokeStyle = INK;
+<span class="ln">  146  </span>      ctx.stroke();
+<span class="ln">  147  </span>      for (const s of [1, -1]) {
+<span class="ln">  148  </span>        const rb = roundRectPath(s &gt; 0 ? 80 : -98, -98, 18, 214, 6);
+<span class="ln">  149  </span>        sf(ctx, rb, &#x27;#4A505C&#x27;, 2.4);
+<span class="ln">  150  </span>      }
+<span class="ln">  151  </span>    },
+<span class="ln">  152  </span>    detail(ctx) {
+<span class="ln">  153  </span>      ctx.strokeStyle = rgba(INK, 0.35);
+<span class="ln">  154  </span>      ctx.lineWidth = 2;
+<span class="ln">  155  </span>      ctx.beginPath();
+<span class="ln">  156  </span>      ctx.moveTo(0, -224);
+<span class="ln">  157  </span>      ctx.lineTo(0, -76);
+<span class="ln">  158  </span>      ctx.stroke();
+<span class="ln">  159  </span>      const grille = roundRectPath(-22, -240, 44, 12, 4);
+<span class="ln">  160  </span>      sf(ctx, grille, CHROME, 2.2);
+<span class="ln">  161  </span>      ctx.strokeStyle = rgba(INK, 0.5);
+<span class="ln">  162  </span>      ctx.lineWidth = 1.5;</pre><div class="ftr">第 3 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  163  </span>      for (let x = -16; x &lt;= 16; x += 6) {
+<span class="ln">  164  </span>        ctx.beginPath();
+<span class="ln">  165  </span>        ctx.moveTo(x, -239);
+<span class="ln">  166  </span>        ctx.lineTo(x, -229);
+<span class="ln">  167  </span>        ctx.stroke();
+<span class="ln">  168  </span>      }
+<span class="ln">  169  </span>    },
+<span class="ln">  170  </span>    lights(ctx) {
+<span class="ln">  171  </span>      for (const s of [1, -1]) {
+<span class="ln">  172  </span>        ctx.beginPath();
+<span class="ln">  173  </span>        ctx.arc(s * 86, -194, 15, 0, Math.PI * 2);
+<span class="ln">  174  </span>        ctx.fillStyle = CHROME;
+<span class="ln">  175  </span>        ctx.fill();
+<span class="ln">  176  </span>        ctx.lineWidth = 2.2;
+<span class="ln">  177  </span>        ctx.strokeStyle = INK;
+<span class="ln">  178  </span>        ctx.stroke();
+<span class="ln">  179  </span>        lamp(ctx, s * 86, -194, 10, 10, HEAD);
+<span class="ln">  180  </span>        lamp(ctx, s * 92, 206, 7, 7, TAIL);
+<span class="ln">  181  </span>      }
+<span class="ln">  182  </span>      const orn = new Path2D();
+<span class="ln">  183  </span>      orn.moveTo(0, -238);
+<span class="ln">  184  </span>      orn.lineTo(5, -226);
+<span class="ln">  185  </span>      orn.lineTo(0, -222);
+<span class="ln">  186  </span>      orn.lineTo(-5, -226);
+<span class="ln">  187  </span>      orn.closePath();
+<span class="ln">  188  </span>      sf(ctx, orn, CHROME, 1.6);
+<span class="ln">  189  </span>    },
+<span class="ln">  190  </span>    mirrorsY: -50,
+<span class="ln">  191  </span>    parts(m) {
+<span class="ln">  192  </span>      return [
+<span class="ln">  193  </span>        { id: &#x27;fenders&#x27;, name: &#x27;翼子板&#x27;, test: (x, y) =&gt; m.extraPaths.some((p) =
+<span class="ln">  194  </span>  &gt; inPath(p, x, y)) &amp;&amp; !inPath(m.body, x, y) },
+<span class="ln">  195  </span>        glassPart(m),
+<span class="ln">  196  </span>        { id: &#x27;roof&#x27;, name: &#x27;车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) },
+<span class="ln">  197  </span>        { id: &#x27;hood&#x27;, name: &#x27;长引擎盖&#x27;, test: (x, y) =&gt; y &lt; -66 },
+<span class="ln">  198  </span>        { id: &#x27;trunk&#x27;, name: &#x27;车尾&#x27;, test: (x, y) =&gt; y &gt; 118 },
+<span class="ln">  199  </span>        { id: &#x27;sides&#x27;, name: &#x27;车身&#x27;, test: () =&gt; true },
+<span class="ln">  200  </span>      ];
+<span class="ln">  201  </span>    },
+<span class="ln">  202  </span>  },
+<span class="ln">  203  </span>
+<span class="ln">  204  </span>  firetruck: {
+<span class="ln">  205  </span>    W: 232, L: 702,
+<span class="ln">  206  </span>    body: [[0, -350], [72, -348], [105, -340], [114, -322], [116, -290], [116, 3
+<span class="ln">  207  </span>  30], [113, 344], [96, 350], [0, 351]],
+<span class="ln">  208  </span>    wheels: [{ x: 110, y: -250, w: 30, h: 70 }, { x: 110, y: 190, w: 30, h: 64 }
+<span class="ln">  209  </span>  , { x: 110, y: 266, w: 30, h: 64 }],
+<span class="ln">  210  </span>    glass: [[0, -314], [92, -310], [108, -298], [110, -266], [110, -208], [102, 
+<span class="ln">  211  </span>  -198], [0, -196]],
+<span class="ln">  212  </span>    roof: [[0, -278], [96, -276], [103, -266], [103, -216], [96, -208], [0, -206
+<span class="ln">  213  </span>  ]],
+<span class="ln">  214  </span>    driver: [-46, -292, 24],
+<span class="ln">  215  </span>    detail(ctx, m) {
+<span class="ln">  216  </span>      bumper(ctx, m, -354, -340, CHROME);</pre><div class="ftr">第 4 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  217  </span>      ctx.save();
+<span class="ln">  218  </span>      ctx.clip(m.body);
+<span class="ln">  219  </span>      ctx.strokeStyle = rgba(INK, 0.35);
+<span class="ln">  220  </span>      ctx.lineWidth = 2.2;
+<span class="ln">  221  </span>      for (const s of [1, -1]) {
+<span class="ln">  222  </span>        for (let y = -170; y &lt; 330; y += 84) {
+<span class="ln">  223  </span>          ctx.strokeRect(s &gt; 0 ? 82 : -112, y, 30, 74);
+<span class="ln">  224  </span>          ctx.fillStyle = rgba(&#x27;#FFFFFF&#x27;, 0.5);
+<span class="ln">  225  </span>          ctx.fillRect(s &gt; 0 ? 92 : -102, y + 30, 10, 14);
+<span class="ln">  226  </span>        }
+<span class="ln">  227  </span>      }
+<span class="ln">  228  </span>      ctx.fillStyle = shade(m.colors.paint, -0.14);
+<span class="ln">  229  </span>      ctx.fillRect(-74, -186, 148, 530);
+<span class="ln">  230  </span>      ctx.restore();
+<span class="ln">  231  </span>    },
+<span class="ln">  232  </span>    lights(ctx) {
+<span class="ln">  233  </span>      for (const s of [1, -1]) {
+<span class="ln">  234  </span>        lamp(ctx, s * 86, -340, 14, 7, HEAD);
+<span class="ln">  235  </span>        lamp(ctx, s * 102, 342, 8, 6, TAIL);
+<span class="ln">  236  </span>      }
+<span class="ln">  237  </span>    },
+<span class="ln">  238  </span>    top(ctx) {
+<span class="ln">  239  </span>      const bar = roundRectPath(-64, -272, 128, 18, 8);
+<span class="ln">  240  </span>      sf(ctx, bar, &#x27;#FFFFFF&#x27;, 2.4);
+<span class="ln">  241  </span>      for (let i = 0; i &lt; 6; i++) {
+<span class="ln">  242  </span>        ctx.fillStyle = i % 2 ? &#x27;#FFFFFF&#x27; : &#x27;#FF4D5A&#x27;;
+<span class="ln">  243  </span>        roundRect(ctx, -60 + i * 20.5, -269, 18, 12, 4);
+<span class="ln">  244  </span>        ctx.fill();
+<span class="ln">  245  </span>      }
+<span class="ln">  246  </span>      ctx.lineCap = &#x27;round&#x27;;
+<span class="ln">  247  </span>      for (const x of [-46, 46]) {
+<span class="ln">  248  </span>        ctx.strokeStyle = INK;
+<span class="ln">  249  </span>        ctx.lineWidth = 12;
+<span class="ln">  250  </span>        ctx.beginPath();
+<span class="ln">  251  </span>        ctx.moveTo(x, -192);
+<span class="ln">  252  </span>        ctx.lineTo(x, 334);
+<span class="ln">  253  </span>        ctx.stroke();
+<span class="ln">  254  </span>        ctx.strokeStyle = &#x27;#E3E8EE&#x27;;
+<span class="ln">  255  </span>        ctx.lineWidth = 8;
+<span class="ln">  256  </span>        ctx.stroke();
+<span class="ln">  257  </span>      }
+<span class="ln">  258  </span>      for (let y = -180; y &lt;= 326; y += 30) {
+<span class="ln">  259  </span>        ctx.strokeStyle = INK;
+<span class="ln">  260  </span>        ctx.lineWidth = 7;
+<span class="ln">  261  </span>        ctx.beginPath();
+<span class="ln">  262  </span>        ctx.moveTo(-46, y);
+<span class="ln">  263  </span>        ctx.lineTo(46, y);
+<span class="ln">  264  </span>        ctx.stroke();
+<span class="ln">  265  </span>        ctx.strokeStyle = &#x27;#C9D1DA&#x27;;
+<span class="ln">  266  </span>        ctx.lineWidth = 3.5;
+<span class="ln">  267  </span>        ctx.stroke();
+<span class="ln">  268  </span>      }
+<span class="ln">  269  </span>      const reel = new Path2D();
+<span class="ln">  270  </span>      reel.arc(84, 302, 22, 0, Math.PI * 2);</pre><div class="ftr">第 5 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  271  </span>      sf(ctx, reel, &#x27;#F5F2EA&#x27;, 2.4);
+<span class="ln">  272  </span>      ctx.strokeStyle = &#x27;#C9B48E&#x27;;
+<span class="ln">  273  </span>      ctx.lineWidth = 3;
+<span class="ln">  274  </span>      for (const r of [6, 11, 16]) {
+<span class="ln">  275  </span>        ctx.beginPath();
+<span class="ln">  276  </span>        ctx.arc(84, 302, r, 0, Math.PI * 2);
+<span class="ln">  277  </span>        ctx.stroke();
+<span class="ln">  278  </span>      }
+<span class="ln">  279  </span>    },
+<span class="ln">  280  </span>    mirrorsY: -318,
+<span class="ln">  281  </span>    mirrorOut: 22,
+<span class="ln">  282  </span>    parts(m) {
+<span class="ln">  283  </span>      return [
+<span class="ln">  284  </span>        wheelPart(m),
+<span class="ln">  285  </span>        glassPart(m),
+<span class="ln">  286  </span>        { id: &#x27;cab&#x27;, name: &#x27;驾驶室&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) },
+<span class="ln">  287  </span>        { id: &#x27;hood&#x27;, name: &#x27;车头&#x27;, test: (x, y) =&gt; y &lt; -300 },
+<span class="ln">  288  </span>        { id: &#x27;ladder&#x27;, name: &#x27;云梯&#x27;, test: (x, y) =&gt; Math.abs(x) &lt; 64 &amp;&amp; y &gt; -1
+<span class="ln">  289  </span>  96 },
+<span class="ln">  290  </span>        { id: &#x27;boxes&#x27;, name: &#x27;储物舱&#x27;, test: () =&gt; true },
+<span class="ln">  291  </span>      ];
+<span class="ln">  292  </span>    },
+<span class="ln">  293  </span>  },
+<span class="ln">  294  </span>
+<span class="ln">  295  </span>  limo: {
+<span class="ln">  296  </span>    W: 212, L: 640,
+<span class="ln">  297  </span>    body: [[0, -320], [56, -317], [86, -307], [101, -286], [105, -242], [104, -1
+<span class="ln">  298  </span>  00], [104, 200], [105, 250], [101, 292], [88, 310], [58, 318], [0, 320]],
+<span class="ln">  299  </span>    wheels: [{ x: 100, y: -215, w: 26, h: 60 }, { x: 100, y: 228, w: 26, h: 60 }
+<span class="ln">  300  </span>  ],
+<span class="ln">  301  </span>    glass: [[0, -188], [68, -181], [89, -162], [93, -124], [93, 198], [87, 230],
+<span class="ln">  302  </span>   [64, 244], [0, 248]],
+<span class="ln">  303  </span>    roof: [[0, -152], [74, -148], [82, -135], [83, 186], [77, 210], [0, 214]],
+<span class="ln">  304  </span>    driver: [-36, -160, 22],
+<span class="ln">  305  </span>    detail(ctx, m) {
+<span class="ln">  306  </span>      bumper(ctx, m, -323, -310, CHROME);
+<span class="ln">  307  </span>      bumper(ctx, m, 308, 323, CHROME);
+<span class="ln">  308  </span>      ctx.save();
+<span class="ln">  309  </span>      ctx.clip(m.body);
+<span class="ln">  310  </span>      ctx.strokeStyle = rgba(&#x27;#FFFFFF&#x27;, 0.45);
+<span class="ln">  311  </span>      ctx.lineWidth = 2;
+<span class="ln">  312  </span>      for (const s of [1, -1]) {
+<span class="ln">  313  </span>        ctx.beginPath();
+<span class="ln">  314  </span>        ctx.moveTo(s * 100, -240);
+<span class="ln">  315  </span>        ctx.lineTo(s * 100, 250);
+<span class="ln">  316  </span>        ctx.stroke();
+<span class="ln">  317  </span>      }
+<span class="ln">  318  </span>      ctx.restore();
+<span class="ln">  319  </span>    },
+<span class="ln">  320  </span>    lights(ctx) {
+<span class="ln">  321  </span>      for (const s of [1, -1]) {
+<span class="ln">  322  </span>        lamp(ctx, s * 66, -302, 22, 8, HEAD, s * 0.18);
+<span class="ln">  323  </span>        lamp(ctx, s * 70, 306, 20, 6, TAIL, -s * 0.12);
+<span class="ln">  324  </span>      }</pre><div class="ftr">第 6 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  325  </span>    },
+<span class="ln">  326  </span>    top(ctx, m) {
+<span class="ln">  327  </span>      ctx.save();
+<span class="ln">  328  </span>      ctx.clip(m.glass);
+<span class="ln">  329  </span>      ctx.strokeStyle = INK;
+<span class="ln">  330  </span>      ctx.lineWidth = 6;
+<span class="ln">  331  </span>      for (const y of [-70, 30, 120]) {
+<span class="ln">  332  </span>        for (const s of [1, -1]) {
+<span class="ln">  333  </span>          ctx.beginPath();
+<span class="ln">  334  </span>          ctx.moveTo(s * 80, y);
+<span class="ln">  335  </span>          ctx.lineTo(s * 100, y);
+<span class="ln">  336  </span>          ctx.stroke();
+<span class="ln">  337  </span>        }
+<span class="ln">  338  </span>      }
+<span class="ln">  339  </span>      ctx.restore();
+<span class="ln">  340  </span>      const sun = roundRectPath(-38, -60, 76, 92, 14);
+<span class="ln">  341  </span>      sf(ctx, sun, &#x27;#6E8FB0&#x27;, 2.4);
+<span class="ln">  342  </span>      glassStreaks(ctx, sun, -60, 32, 40);
+<span class="ln">  343  </span>    },
+<span class="ln">  344  </span>    mirrorsY: -170,
+<span class="ln">  345  </span>    parts(m) {
+<span class="ln">  346  </span>      return [
+<span class="ln">  347  </span>        wheelPart(m),
+<span class="ln">  348  </span>        glassPart(m),
+<span class="ln">  349  </span>        { id: &#x27;roofF&#x27;, name: &#x27;前车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) &amp;&amp; y
+<span class="ln">  350  </span>   &lt; 20 },
+<span class="ln">  351  </span>        { id: &#x27;roofB&#x27;, name: &#x27;后车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) },
+<span class="ln">  352  </span>        { id: &#x27;hood&#x27;, name: &#x27;引擎盖&#x27;, test: (x, y) =&gt; y &lt; -188 },
+<span class="ln">  353  </span>        { id: &#x27;trunk&#x27;, name: &#x27;后备箱&#x27;, test: (x, y) =&gt; y &gt; 248 },
+<span class="ln">  354  </span>        { id: &#x27;sides&#x27;, name: &#x27;车身&#x27;, test: () =&gt; true },
+<span class="ln">  355  </span>      ];
+<span class="ln">  356  </span>    },
+<span class="ln">  357  </span>  },
+<span class="ln">  358  </span>
+<span class="ln">  359  </span>  tractor: {
+<span class="ln">  360  </span>    W: 244, L: 430,
+<span class="ln">  361  </span>    body: [[0, -215], [30, -213], [43, -203], [47, -180], [48, -70], [52, -48], 
+<span class="ln">  362  </span>  [68, -40], [74, -24], [74, 170], [68, 186], [0, 190]],
+<span class="ln">  363  </span>    extraMirror: [[[76, 40], [102, 38], [116, 54], [118, 140], [104, 154], [76, 
+<span class="ln">  364  </span>  150]]],
+<span class="ln">  365  </span>    wheels: [{ x: 66, y: -150, w: 24, h: 54 }, { x: 103, y: 96, w: 46, h: 136, b
+<span class="ln">  366  </span>  ig: true }],
+<span class="ln">  367  </span>    open: true,
+<span class="ln">  368  </span>    driver: [0, 104, 22],
+<span class="ln">  369  </span>    detail(ctx, m) {
+<span class="ln">  370  </span>      ctx.fillStyle = rgba(INK, 0.4);
+<span class="ln">  371  </span>      for (let y = -200; y &lt; -80; y += 12) ctx.fillRect(-30, y, 60, 4);
+<span class="ln">  372  </span>      const ex = new Path2D();
+<span class="ln">  373  </span>      ex.arc(24, -128, 8, 0, Math.PI * 2);
+<span class="ln">  374  </span>      sf(ctx, ex, &#x27;#3A3F4B&#x27;, 2.2);
+<span class="ln">  375  </span>      ctx.beginPath();
+<span class="ln">  376  </span>      ctx.arc(24, -128, 4, 0, Math.PI * 2);
+<span class="ln">  377  </span>      ctx.fillStyle = &#x27;#111&#x27;;
+<span class="ln">  378  </span>      ctx.fill();</pre><div class="ftr">第 7 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  379  </span>      const deck = roundRectPath(-60, -10, 120, 180, 14);
+<span class="ln">  380  </span>      sf(ctx, deck, &#x27;#4D5563&#x27;, 2.4);
+<span class="ln">  381  </span>      ctx.save();
+<span class="ln">  382  </span>      ctx.clip(deck);
+<span class="ln">  383  </span>      ctx.fillStyle = &#x27;#5F6878&#x27;;
+<span class="ln">  384  </span>      for (let x = -56; x &lt; 60; x += 16) ctx.fillRect(x, -10, 6, 180);
+<span class="ln">  385  </span>      ctx.restore();
+<span class="ln">  386  </span>      ctx.lineWidth = 6;
+<span class="ln">  387  </span>      ctx.strokeStyle = &#x27;#2F3440&#x27;;
+<span class="ln">  388  </span>      ctx.beginPath();
+<span class="ln">  389  </span>      ctx.moveTo(0, 60);
+<span class="ln">  390  </span>      ctx.lineTo(0, 30);
+<span class="ln">  391  </span>      ctx.stroke();
+<span class="ln">  392  </span>      ctx.beginPath();
+<span class="ln">  393  </span>      ctx.arc(0, 42, 18, 0, Math.PI * 2);
+<span class="ln">  394  </span>      ctx.stroke();
+<span class="ln">  395  </span>      const seat = roundRectPath(-28, 92, 56, 46, 14);
+<span class="ln">  396  </span>      sf(ctx, seat, &#x27;#2F3440&#x27;, 2.4);
+<span class="ln">  397  </span>      const back = roundRectPath(-30, 132, 60, 14, 6);
+<span class="ln">  398  </span>      sf(ctx, back, &#x27;#2F3440&#x27;, 2.2);
+<span class="ln">  399  </span>    },
+<span class="ln">  400  </span>    lights(ctx) {
+<span class="ln">  401  </span>      for (const s of [1, -1]) lamp(ctx, s * 26, -206, 9, 6, HEAD);
+<span class="ln">  402  </span>      for (const s of [1, -1]) lamp(ctx, s * 64, 184, 7, 5, TAIL);
+<span class="ln">  403  </span>    },
+<span class="ln">  404  </span>    parts(m) {
+<span class="ln">  405  </span>      return [
+<span class="ln">  406  </span>        wheelPart(m, &#x27;大轮胎&#x27;),
+<span class="ln">  407  </span>        { id: &#x27;fenders&#x27;, name: &#x27;挡泥板&#x27;, test: (x, y) =&gt; m.extraPaths.some((p) =
+<span class="ln">  408  </span>  &gt; inPath(p, x, y)) },
+<span class="ln">  409  </span>        { id: &#x27;hood&#x27;, name: &#x27;引擎盖&#x27;, test: (x, y) =&gt; y &lt; -44 },
+<span class="ln">  410  </span>        { id: &#x27;deck&#x27;, name: &#x27;驾驶台&#x27;, test: () =&gt; true },
+<span class="ln">  411  </span>      ];
+<span class="ln">  412  </span>    },
+<span class="ln">  413  </span>  },
+<span class="ln">  414  </span>};
+<span class="ln">  415  </span>
+<span class="ln">  416  </span>function roundRectPathPts(x, y, w, h, r) {
+<span class="ln">  417  </span>  return { rect: [x, y, w, h, r] };
+<span class="ln">  418  </span>}
+<span class="ln">  419  </span>function circlePts(x, y, r) {
+<span class="ln">  420  </span>  return { circle: [x, y, r] };
+<span class="ln">  421  </span>}
+<span class="ln">  422  </span>function shapeToPath(s) {
+<span class="ln">  423  </span>  if (s.rect) return roundRectPath(...s.rect);
+<span class="ln">  424  </span>  if (s.circle) {
+<span class="ln">  425  </span>    const p = new Path2D();
+<span class="ln">  426  </span>    p.arc(s.circle[0], s.circle[1], s.circle[2], 0, Math.PI * 2);
+<span class="ln">  427  </span>    return p;
+<span class="ln">  428  </span>  }
+<span class="ln">  429  </span>  return smoothClosedPath(s);
+<span class="ln">  430  </span>}
+<span class="ln">  431  </span>
+<span class="ln">  432  </span>function wheelPart(m, name = &#x27;轮胎&#x27;) {</pre><div class="ftr">第 8 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  433  </span>  return {
+<span class="ln">  434  </span>    id: &#x27;wheels&#x27;,
+<span class="ln">  435  </span>    name,
+<span class="ln">  436  </span>    test: (x, y) =&gt; m.wheelRects.some((r) =&gt; inRect(r, x, y)) &amp;&amp; !inPath(m.body,
+<span class="ln">  437  </span>   x, y) &amp;&amp; !m.extraPaths.some((p) =&gt; inPath(p, x, y)),
+<span class="ln">  438  </span>  };
+<span class="ln">  439  </span>}
+<span class="ln">  440  </span>function glassPart(m) {
+<span class="ln">  441  </span>  return { id: &#x27;glass&#x27;, name: &#x27;车窗&#x27;, test: (x, y) =&gt; inPath(m.glass, x, y) &amp;&amp; !
+<span class="ln">  442  </span>  inPath(m.roof, x, y) };
+<span class="ln">  443  </span>}
+<span class="ln">  444  </span>function standardParts(m) {
+<span class="ln">  445  </span>  const [g0, g1] = m.glassRange;
+<span class="ln">  446  </span>  return [
+<span class="ln">  447  </span>    wheelPart(m),
+<span class="ln">  448  </span>    glassPart(m),
+<span class="ln">  449  </span>    { id: &#x27;roof&#x27;, name: &#x27;车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) },
+<span class="ln">  450  </span>    { id: &#x27;hood&#x27;, name: &#x27;引擎盖&#x27;, test: (x, y) =&gt; y &lt; g0 },
+<span class="ln">  451  </span>    { id: &#x27;trunk&#x27;, name: &#x27;后备箱&#x27;, test: (x, y) =&gt; y &gt; g1 },
+<span class="ln">  452  </span>    { id: &#x27;sides&#x27;, name: &#x27;车身&#x27;, test: () =&gt; true },
+<span class="ln">  453  </span>  ];
+<span class="ln">  454  </span>}
+<span class="ln">  455  </span>
+<span class="ln">  456  </span>// ---------------------------------------------------------------- builder
+<span class="ln">  457  </span>
+<span class="ln">  458  </span>export const CAR_SIZES = Object.fromEntries(Object.keys(SPECS).map((k) =&gt; {
+<span class="ln">  459  </span>  const s = SPECS[k].base ? { ...SPECS[SPECS[k].base], ...SPECS[k] } : SPECS[k];
+<span class="ln">  460  </span>  return [k, { W: s.W, L: s.L }];
+<span class="ln">  461  </span>}));
+<span class="ln">  462  </span>
+<span class="ln">  463  </span>export function buildCar(id, { paint = &#x27;#FF7F66&#x27;, golden = false, species = &#x27;cat
+<span class="ln">  464  </span>  &#x27;, speciesColor = &#x27;#F4A259&#x27; } = {}) {
+<span class="ln">  465  </span>  const raw = SPECS[id];
+<span class="ln">  466  </span>  const spec = raw.base ? { ...SPECS[raw.base], ...raw, parts: raw.parts || SPEC
+<span class="ln">  467  </span>  S[raw.base].parts } : raw;
+<span class="ln">  468  </span>  const m = {
+<span class="ln">  469  </span>    id,
+<span class="ln">  470  </span>    spec,
+<span class="ln">  471  </span>    W: spec.W,
+<span class="ln">  472  </span>    L: spec.L,
+<span class="ln">  473  </span>    golden,
+<span class="ln">  474  </span>    species,
+<span class="ln">  475  </span>    speciesColor,
+<span class="ln">  476  </span>    colors: { paint: golden ? &#x27;#FFD54A&#x27; : paint },
+<span class="ln">  477  </span>  };
+<span class="ln">  478  </span>  m.pad = 46;
+<span class="ln">  479  </span>  m.cw = m.W + m.pad * 2;
+<span class="ln">  480  </span>  m.ch = m.L + m.pad * 2;
+<span class="ln">  481  </span>  m.body = profilePath(spec.body);
+<span class="ln">  482  </span>  const extras = [];
+<span class="ln">  483  </span>  for (const pts of spec.extraMirror || []) for (const half of mirrorShape(pts))
+<span class="ln">  484  </span>   extras.push(half);
+<span class="ln">  485  </span>  m.extraPaths = [...extras.map((p) =&gt; smoothClosedPath(p)), ...(spec.extra || [
+<span class="ln">  486  </span>  ]).map(shapeToPath)];</pre><div class="ftr">第 9 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  487  </span>  m.wheelRects = wheelRects(spec.wheels || []);
+<span class="ln">  488  </span>  // Vertical extent of everything that can get dirty: spare wheels, ladders and
+<span class="ln">  489  </span>   bumpers stick out past the body.
+<span class="ln">  490  </span>  const ys = spec.body.map((p) =&gt; p[1]);
+<span class="ln">  491  </span>  for (const pts of spec.extraMirror || []) for (const p of pts) ys.push(p[1]);
+<span class="ln">  492  </span>  for (const s of [...(spec.extra || []), ...(spec.sil || [])]) {
+<span class="ln">  493  </span>    if (s.rect) ys.push(s.rect[1], s.rect[1] + s.rect[3]);
+<span class="ln">  494  </span>    else if (s.circle) ys.push(s.circle[1] - s.circle[2], s.circle[1] + s.circle
+<span class="ln">  495  </span>  [2]);
+<span class="ln">  496  </span>    else for (const p of s) ys.push(p[1]);
+<span class="ln">  497  </span>  }
+<span class="ln">  498  </span>  for (const r of m.wheelRects) ys.push(r.y, r.y + r.h);
+<span class="ln">  499  </span>  m.y0 = Math.min(...ys);
+<span class="ln">  500  </span>  m.y1 = Math.max(...ys);
+<span class="ln">  501  </span>  m.glass = spec.glass ? profilePath(spec.glass) : null;
+<span class="ln">  502  </span>  m.roof = spec.roof ? profilePath(spec.roof) : null;
+<span class="ln">  503  </span>  m.cockpit = spec.cockpit ? profilePath(spec.cockpit) : null;
+<span class="ln">  504  </span>  m.glassRange = spec.glass ? yRange(spec.glass) : [-m.L / 2, m.L / 2];
+<span class="ln">  505  </span>
+<span class="ln">  506  </span>  // Silhouette (everything that can get dirty) and the areas that never take wa
+<span class="ln">  507  </span>  x.
+<span class="ln">  508  </span>  m.silhouette = new Path2D();
+<span class="ln">  509  </span>  m.silhouette.addPath(m.body);
+<span class="ln">  510  </span>  for (const p of m.extraPaths) m.silhouette.addPath(p);
+<span class="ln">  511  </span>  for (const r of m.wheelRects) m.silhouette.addPath(roundRectPath(r.x, r.y, r.w
+<span class="ln">  512  </span>  , r.h, Math.min(r.w, r.h) * 0.42));
+<span class="ln">  513  </span>  for (const s of spec.sil || []) m.silhouette.addPath(shapeToPath(s));
+<span class="ln">  514  </span>
+<span class="ln">  515  </span>  m.noWax = new Path2D();
+<span class="ln">  516  </span>  if (m.glass) m.noWax.addPath(m.glass);
+<span class="ln">  517  </span>  if (m.cockpit) m.noWax.addPath(m.cockpit);
+<span class="ln">  518  </span>  if (spec.bed) m.noWax.addPath(roundRectPath(-88, 38, 176, 186, 12));
+<span class="ln">  519  </span>  for (const r of m.wheelRects) m.noWax.addPath(roundRectPath(r.x, r.y, r.w, r.h
+<span class="ln">  520  </span>  , 8));
+<span class="ln">  521  </span>
+<span class="ln">  522  </span>  // The driver of an open vehicle is drawn above the dirt and stays clean.
+<span class="ln">  523  </span>  m.noDirt = null;
+<span class="ln">  524  </span>  if (spec.open &amp;&amp; spec.driver) {
+<span class="ln">  525  </span>    const [dx, dy, dr] = spec.driver;
+<span class="ln">  526  </span>    m.noDirt = new Path2D();
+<span class="ln">  527  </span>    m.noDirt.arc(dx, dy, dr * 1.25, 0, Math.PI * 2);
+<span class="ln">  528  </span>    if (spec.rider) m.noDirt.addPath(roundRectPath(-34, -30, 68, 70, 24));
+<span class="ln">  529  </span>  }
+<span class="ln">  530  </span>
+<span class="ln">  531  </span>  m.parts = spec.parts ? spec.parts(m) : standardParts(m);
+<span class="ln">  532  </span>  m.drawBase = (ctx) =&gt; drawBase(ctx, m);
+<span class="ln">  533  </span>  m.drawOverlay = spec.open ? (ctx, t, mood) =&gt; drawDriverOpen(ctx, m, t, mood) 
+<span class="ln">  534  </span>  : null;
+<span class="ln">  535  </span>  return m;
+<span class="ln">  536  </span>}
+<span class="ln">  537  </span>
+<span class="ln">  538  </span>function drawBase(ctx, m) {
+<span class="ln">  539  </span>  const s = m.spec;
+<span class="ln">  540  </span>  ctx.lineJoin = &#x27;round&#x27;;</pre><div class="ftr">第 10 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  541  </span>  ctx.lineCap = &#x27;round&#x27;;
+<span class="ln">  542  </span>  s.under?.(ctx, m);
+<span class="ln">  543  </span>  for (const r of m.wheelRects) drawTire(ctx, r);
+<span class="ln">  544  </span>  for (const p of m.extraPaths) {
+<span class="ln">  545  </span>    ctx.fillStyle = bodyGradient(ctx, m, m.W / 2 + 10);
+<span class="ln">  546  </span>    ctx.fill(p);
+<span class="ln">  547  </span>    ctx.lineWidth = 3;
+<span class="ln">  548  </span>    ctx.strokeStyle = INK;
+<span class="ln">  549  </span>    ctx.stroke(p);
+<span class="ln">  550  </span>  }
+<span class="ln">  551  </span>  ctx.fillStyle = bodyGradient(ctx, m);
+<span class="ln">  552  </span>  ctx.fill(m.body);
+<span class="ln">  553  </span>  ctx.save();
+<span class="ln">  554  </span>  ctx.clip(m.body);
+<span class="ln">  555  </span>  const vg = ctx.createLinearGradient(0, -m.L / 2, 0, m.L / 2);
+<span class="ln">  556  </span>  vg.addColorStop(0, &#x27;rgba(255,255,255,0.10)&#x27;);
+<span class="ln">  557  </span>  vg.addColorStop(0.5, &#x27;rgba(255,255,255,0)&#x27;);
+<span class="ln">  558  </span>  vg.addColorStop(1, &#x27;rgba(20,30,45,0.10)&#x27;);
+<span class="ln">  559  </span>  ctx.fillStyle = vg;
+<span class="ln">  560  </span>  ctx.fillRect(-m.W, -m.L, m.W * 2, m.L * 2);
+<span class="ln">  561  </span>  ctx.restore();
+<span class="ln">  562  </span>  s.detail?.(ctx, m);
+<span class="ln">  563  </span>  ctx.lineWidth = 3.2;
+<span class="ln">  564  </span>  ctx.strokeStyle = INK;
+<span class="ln">  565  </span>  ctx.stroke(m.body);
+<span class="ln">  566  </span>
+<span class="ln">  567  </span>  if (m.glass) {
+<span class="ln">  568  </span>    const [g0, g1] = m.glassRange;
+<span class="ln">  569  </span>    ctx.fillStyle = glassGradient(ctx, g0, g1);
+<span class="ln">  570  </span>    ctx.fill(m.glass);
+<span class="ln">  571  </span>    if (s.driver &amp;&amp; !s.open) driverThroughGlass(ctx, m, ...s.driver);
+<span class="ln">  572  </span>    glassStreaks(ctx, m.glass, g0, g1, m.W / 2);
+<span class="ln">  573  </span>    ctx.lineWidth = 2.4;
+<span class="ln">  574  </span>    ctx.strokeStyle = INK;
+<span class="ln">  575  </span>    ctx.stroke(m.glass);
+<span class="ln">  576  </span>  }
+<span class="ln">  577  </span>  if (m.roof) {
+<span class="ln">  578  </span>    const rc = s.roofColor || (m.golden ? &#x27;#FFE07A&#x27; : shade(m.colors.paint, 0.08
+<span class="ln">  579  </span>  ));
+<span class="ln">  580  </span>    const g = ctx.createLinearGradient(-m.W / 2, 0, m.W / 2, 0);
+<span class="ln">  581  </span>    g.addColorStop(0, shade(rc, -0.12));
+<span class="ln">  582  </span>    g.addColorStop(0.35, shade(rc, 0.12));
+<span class="ln">  583  </span>    g.addColorStop(1, shade(rc, -0.16));
+<span class="ln">  584  </span>    ctx.fillStyle = g;
+<span class="ln">  585  </span>    ctx.fill(m.roof);
+<span class="ln">  586  </span>    ctx.lineWidth = 2.6;
+<span class="ln">  587  </span>    ctx.strokeStyle = INK;
+<span class="ln">  588  </span>    ctx.stroke(m.roof);
+<span class="ln">  589  </span>  }
+<span class="ln">  590  </span>  s.lights?.(ctx, m);
+<span class="ln">  591  </span>  if (s.mirrorsY !== undefined) mirrors(ctx, m, s.mirrorsY, s.mirrorOut || 16);
+<span class="ln">  592  </span>  s.top?.(ctx, m);
+<span class="ln">  593  </span>
+<span class="ln">  594  </span>  // glossy highlights</pre><div class="ftr">第 11 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  595  </span>  const half = m.W / 2;
+<span class="ln">  596  </span>  const [g0, g1] = m.glass ? m.glassRange : [-m.L * 0.14, m.L * 0.24];
+<span class="ln">  597  </span>  specular(ctx, m, m.body, -half * 0.42, (-m.L / 2 + g0) / 2, half * 0.16, Math.
+<span class="ln">  598  </span>  max(24, (g0 + m.L / 2) * 0.32), 0.34);
+<span class="ln">  599  </span>  if (m.roof) specular(ctx, m, m.roof, -half * 0.36, (g0 + g1) / 2, half * 0.14,
+<span class="ln">  600  </span>   (g1 - g0) * 0.28, 0.3);
+<span class="ln">  601  </span>  if (g1 &lt; m.L / 2 - 40) specular(ctx, m, m.body, -half * 0.4, (g1 + m.L / 2) / 
+<span class="ln">  602  </span>  2, half * 0.12, (m.L / 2 - g1) * 0.28, 0.24);
+<span class="ln">  603  </span>}
+<span class="ln">  604  </span>
+<span class="ln">  605  </span>function drawDriverOpen(ctx, m, t, mood) {
+<span class="ln">  606  </span>  const [x, y, r] = m.spec.driver;
+<span class="ln">  607  </span>  if (m.spec.rider) {
+<span class="ln">  608  </span>    // delivery rider: jacket, arms on the bars
+<span class="ln">  609  </span>    ctx.lineCap = &#x27;round&#x27;;
+<span class="ln">  610  </span>    ctx.strokeStyle = INK;
+<span class="ln">  611  </span>    ctx.lineWidth = 12;
+<span class="ln">  612  </span>    ctx.beginPath();
+<span class="ln">  613  </span>    ctx.moveTo(-22, 6);
+<span class="ln">  614  </span>    ctx.lineTo(-48, -96);
+<span class="ln">  615  </span>    ctx.moveTo(22, 6);
+<span class="ln">  616  </span>    ctx.lineTo(48, -96);
+<span class="ln">  617  </span>    ctx.stroke();
+<span class="ln">  618  </span>    ctx.strokeStyle = &#x27;#FFD35C&#x27;;
+<span class="ln">  619  </span>    ctx.lineWidth = 8;
+<span class="ln">  620  </span>    ctx.stroke();
+<span class="ln">  621  </span>    const jacket = roundRectPath(-30, -8, 60, 46, 20);
+<span class="ln">  622  </span>    sf(ctx, jacket, &#x27;#FFD35C&#x27;, 2.6);
+<span class="ln">  623  </span>    ctx.fillStyle = &#x27;rgba(255,255,255,0.35)&#x27;;
+<span class="ln">  624  </span>    ctx.fillRect(-4, -6, 8, 42);
+<span class="ln">  625  </span>    drawHeadTop(ctx, m.species, m.speciesColor, x, y - 8, r, mood, t, false, &#x27;#F
+<span class="ln">  626  </span>  FD35C&#x27;);
+<span class="ln">  627  </span>    return;
+<span class="ln">  628  </span>  }
+<span class="ln">  629  </span>  drawHeadTop(ctx, m.species, m.speciesColor, x, y, r, mood, t);
+<span class="ln">  630  </span>}
+<span class="ln">  631  </span>
+<span class="ln">  632  </span>// Small static thumbnail used by the album and level-up cards.
+<span class="ln">  633  </span>export function renderThumb(id, paintKey, size = 96, golden = false) {
+<span class="ln">  634  </span>  const m = buildCar(id, { paint: PAINTS[paintKey] || paintKey, golden });
+<span class="ln">  635  </span>  const c = document.createElement(&#x27;canvas&#x27;);
+<span class="ln">  636  </span>  const scale = (size * 0.9) / Math.max(m.cw, m.ch);
+<span class="ln">  637  </span>  c.width = size * 2;
+<span class="ln">  638  </span>  c.height = size * 2;
+<span class="ln">  639  </span>  const ctx = c.getContext(&#x27;2d&#x27;);
+<span class="ln">  640  </span>  ctx.setTransform(scale * 2, 0, 0, scale * 2, size, size);
+<span class="ln">  641  </span>  ctx.rotate(Math.PI / 2);
+<span class="ln">  642  </span>  m.drawBase(ctx);
+<span class="ln">  643  </span>  if (m.drawOverlay) m.drawOverlay(ctx, 0, &#x27;happy&#x27;);
+<span class="ln">  644  </span>  return c;
+<span class="ln">  645  </span>}
+<span class="ln">  646  </span>// ==================== src/avatar.js (503 行) ====================
+<span class="ln">  647  </span>// Animal customers: front-facing portraits for the UI and top-down heads for op
+<span class="ln">  648  </span>  en vehicles.</pre><div class="ftr">第 12 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  649  </span>import { shade, rgba, mixHex } from &#x27;./util.js&#x27;;
+<span class="ln">  650  </span>
+<span class="ln">  651  </span>const INK = &#x27;#23374D&#x27;;
+<span class="ln">  652  </span>const BLUSH = &#x27;rgba(255,120,130,0.45)&#x27;;
+<span class="ln">  653  </span>
+<span class="ln">  654  </span>function circle(ctx, x, y, r, fill, lw = 0, stroke = INK) {
+<span class="ln">  655  </span>  ctx.beginPath();
+<span class="ln">  656  </span>  ctx.arc(x, y, r, 0, Math.PI * 2);
+<span class="ln">  657  </span>  if (fill) {
+<span class="ln">  658  </span>    ctx.fillStyle = fill;
+<span class="ln">  659  </span>    ctx.fill();
+<span class="ln">  660  </span>  }
+<span class="ln">  661  </span>  if (lw) {
+<span class="ln">  662  </span>    ctx.lineWidth = lw;
+<span class="ln">  663  </span>    ctx.strokeStyle = stroke;
+<span class="ln">  664  </span>    ctx.stroke();
+<span class="ln">  665  </span>  }
+<span class="ln">  666  </span>}
+<span class="ln">  667  </span>
+<span class="ln">  668  </span>function ellipse(ctx, x, y, rx, ry, rot, fill, lw = 0) {
+<span class="ln">  669  </span>  ctx.beginPath();
+<span class="ln">  670  </span>  ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+<span class="ln">  671  </span>  if (fill) {
+<span class="ln">  672  </span>    ctx.fillStyle = fill;
+<span class="ln">  673  </span>    ctx.fill();
+<span class="ln">  674  </span>  }
+<span class="ln">  675  </span>  if (lw) {
+<span class="ln">  676  </span>    ctx.lineWidth = lw;
+<span class="ln">  677  </span>    ctx.strokeStyle = INK;
+<span class="ln">  678  </span>    ctx.stroke();
+<span class="ln">  679  </span>  }
+<span class="ln">  680  </span>}
+<span class="ln">  681  </span>
+<span class="ln">  682  </span>function tri(ctx, pts, fill, lw = 0) {
+<span class="ln">  683  </span>  ctx.beginPath();
+<span class="ln">  684  </span>  ctx.moveTo(pts[0], pts[1]);
+<span class="ln">  685  </span>  ctx.quadraticCurveTo((pts[0] + pts[2]) / 2 + (pts[3] - pts[1]) * 0.08, (pts[1]
+<span class="ln">  686  </span>   + pts[3]) / 2, pts[2], pts[3]);
+<span class="ln">  687  </span>  ctx.lineTo(pts[4], pts[5]);
+<span class="ln">  688  </span>  ctx.closePath();
+<span class="ln">  689  </span>  if (fill) {
+<span class="ln">  690  </span>    ctx.fillStyle = fill;
+<span class="ln">  691  </span>    ctx.fill();
+<span class="ln">  692  </span>  }
+<span class="ln">  693  </span>  if (lw) {
+<span class="ln">  694  </span>    ctx.lineWidth = lw;
+<span class="ln">  695  </span>    ctx.strokeStyle = INK;
+<span class="ln">  696  </span>    ctx.stroke();
+<span class="ln">  697  </span>  }
+<span class="ln">  698  </span>}
+<span class="ln">  699  </span>
+<span class="ln">  700  </span>// ---------------------------------------------------------------- portraits
+<span class="ln">  701  </span>
+<span class="ln">  702  </span>function eyes(ctx, cx, cy, R, expr, gap = 0.36, eyeY = 0.02, dark = INK, light =</pre><div class="ftr">第 13 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  703  </span>   &#x27;#fff&#x27;) {
+<span class="ln">  704  </span>  const ex = R * gap;
+<span class="ln">  705  </span>  const ey = cy + R * eyeY;
+<span class="ln">  706  </span>  const er = R * 0.11;
+<span class="ln">  707  </span>  ctx.lineCap = &#x27;round&#x27;;
+<span class="ln">  708  </span>  for (const s of [-1, 1]) {
+<span class="ln">  709  </span>    const x = cx + s * ex;
+<span class="ln">  710  </span>    if (expr === &#x27;happy&#x27;) {
+<span class="ln">  711  </span>      ctx.lineWidth = R * 0.07;
+<span class="ln">  712  </span>      ctx.strokeStyle = dark;
+<span class="ln">  713  </span>      ctx.beginPath();
+<span class="ln">  714  </span>      ctx.arc(x, ey + er * 0.4, er * 1.05, Math.PI * 1.1, Math.PI * 1.9);
+<span class="ln">  715  </span>      ctx.stroke();
+<span class="ln">  716  </span>    } else if (expr === &#x27;shock&#x27;) {
+<span class="ln">  717  </span>      ctx.lineWidth = R * 0.07;
+<span class="ln">  718  </span>      ctx.strokeStyle = dark;
+<span class="ln">  719  </span>      ctx.beginPath();
+<span class="ln">  720  </span>      ctx.moveTo(x - s * er, ey - er);
+<span class="ln">  721  </span>      ctx.lineTo(x + s * er * 0.6, ey);
+<span class="ln">  722  </span>      ctx.lineTo(x - s * er, ey + er);
+<span class="ln">  723  </span>      ctx.stroke();
+<span class="ln">  724  </span>    } else {
+<span class="ln">  725  </span>      const big = expr === &#x27;wow&#x27; ? 1.45 : 1;
+<span class="ln">  726  </span>      circle(ctx, x, ey, er * big, dark);
+<span class="ln">  727  </span>      circle(ctx, x - er * 0.35 * big, ey - er * 0.4 * big, er * 0.38 * big, lig
+<span class="ln">  728  </span>  ht);
+<span class="ln">  729  </span>      if (expr === &#x27;wow&#x27;) {
+<span class="ln">  730  </span>        circle(ctx, x + er * 0.4, ey + er * 0.45, er * 0.2, light);
+<span class="ln">  731  </span>      }
+<span class="ln">  732  </span>      if (expr === &#x27;angry&#x27;) {
+<span class="ln">  733  </span>        ctx.lineWidth = R * 0.07;
+<span class="ln">  734  </span>        ctx.strokeStyle = dark;
+<span class="ln">  735  </span>        ctx.beginPath();
+<span class="ln">  736  </span>        ctx.moveTo(x - s * er * 1.6, ey - er * 2.2);
+<span class="ln">  737  </span>        ctx.lineTo(x + s * er * 1.2, ey - er * 1.3);
+<span class="ln">  738  </span>        ctx.stroke();
+<span class="ln">  739  </span>      }
+<span class="ln">  740  </span>      if (expr === &#x27;wait&#x27;) {
+<span class="ln">  741  </span>        ctx.lineWidth = R * 0.05;
+<span class="ln">  742  </span>        ctx.strokeStyle = dark;
+<span class="ln">  743  </span>        ctx.beginPath();
+<span class="ln">  744  </span>        ctx.moveTo(x - er * 1.3, ey - er * 2.1);
+<span class="ln">  745  </span>        ctx.lineTo(x + er * 1.3, ey - er * 2.4 + s * er * 0.3);
+<span class="ln">  746  </span>        ctx.stroke();
+<span class="ln">  747  </span>      }
+<span class="ln">  748  </span>    }
+<span class="ln">  749  </span>  }
+<span class="ln">  750  </span>}
+<span class="ln">  751  </span>
+<span class="ln">  752  </span>function mouth(ctx, cx, cy, R, expr, color = INK) {
+<span class="ln">  753  </span>  ctx.lineCap = &#x27;round&#x27;;
+<span class="ln">  754  </span>  ctx.lineJoin = &#x27;round&#x27;;
+<span class="ln">  755  </span>  ctx.lineWidth = R * 0.06;
+<span class="ln">  756  </span>  ctx.strokeStyle = color;</pre><div class="ftr">第 14 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  757  </span>  ctx.beginPath();
+<span class="ln">  758  </span>  if (expr === &#x27;happy&#x27; || expr === &#x27;wow&#x27;) {
+<span class="ln">  759  </span>    ctx.moveTo(cx - R * 0.16, cy);
+<span class="ln">  760  </span>    ctx.quadraticCurveTo(cx, cy + R * 0.26, cx + R * 0.16, cy);
+<span class="ln">  761  </span>    ctx.closePath();
+<span class="ln">  762  </span>    ctx.fillStyle = &#x27;#C8505F&#x27;;
+<span class="ln">  763  </span>    ctx.fill();
+<span class="ln">  764  </span>    ctx.stroke();
+<span class="ln">  765  </span>    return;
+<span class="ln">  766  </span>  }
+<span class="ln">  767  </span>  if (expr === &#x27;angry&#x27;) {
+<span class="ln">  768  </span>    ctx.moveTo(cx - R * 0.13, cy + R * 0.08);
+<span class="ln">  769  </span>    ctx.quadraticCurveTo(cx, cy - R * 0.06, cx + R * 0.13, cy + R * 0.08);
+<span class="ln">  770  </span>  } else if (expr === &#x27;wait&#x27;) {
+<span class="ln">  771  </span>    ctx.moveTo(cx - R * 0.1, cy + R * 0.04);
+<span class="ln">  772  </span>    ctx.lineTo(cx + R * 0.1, cy + R * 0.04);
+<span class="ln">  773  </span>  } else if (expr === &#x27;shock&#x27;) {
+<span class="ln">  774  </span>    ctx.moveTo(cx - R * 0.14, cy + R * 0.05);
+<span class="ln">  775  </span>    ctx.lineTo(cx - R * 0.05, cy - R * 0.02);
+<span class="ln">  776  </span>    ctx.lineTo(cx + R * 0.04, cy + R * 0.06);
+<span class="ln">  777  </span>    ctx.lineTo(cx + R * 0.14, cy - R * 0.01);
+<span class="ln">  778  </span>  } else {
+<span class="ln">  779  </span>    ctx.moveTo(cx - R * 0.13, cy);
+<span class="ln">  780  </span>    ctx.quadraticCurveTo(cx - R * 0.065, cy + R * 0.1, cx, cy);
+<span class="ln">  781  </span>    ctx.quadraticCurveTo(cx + R * 0.065, cy + R * 0.1, cx + R * 0.13, cy);
+<span class="ln">  782  </span>  }
+<span class="ln">  783  </span>  ctx.stroke();
+<span class="ln">  784  </span>}
+<span class="ln">  785  </span>
+<span class="ln">  786  </span>function blush(ctx, cx, cy, R, expr, spread = 0.56) {
+<span class="ln">  787  </span>  const a = expr === &#x27;happy&#x27; || expr === &#x27;wow&#x27; ? 0.6 : expr === &#x27;angry&#x27; ? 0.35 :
+<span class="ln">  788  </span>   0.28;
+<span class="ln">  789  </span>  for (const s of [-1, 1]) ellipse(ctx, cx + s * R * spread, cy + R * 0.22, R * 
+<span class="ln">  790  </span>  0.14, R * 0.08, 0, `rgba(255,120,130,${a})`);
+<span class="ln">  791  </span>}
+<span class="ln">  792  </span>
+<span class="ln">  793  </span>function moodMarks(ctx, cx, cy, R, expr) {
+<span class="ln">  794  </span>  if (expr === &#x27;wait&#x27;) {
+<span class="ln">  795  </span>    ctx.fillStyle = &#x27;#7FD0F2&#x27;;
+<span class="ln">  796  </span>    ctx.strokeStyle = INK;
+<span class="ln">  797  </span>    ctx.lineWidth = R * 0.04;
+<span class="ln">  798  </span>    const x = cx + R * 0.92;
+<span class="ln">  799  </span>    const y = cy - R * 0.32;
+<span class="ln">  800  </span>    ctx.beginPath();
+<span class="ln">  801  </span>    ctx.moveTo(x, y - R * 0.2);
+<span class="ln">  802  </span>    ctx.quadraticCurveTo(x + R * 0.14, y + R * 0.02, x, y + R * 0.08);
+<span class="ln">  803  </span>    ctx.quadraticCurveTo(x - R * 0.14, y + R * 0.02, x, y - R * 0.2);
+<span class="ln">  804  </span>    ctx.fill();
+<span class="ln">  805  </span>    ctx.stroke();
+<span class="ln">  806  </span>  }
+<span class="ln">  807  </span>  if (expr === &#x27;angry&#x27;) {
+<span class="ln">  808  </span>    ctx.strokeStyle = &#x27;#E5484D&#x27;;
+<span class="ln">  809  </span>    ctx.lineWidth = R * 0.08;
+<span class="ln">  810  </span>    ctx.lineCap = &#x27;round&#x27;;</pre><div class="ftr">第 15 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  811  </span>    const x = cx + R * 0.72;
+<span class="ln">  812  </span>    const y = cy - R * 0.78;
+<span class="ln">  813  </span>    const k = R * 0.12;
+<span class="ln">  814  </span>    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+<span class="ln">  815  </span>      ctx.beginPath();
+<span class="ln">  816  </span>      ctx.moveTo(x + a * k * 0.5, y + b * k * 1.6);
+<span class="ln">  817  </span>      ctx.quadraticCurveTo(x + a * k * 0.4, y + b * k * 0.4, x + a * k * 1.6, y 
+<span class="ln">  818  </span>  + b * k * 0.5);
+<span class="ln">  819  </span>      ctx.stroke();
+<span class="ln">  820  </span>    }
+<span class="ln">  821  </span>  }
+<span class="ln">  822  </span>  if (expr === &#x27;wow&#x27;) {
+<span class="ln">  823  </span>    for (const [dx, dy, s] of [[-0.95, -0.7, 0.16], [0.98, -0.5, 0.12], [0.86, 0
+<span class="ln">  824  </span>  .6, 0.1]]) {
+<span class="ln">  825  </span>      star(ctx, cx + dx * R, cy + dy * R, R * s, &#x27;#FFD35C&#x27;);
+<span class="ln">  826  </span>    }
+<span class="ln">  827  </span>  }
+<span class="ln">  828  </span>}
+<span class="ln">  829  </span>
+<span class="ln">  830  </span>export function star(ctx, x, y, r, fill) {
+<span class="ln">  831  </span>  ctx.beginPath();
+<span class="ln">  832  </span>  for (let i = 0; i &lt; 8; i++) {
+<span class="ln">  833  </span>    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+<span class="ln">  834  </span>    const rr = i % 2 === 0 ? r : r * 0.38;
+<span class="ln">  835  </span>    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+<span class="ln">  836  </span>  }
+<span class="ln">  837  </span>  ctx.closePath();
+<span class="ln">  838  </span>  ctx.fillStyle = fill;
+<span class="ln">  839  </span>  ctx.fill();
+<span class="ln">  840  </span>}
+<span class="ln">  841  </span>
+<span class="ln">  842  </span>export function drawAvatar(ctx, species, color, expr = &#x27;idle&#x27;, S = 96) {
+<span class="ln">  843  </span>  const cx = S / 2;
+<span class="ln">  844  </span>  const cy = S * 0.56;
+<span class="ln">  845  </span>  const R = S * 0.33;
+<span class="ln">  846  </span>  const lw = S * 0.035;
+<span class="ln">  847  </span>  const dark = shade(color, -0.25);
+<span class="ln">  848  </span>  const light = shade(color, 0.55);
+<span class="ln">  849  </span>  ctx.save();
+<span class="ln">  850  </span>  ctx.lineJoin = &#x27;round&#x27;;
+<span class="ln">  851  </span>  ctx.lineCap = &#x27;round&#x27;;
+<span class="ln">  852  </span>  switch (species) {
+<span class="ln">  853  </span>    case &#x27;cat&#x27;: {
+<span class="ln">  854  </span>      for (const s of [-1, 1]) {
+<span class="ln">  855  </span>        tri(ctx, [cx + s * R * 0.92, cy - R * 0.25, cx + s * R * 0.78, cy - R * 
+<span class="ln">  856  </span>  1.22, cx + s * R * 0.22, cy - R * 0.84], color, lw);
+<span class="ln">  857  </span>        tri(ctx, [cx + s * R * 0.74, cy - R * 0.42, cx + s * R * 0.7, cy - R * 0
+<span class="ln">  858  </span>  .98, cx + s * R * 0.38, cy - R * 0.78], &#x27;#F7A8B8&#x27;);
+<span class="ln">  859  </span>      }
+<span class="ln">  860  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln">  861  </span>      if (color === &#x27;#F4A259&#x27;) {
+<span class="ln">  862  </span>        ctx.save();
+<span class="ln">  863  </span>        ctx.beginPath();
+<span class="ln">  864  </span>        ctx.arc(cx, cy, R, 0, Math.PI * 2);</pre><div class="ftr">第 16 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  865  </span>        ctx.clip();
+<span class="ln">  866  </span>        ctx.fillStyle = dark;
+<span class="ln">  867  </span>        for (const s of [-0.3, 0, 0.3]) {
+<span class="ln">  868  </span>          ctx.beginPath();
+<span class="ln">  869  </span>          ctx.ellipse(cx + s * R, cy - R * 0.92, R * 0.07, R * 0.28, s, 0, Math.
+<span class="ln">  870  </span>  PI * 2);
+<span class="ln">  871  </span>          ctx.fill();
+<span class="ln">  872  </span>        }
+<span class="ln">  873  </span>        ctx.restore();
+<span class="ln">  874  </span>      }
+<span class="ln">  875  </span>      ellipse(ctx, cx, cy + R * 0.3, R * 0.42, R * 0.28, 0, mixHex(color, &#x27;#ffff
+<span class="ln">  876  </span>  ff&#x27;, 0.6));
+<span class="ln">  877  </span>      eyes(ctx, cx, cy, R, expr, 0.4, -0.04, color === &#x27;#454552&#x27; ? &#x27;#FFE27A&#x27; : I
+<span class="ln">  878  </span>  NK);
+<span class="ln">  879  </span>      tri(ctx, [cx - R * 0.07, cy + R * 0.12, cx + R * 0.07, cy + R * 0.12, cx, 
+<span class="ln">  880  </span>  cy + R * 0.2], &#x27;#F08AA0&#x27;);
+<span class="ln">  881  </span>      if (expr === &#x27;idle&#x27; || expr === &#x27;wait&#x27;) {
+<span class="ln">  882  </span>        ctx.lineWidth = lw * 0.8;
+<span class="ln">  883  </span>        ctx.strokeStyle = INK;
+<span class="ln">  884  </span>        ctx.beginPath();
+<span class="ln">  885  </span>        ctx.moveTo(cx - R * 0.16, cy + R * 0.26);
+<span class="ln">  886  </span>        ctx.quadraticCurveTo(cx - R * 0.08, cy + R * 0.34, cx, cy + R * 0.24);
+<span class="ln">  887  </span>        ctx.quadraticCurveTo(cx + R * 0.08, cy + R * 0.34, cx + R * 0.16, cy + R
+<span class="ln">  888  </span>   * 0.26);
+<span class="ln">  889  </span>        ctx.stroke();
+<span class="ln">  890  </span>      } else mouth(ctx, cx, cy + R * 0.28, R, expr);
+<span class="ln">  891  </span>      ctx.lineWidth = lw * 0.55;
+<span class="ln">  892  </span>      ctx.strokeStyle = rgba(INK, 0.6);
+<span class="ln">  893  </span>      for (const s of [-1, 1]) {
+<span class="ln">  894  </span>        for (const d of [-0.06, 0.08]) {
+<span class="ln">  895  </span>          ctx.beginPath();
+<span class="ln">  896  </span>          ctx.moveTo(cx + s * R * 0.48, cy + R * (0.2 + d));
+<span class="ln">  897  </span>          ctx.lineTo(cx + s * R * 0.95, cy + R * (0.14 + d * 1.6));
+<span class="ln">  898  </span>          ctx.stroke();
+<span class="ln">  899  </span>        }
+<span class="ln">  900  </span>      }
+<span class="ln">  901  </span>      blush(ctx, cx, cy, R, expr);
+<span class="ln">  902  </span>      break;
+<span class="ln">  903  </span>    }
+<span class="ln">  904  </span>    case &#x27;dog&#x27;: {
+<span class="ln">  905  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln">  906  </span>      for (const s of [-1, 1]) ellipse(ctx, cx + s * R * 0.9, cy - R * 0.08, R *
+<span class="ln">  907  </span>   0.26, R * 0.52, s * -0.35, dark, lw);
+<span class="ln">  908  </span>      ellipse(ctx, cx, cy + R * 0.32, R * 0.46, R * 0.32, 0, light);
+<span class="ln">  909  </span>      eyes(ctx, cx, cy, R, expr, 0.38, -0.08);
+<span class="ln">  910  </span>      ellipse(ctx, cx, cy + R * 0.16, R * 0.13, R * 0.09, 0, INK);
+<span class="ln">  911  </span>      if (expr === &#x27;happy&#x27; || expr === &#x27;wow&#x27;) {
+<span class="ln">  912  </span>        mouth(ctx, cx, cy + R * 0.3, R, expr);
+<span class="ln">  913  </span>        ellipse(ctx, cx, cy + R * 0.5, R * 0.08, R * 0.11, 0, &#x27;#F07A8A&#x27;);
+<span class="ln">  914  </span>      } else mouth(ctx, cx, cy + R * 0.32, R, expr);
+<span class="ln">  915  </span>      blush(ctx, cx, cy, R, expr);
+<span class="ln">  916  </span>      break;
+<span class="ln">  917  </span>    }
+<span class="ln">  918  </span>    case &#x27;bear&#x27;: {</pre><div class="ftr">第 17 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  919  </span>      for (const s of [-1, 1]) {
+<span class="ln">  920  </span>        circle(ctx, cx + s * R * 0.74, cy - R * 0.74, R * 0.3, color, lw);
+<span class="ln">  921  </span>        circle(ctx, cx + s * R * 0.74, cy - R * 0.74, R * 0.16, light);
+<span class="ln">  922  </span>      }
+<span class="ln">  923  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln">  924  </span>      ellipse(ctx, cx, cy + R * 0.3, R * 0.38, R * 0.28, 0, light);
+<span class="ln">  925  </span>      eyes(ctx, cx, cy, R, expr, 0.38, -0.08);
+<span class="ln">  926  </span>      ellipse(ctx, cx, cy + R * 0.18, R * 0.12, R * 0.08, 0, INK);
+<span class="ln">  927  </span>      mouth(ctx, cx, cy + R * 0.34, R, expr);
+<span class="ln">  928  </span>      blush(ctx, cx, cy, R, expr);
+<span class="ln">  929  </span>      break;
+<span class="ln">  930  </span>    }
+<span class="ln">  931  </span>    case &#x27;rabbit&#x27;: {
+<span class="ln">  932  </span>      for (const s of [-1, 1]) {
+<span class="ln">  933  </span>        ellipse(ctx, cx + s * R * 0.42, cy - R * 1.12, R * 0.22, R * 0.62, s * 0
+<span class="ln">  934  </span>  .12, color, lw);
+<span class="ln">  935  </span>        ellipse(ctx, cx + s * R * 0.42, cy - R * 1.08, R * 0.1, R * 0.44, s * 0.
+<span class="ln">  936  </span>  12, &#x27;#F7A8B8&#x27;);
+<span class="ln">  937  </span>      }
+<span class="ln">  938  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln">  939  </span>      eyes(ctx, cx, cy, R, expr, 0.38, -0.02);
+<span class="ln">  940  </span>      ellipse(ctx, cx, cy + R * 0.18, R * 0.08, R * 0.06, 0, &#x27;#F08AA0&#x27;);
+<span class="ln">  941  </span>      mouth(ctx, cx, cy + R * 0.3, R, expr);
+<span class="ln">  942  </span>      if (expr === &#x27;happy&#x27; || expr === &#x27;wow&#x27;) {
+<span class="ln">  943  </span>        ctx.fillStyle = &#x27;#fff&#x27;;
+<span class="ln">  944  </span>        ctx.fillRect(cx - R * 0.06, cy + R * 0.3, R * 0.12, R * 0.1);
+<span class="ln">  945  </span>      }
+<span class="ln">  946  </span>      blush(ctx, cx, cy, R, expr);
+<span class="ln">  947  </span>      break;
+<span class="ln">  948  </span>    }
+<span class="ln">  949  </span>    case &#x27;panda&#x27;: {
+<span class="ln">  950  </span>      for (const s of [-1, 1]) circle(ctx, cx + s * R * 0.76, cy - R * 0.72, R *
+<span class="ln">  951  </span>   0.28, &#x27;#2F3440&#x27;, lw);
+<span class="ln">  952  </span>      circle(ctx, cx, cy, R, &#x27;#F7F5F0&#x27;, lw);
+<span class="ln">  953  </span>      for (const s of [-1, 1]) ellipse(ctx, cx + s * R * 0.38, cy, R * 0.22, R *
+<span class="ln">  954  </span>   0.27, s * -0.5, &#x27;#2F3440&#x27;);
+<span class="ln">  955  </span>      eyes(ctx, cx, cy, R, expr, 0.38, 0, &#x27;#FFFFFF&#x27;, &#x27;#2F3440&#x27;);
+<span class="ln">  956  </span>      ellipse(ctx, cx, cy + R * 0.24, R * 0.12, R * 0.08, 0, &#x27;#2F3440&#x27;);
+<span class="ln">  957  </span>      mouth(ctx, cx, cy + R * 0.38, R, expr);
+<span class="ln">  958  </span>      blush(ctx, cx, cy, R, expr, 0.62);
+<span class="ln">  959  </span>      break;
+<span class="ln">  960  </span>    }
+<span class="ln">  961  </span>    case &#x27;fox&#x27;: {
+<span class="ln">  962  </span>      for (const s of [-1, 1]) {
+<span class="ln">  963  </span>        tri(ctx, [cx + s * R * 0.95, cy - R * 0.2, cx + s * R * 0.86, cy - R * 1
+<span class="ln">  964  </span>  .3, cx + s * R * 0.18, cy - R * 0.82], color, lw);
+<span class="ln">  965  </span>        tri(ctx, [cx + s * R * 0.84, cy - R * 0.98, cx + s * R * 0.86, cy - R * 
+<span class="ln">  966  </span>  1.3, cx + s * R * 0.62, cy - R * 1.08], &#x27;#3A3F4B&#x27;);
+<span class="ln">  967  </span>      }
+<span class="ln">  968  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln">  969  </span>      ctx.save();
+<span class="ln">  970  </span>      ctx.beginPath();
+<span class="ln">  971  </span>      ctx.arc(cx, cy, R - lw / 2, 0, Math.PI * 2);
+<span class="ln">  972  </span>      ctx.clip();</pre><div class="ftr">第 18 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  973  </span>      ellipse(ctx, cx - R * 0.5, cy + R * 0.45, R * 0.62, R * 0.5, 0.4, &#x27;#FFF4E8
+<span class="ln">  974  </span>  &#x27;);
+<span class="ln">  975  </span>      ellipse(ctx, cx + R * 0.5, cy + R * 0.45, R * 0.62, R * 0.5, -0.4, &#x27;#FFF4E
+<span class="ln">  976  </span>  8&#x27;);
+<span class="ln">  977  </span>      ctx.restore();
+<span class="ln">  978  </span>      eyes(ctx, cx, cy, R, expr, 0.38, -0.06);
+<span class="ln">  979  </span>      ellipse(ctx, cx, cy + R * 0.2, R * 0.1, R * 0.07, 0, INK);
+<span class="ln">  980  </span>      mouth(ctx, cx, cy + R * 0.34, R, expr);
+<span class="ln">  981  </span>      blush(ctx, cx, cy, R, expr);
+<span class="ln">  982  </span>      break;
+<span class="ln">  983  </span>    }
+<span class="ln">  984  </span>    case &#x27;penguin&#x27;: {
+<span class="ln">  985  </span>      circle(ctx, cx, cy, R, &#x27;#2F3A4A&#x27;, lw);
+<span class="ln">  986  </span>      ctx.fillStyle = &#x27;#FFFFFF&#x27;;
+<span class="ln">  987  </span>      ctx.beginPath();
+<span class="ln">  988  </span>      ctx.ellipse(cx - R * 0.3, cy + R * 0.05, R * 0.42, R * 0.6, 0.2, 0, Math.P
+<span class="ln">  989  </span>  I * 2);
+<span class="ln">  990  </span>      ctx.ellipse(cx + R * 0.3, cy + R * 0.05, R * 0.42, R * 0.6, -0.2, 0, Math.
+<span class="ln">  991  </span>  PI * 2);
+<span class="ln">  992  </span>      ctx.fill();
+<span class="ln">  993  </span>      eyes(ctx, cx, cy, R, expr, 0.32, -0.04);
+<span class="ln">  994  </span>      ellipse(ctx, cx, cy + R * 0.26, R * 0.2, R * 0.1, 0, &#x27;#FFA94D&#x27;, lw * 0.7);
+<span class="ln">  995  </span>      if (expr === &#x27;happy&#x27; || expr === &#x27;wow&#x27;) ellipse(ctx, cx, cy + R * 0.38, R 
+<span class="ln">  996  </span>  * 0.12, R * 0.06, 0, &#x27;#E5843A&#x27;);
+<span class="ln">  997  </span>      blush(ctx, cx, cy, R, expr, 0.5);
+<span class="ln">  998  </span>      break;
+<span class="ln">  999  </span>    }
+<span class="ln"> 1000  </span>    case &#x27;frog&#x27;: {
+<span class="ln"> 1001  </span>      for (const s of [-1, 1]) circle(ctx, cx + s * R * 0.48, cy - R * 0.72, R *
+<span class="ln"> 1002  </span>   0.36, color, lw);
+<span class="ln"> 1003  </span>      ellipse(ctx, cx, cy + R * 0.05, R * 1.08, R * 0.86, 0, color, lw);
+<span class="ln"> 1004  </span>      for (const s of [-1, 1]) circle(ctx, cx + s * R * 0.48, cy - R * 0.72, R *
+<span class="ln"> 1005  </span>   0.26, &#x27;#FFFFFF&#x27;);
+<span class="ln"> 1006  </span>      ctx.save();
+<span class="ln"> 1007  </span>      ctx.translate(0, -R * 0.74);
+<span class="ln"> 1008  </span>      eyes(ctx, cx, cy, R, expr, 0.48, 0);
+<span class="ln"> 1009  </span>      ctx.restore();
+<span class="ln"> 1010  </span>      ctx.lineWidth = lw;
+<span class="ln"> 1011  </span>      ctx.strokeStyle = INK;
+<span class="ln"> 1012  </span>      ctx.beginPath();
+<span class="ln"> 1013  </span>      if (expr === &#x27;angry&#x27; || expr === &#x27;wait&#x27; || expr === &#x27;shock&#x27;) {
+<span class="ln"> 1014  </span>        ctx.moveTo(cx - R * 0.4, cy + R * 0.3);
+<span class="ln"> 1015  </span>        ctx.quadraticCurveTo(cx, cy + R * 0.18, cx + R * 0.4, cy + R * 0.3);
+<span class="ln"> 1016  </span>        ctx.stroke();
+<span class="ln"> 1017  </span>      } else {
+<span class="ln"> 1018  </span>        ctx.moveTo(cx - R * 0.5, cy + R * 0.16);
+<span class="ln"> 1019  </span>        ctx.quadraticCurveTo(cx, cy + R * 0.52, cx + R * 0.5, cy + R * 0.16);
+<span class="ln"> 1020  </span>        ctx.stroke();
+<span class="ln"> 1021  </span>      }
+<span class="ln"> 1022  </span>      blush(ctx, cx, cy, R, expr, 0.7);
+<span class="ln"> 1023  </span>      break;
+<span class="ln"> 1024  </span>    }
+<span class="ln"> 1025  </span>    case &#x27;pig&#x27;: {
+<span class="ln"> 1026  </span>      for (const s of [-1, 1]) tri(ctx, [cx + s * R * 0.88, cy - R * 0.32, cx + </pre><div class="ftr">第 19 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1027  </span>  s * R * 0.95, cy - R * 1.05, cx + s * R * 0.3, cy - R * 0.86], shade(color, -0
+<span class="ln"> 1028  </span>  .06), lw);
+<span class="ln"> 1029  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln"> 1030  </span>      eyes(ctx, cx, cy, R, expr, 0.42, -0.14);
+<span class="ln"> 1031  </span>      ellipse(ctx, cx, cy + R * 0.2, R * 0.3, R * 0.22, 0, shade(color, -0.1), l
+<span class="ln"> 1032  </span>  w * 0.8);
+<span class="ln"> 1033  </span>      for (const s of [-1, 1]) ellipse(ctx, cx + s * R * 0.1, cy + R * 0.2, R * 
+<span class="ln"> 1034  </span>  0.05, R * 0.08, 0, &#x27;#C9707F&#x27;);
+<span class="ln"> 1035  </span>      mouth(ctx, cx, cy + R * 0.52, R * 0.8, expr);
+<span class="ln"> 1036  </span>      blush(ctx, cx, cy, R, expr, 0.62);
+<span class="ln"> 1037  </span>      break;
+<span class="ln"> 1038  </span>    }
+<span class="ln"> 1039  </span>    case &#x27;koala&#x27;: {
+<span class="ln"> 1040  </span>      for (const s of [-1, 1]) {
+<span class="ln"> 1041  </span>        circle(ctx, cx + s * R * 0.9, cy - R * 0.45, R * 0.42, color, lw);
+<span class="ln"> 1042  </span>        circle(ctx, cx + s * R * 0.9, cy - R * 0.45, R * 0.24, &#x27;#F4F1EC&#x27;);
+<span class="ln"> 1043  </span>      }
+<span class="ln"> 1044  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln"> 1045  </span>      eyes(ctx, cx, cy, R, expr, 0.42, -0.1);
+<span class="ln"> 1046  </span>      ellipse(ctx, cx, cy + R * 0.18, R * 0.16, R * 0.22, 0, &#x27;#3A3F4B&#x27;);
+<span class="ln"> 1047  </span>      mouth(ctx, cx, cy + R * 0.48, R * 0.8, expr);
+<span class="ln"> 1048  </span>      blush(ctx, cx, cy, R, expr, 0.62);
+<span class="ln"> 1049  </span>      break;
+<span class="ln"> 1050  </span>    }
+<span class="ln"> 1051  </span>    case &#x27;hamster&#x27;: {
+<span class="ln"> 1052  </span>      for (const s of [-1, 1]) circle(ctx, cx + s * R * 0.66, cy - R * 0.78, R *
+<span class="ln"> 1053  </span>   0.22, shade(color, -0.1), lw);
+<span class="ln"> 1054  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln"> 1055  </span>      ctx.save();
+<span class="ln"> 1056  </span>      ctx.beginPath();
+<span class="ln"> 1057  </span>      ctx.arc(cx, cy, R - lw / 2, 0, Math.PI * 2);
+<span class="ln"> 1058  </span>      ctx.clip();
+<span class="ln"> 1059  </span>      ellipse(ctx, cx, cy + R * 0.62, R * 0.95, R * 0.6, 0, &#x27;#FFF6E6&#x27;);
+<span class="ln"> 1060  </span>      ctx.restore();
+<span class="ln"> 1061  </span>      eyes(ctx, cx, cy, R, expr, 0.42, -0.12);
+<span class="ln"> 1062  </span>      ellipse(ctx, cx, cy + R * 0.1, R * 0.07, R * 0.05, 0, &#x27;#F08AA0&#x27;);
+<span class="ln"> 1063  </span>      mouth(ctx, cx, cy + R * 0.22, R * 0.9, expr);
+<span class="ln"> 1064  </span>      blush(ctx, cx, cy, R, expr, 0.6);
+<span class="ln"> 1065  </span>      break;
+<span class="ln"> 1066  </span>    }
+<span class="ln"> 1067  </span>    case &#x27;duck&#x27;:
+<span class="ln"> 1068  </span>    default: {
+<span class="ln"> 1069  </span>      circle(ctx, cx, cy, R, color, lw);
+<span class="ln"> 1070  </span>      ctx.strokeStyle = INK;
+<span class="ln"> 1071  </span>      ctx.lineWidth = lw;
+<span class="ln"> 1072  </span>      ctx.fillStyle = color;
+<span class="ln"> 1073  </span>      ctx.beginPath();
+<span class="ln"> 1074  </span>      ctx.moveTo(cx - R * 0.05, cy - R * 0.96);
+<span class="ln"> 1075  </span>      ctx.quadraticCurveTo(cx - R * 0.15, cy - R * 1.32, cx + R * 0.12, cy - R *
+<span class="ln"> 1076  </span>   1.24);
+<span class="ln"> 1077  </span>      ctx.quadraticCurveTo(cx - R * 0.02, cy - R * 1.12, cx + R * 0.08, cy - R *
+<span class="ln"> 1078  </span>   0.96);
+<span class="ln"> 1079  </span>      ctx.fill();
+<span class="ln"> 1080  </span>      ctx.stroke();</pre><div class="ftr">第 20 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1081  </span>      eyes(ctx, cx, cy, R, expr, 0.38, -0.12);
+<span class="ln"> 1082  </span>      ellipse(ctx, cx, cy + R * 0.26, R * 0.34, R * 0.15, 0, &#x27;#FFA94D&#x27;, lw * 0.8
+<span class="ln"> 1083  </span>  );
+<span class="ln"> 1084  </span>      ctx.strokeStyle = rgba(INK, 0.5);
+<span class="ln"> 1085  </span>      ctx.lineWidth = lw * 0.6;
+<span class="ln"> 1086  </span>      ctx.beginPath();
+<span class="ln"> 1087  </span>      ctx.moveTo(cx - R * 0.28, cy + R * 0.27);
+<span class="ln"> 1088  </span>      ctx.lineTo(cx + R * 0.28, cy + R * 0.27);
+<span class="ln"> 1089  </span>      ctx.stroke();
+<span class="ln"> 1090  </span>      blush(ctx, cx, cy, R, expr, 0.6);
+<span class="ln"> 1091  </span>    }
+<span class="ln"> 1092  </span>  }
+<span class="ln"> 1093  </span>  moodMarks(ctx, cx, cy, R, expr);
+<span class="ln"> 1094  </span>  ctx.restore();
+<span class="ln"> 1095  </span>}
+<span class="ln"> 1096  </span>
+<span class="ln"> 1097  </span>const urlCache = new Map();
+<span class="ln"> 1098  </span>export function avatarURL(species, color, expr = &#x27;idle&#x27;, size = 112) {
+<span class="ln"> 1099  </span>  const key = `${species}|${color}|${expr}|${size}`;
+<span class="ln"> 1100  </span>  if (urlCache.has(key)) return urlCache.get(key);
+<span class="ln"> 1101  </span>  const c = document.createElement(&#x27;canvas&#x27;);
+<span class="ln"> 1102  </span>  c.width = size;
+<span class="ln"> 1103  </span>  c.height = size;
+<span class="ln"> 1104  </span>  drawAvatar(c.getContext(&#x27;2d&#x27;), species, color, expr, size);
+<span class="ln"> 1105  </span>  const url = c.toDataURL();
+<span class="ln"> 1106  </span>  urlCache.set(key, url);
+<span class="ln"> 1107  </span>  return url;
+<span class="ln"> 1108  </span>}
+<span class="ln"> 1109  </span>
+<span class="ln"> 1110  </span>// ---------------------------------------------------------------- top-down hea
+<span class="ln"> 1111  </span>  d (inside open vehicles)
+<span class="ln"> 1112  </span>
+<span class="ln"> 1113  </span>export function drawHeadTop(ctx, species, color, x, y, r, mood = &#x27;idle&#x27;, t = 0, 
+<span class="ln"> 1114  </span>  silhouette = false, collar = null) {
+<span class="ln"> 1115  </span>  const lw = silhouette ? 0 : 2.4;
+<span class="ln"> 1116  </span>  const dark = shade(color, -0.25);
+<span class="ln"> 1117  </span>  const bob = silhouette ? 0 : Math.sin(t * (mood === &#x27;happy&#x27; || mood === &#x27;wow&#x27; 
+<span class="ln"> 1118  </span>  ? 9 : 2.2)) * (mood === &#x27;happy&#x27; || mood === &#x27;wow&#x27; ? 2.2 : 0.8);
+<span class="ln"> 1119  </span>  ctx.save();
+<span class="ln"> 1120  </span>  ctx.translate(x, y + bob);
+<span class="ln"> 1121  </span>  ctx.lineJoin = &#x27;round&#x27;;
+<span class="ln"> 1122  </span>  if (collar) circle(ctx, 0, r * 0.55, r * 0.95, collar, lw);
+<span class="ln"> 1123  </span>  const ear = (fill) =&gt; fill;
+<span class="ln"> 1124  </span>  switch (species) {
+<span class="ln"> 1125  </span>    case &#x27;cat&#x27;:
+<span class="ln"> 1126  </span>    case &#x27;fox&#x27;:
+<span class="ln"> 1127  </span>      for (const s of [-1, 1]) {
+<span class="ln"> 1128  </span>        tri(ctx, [s * r * 0.98, -r * 0.2, s * r * 0.82, -r * (species === &#x27;fox&#x27; 
+<span class="ln"> 1129  </span>  ? 1.28 : 1.12), s * r * 0.2, -r * 0.82], ear(color), lw);
+<span class="ln"> 1130  </span>      }
+<span class="ln"> 1131  </span>      break;
+<span class="ln"> 1132  </span>    case &#x27;dog&#x27;:
+<span class="ln"> 1133  </span>      for (const s of [-1, 1]) ellipse(ctx, s * r * 0.92, r * 0.05, r * 0.28, r 
+<span class="ln"> 1134  </span>  * 0.55, s * -0.3, dark, lw);</pre><div class="ftr">第 21 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1135  </span>      break;
+<span class="ln"> 1136  </span>    case &#x27;bear&#x27;:
+<span class="ln"> 1137  </span>    case &#x27;hamster&#x27;:
+<span class="ln"> 1138  </span>      for (const s of [-1, 1]) circle(ctx, s * r * 0.74, -r * 0.7, r * 0.3, spec
+<span class="ln"> 1139  </span>  ies === &#x27;hamster&#x27; ? dark : color, lw);
+<span class="ln"> 1140  </span>      break;
+<span class="ln"> 1141  </span>    case &#x27;panda&#x27;:
+<span class="ln"> 1142  </span>      for (const s of [-1, 1]) circle(ctx, s * r * 0.74, -r * 0.7, r * 0.3, &#x27;#2F
+<span class="ln"> 1143  </span>  3440&#x27;, lw);
+<span class="ln"> 1144  </span>      break;
+<span class="ln"> 1145  </span>    case &#x27;koala&#x27;:
+<span class="ln"> 1146  </span>      for (const s of [-1, 1]) circle(ctx, s * r * 0.92, -r * 0.38, r * 0.42, co
+<span class="ln"> 1147  </span>  lor, lw);
+<span class="ln"> 1148  </span>      break;
+<span class="ln"> 1149  </span>    case &#x27;rabbit&#x27;:
+<span class="ln"> 1150  </span>      for (const s of [-1, 1]) ellipse(ctx, s * r * 0.36, r * 0.95, r * 0.22, r 
+<span class="ln"> 1151  </span>  * 0.66, s * -0.15, color, lw);
+<span class="ln"> 1152  </span>      break;
+<span class="ln"> 1153  </span>    case &#x27;pig&#x27;:
+<span class="ln"> 1154  </span>      for (const s of [-1, 1]) tri(ctx, [s * r * 0.86, -r * 0.3, s * r * 0.98, -
+<span class="ln"> 1155  </span>  r * 1.0, s * r * 0.3, -r * 0.84], color, lw);
+<span class="ln"> 1156  </span>      break;
+<span class="ln"> 1157  </span>    case &#x27;frog&#x27;:
+<span class="ln"> 1158  </span>      for (const s of [-1, 1]) circle(ctx, s * r * 0.5, -r * 0.7, r * 0.34, colo
+<span class="ln"> 1159  </span>  r, lw);
+<span class="ln"> 1160  </span>      break;
+<span class="ln"> 1161  </span>    default:
+<span class="ln"> 1162  </span>      break;
+<span class="ln"> 1163  </span>  }
+<span class="ln"> 1164  </span>  const headColor = species === &#x27;panda&#x27; ? &#x27;#F7F5F0&#x27; : species === &#x27;penguin&#x27; ? &#x27;#
+<span class="ln"> 1165  </span>  2F3A4A&#x27; : color;
+<span class="ln"> 1166  </span>  circle(ctx, 0, 0, r, silhouette ? color : headColor, lw);
+<span class="ln"> 1167  </span>  if (silhouette) {
+<span class="ln"> 1168  </span>    ctx.restore();
+<span class="ln"> 1169  </span>    return;
+<span class="ln"> 1170  </span>  }
+<span class="ln"> 1171  </span>  if (species === &#x27;duck&#x27;) ellipse(ctx, 0, -r * 0.98, r * 0.32, r * 0.2, 0, &#x27;#FFA
+<span class="ln"> 1172  </span>  94D&#x27;, lw * 0.8);
+<span class="ln"> 1173  </span>  if (species === &#x27;penguin&#x27;) ellipse(ctx, 0, -r * 0.45, r * 0.6, r * 0.45, 0, &#x27;#
+<span class="ln"> 1174  </span>  FFFFFF&#x27;);
+<span class="ln"> 1175  </span>  if (species === &#x27;frog&#x27;) for (const s of [-1, 1]) circle(ctx, s * r * 0.5, -r *
+<span class="ln"> 1176  </span>   0.74, r * 0.16, INK);
+<span class="ln"> 1177  </span>  // face peeking forward
+<span class="ln"> 1178  </span>  const happy = mood === &#x27;happy&#x27; || mood === &#x27;wow&#x27;;
+<span class="ln"> 1179  </span>  if (species !== &#x27;frog&#x27;) {
+<span class="ln"> 1180  </span>    for (const s of [-1, 1]) {
+<span class="ln"> 1181  </span>      if (happy) {
+<span class="ln"> 1182  </span>        ctx.lineWidth = 2;
+<span class="ln"> 1183  </span>        ctx.strokeStyle = species === &#x27;panda&#x27; ? INK : INK;
+<span class="ln"> 1184  </span>        ctx.beginPath();
+<span class="ln"> 1185  </span>        ctx.arc(s * r * 0.36, -r * 0.48, r * 0.12, Math.PI * 1.1, Math.PI * 1.9)
+<span class="ln"> 1186  </span>  ;
+<span class="ln"> 1187  </span>        ctx.stroke();
+<span class="ln"> 1188  </span>      } else {</pre><div class="ftr">第 22 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1189  </span>        circle(ctx, s * r * 0.36, -r * 0.52, r * 0.11, INK);
+<span class="ln"> 1190  </span>      }
+<span class="ln"> 1191  </span>    }
+<span class="ln"> 1192  </span>  }
+<span class="ln"> 1193  </span>  if (species !== &#x27;duck&#x27; &amp;&amp; species !== &#x27;penguin&#x27;) ellipse(ctx, 0, -r * 0.82, r 
+<span class="ln"> 1194  </span>  * 0.14, r * 0.09, 0, species === &#x27;pig&#x27; ? &#x27;#E88AA0&#x27; : INK);
+<span class="ln"> 1195  </span>  for (const s of [-1, 1]) ellipse(ctx, s * r * 0.58, -r * 0.3, r * 0.14, r * 0.
+<span class="ln"> 1196  </span>  08, 0, BLUSH);
+<span class="ln"> 1197  </span>  // a highlight so the head reads as round from above
+<span class="ln"> 1198  </span>  ellipse(ctx, -r * 0.3, -r * 0.05, r * 0.3, r * 0.22, -0.5, &#x27;rgba(255,255,255,0
+<span class="ln"> 1199  </span>  .28)&#x27;);
+<span class="ln"> 1200  </span>  if (mood === &#x27;wow&#x27;) {
+<span class="ln"> 1201  </span>    star(ctx, r * 1.05, -r * 0.9, r * 0.3, &#x27;#FFD35C&#x27;);
+<span class="ln"> 1202  </span>    star(ctx, -r * 1.1, -r * 0.6, r * 0.22, &#x27;#FFD35C&#x27;);
+<span class="ln"> 1203  </span>  }
+<span class="ln"> 1204  </span>  ctx.restore();
+<span class="ln"> 1205  </span>}
+<span class="ln"> 1206  </span>// ==================== src/particles.js (397 行) ====================
+<span class="ln"> 1207  </span>// Screen-space juice: pooled particles, floating text and coins that fly to the
+<span class="ln"> 1208  </span>   wallet.
+<span class="ln"> 1209  </span>import { clamp, easeOutBack, easeInOutCubic, TAU } from &#x27;./util.js&#x27;;
+<span class="ln"> 1210  </span>import { drawLeafShape, drawCoin } from &#x27;./dirt.js&#x27;;
+<span class="ln"> 1211  </span>import { star } from &#x27;./avatar.js&#x27;;
+<span class="ln"> 1212  </span>
+<span class="ln"> 1213  </span>const RAINBOW = [&#x27;#FF7F66&#x27;, &#x27;#FFD35C&#x27;, &#x27;#6ED3A3&#x27;, &#x27;#67C2EE&#x27;, &#x27;#A894EE&#x27;, &#x27;#F49AC0
+<span class="ln"> 1214  </span>  &#x27;];
+<span class="ln"> 1215  </span>
+<span class="ln"> 1216  </span>export class Particles {
+<span class="ln"> 1217  </span>  constructor(max = 900) {
+<span class="ln"> 1218  </span>    this.pool = Array.from({ length: max }, () =&gt; ({ alive: false }));
+<span class="ln"> 1219  </span>    this.cursor = 0;
+<span class="ln"> 1220  </span>  }
+<span class="ln"> 1221  </span>
+<span class="ln"> 1222  </span>  spawn(o) {
+<span class="ln"> 1223  </span>    const pool = this.pool;
+<span class="ln"> 1224  </span>    let p = null;
+<span class="ln"> 1225  </span>    for (let k = 0; k &lt; pool.length; k++) {
+<span class="ln"> 1226  </span>      const i = (this.cursor + k) % pool.length;
+<span class="ln"> 1227  </span>      if (!pool[i].alive) {
+<span class="ln"> 1228  </span>        p = pool[i];
+<span class="ln"> 1229  </span>        this.cursor = (i + 1) % pool.length;
+<span class="ln"> 1230  </span>        break;
+<span class="ln"> 1231  </span>      }
+<span class="ln"> 1232  </span>    }
+<span class="ln"> 1233  </span>    if (!p) {
+<span class="ln"> 1234  </span>      p = pool[this.cursor];
+<span class="ln"> 1235  </span>      this.cursor = (this.cursor + 1) % pool.length;
+<span class="ln"> 1236  </span>    }
+<span class="ln"> 1237  </span>    p.alive = true;
+<span class="ln"> 1238  </span>    p.x = o.x;
+<span class="ln"> 1239  </span>    p.y = o.y;
+<span class="ln"> 1240  </span>    p.vx = o.vx || 0;
+<span class="ln"> 1241  </span>    p.vy = o.vy || 0;
+<span class="ln"> 1242  </span>    p.life = p.max = o.life || 0.6;</pre><div class="ftr">第 23 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1243  </span>    p.size = o.size || 4;
+<span class="ln"> 1244  </span>    p.color = o.color || &#x27;#fff&#x27;;
+<span class="ln"> 1245  </span>    p.kind = o.kind || &#x27;drop&#x27;;
+<span class="ln"> 1246  </span>    p.rot = o.rot || 0;
+<span class="ln"> 1247  </span>    p.vr = o.vr || 0;
+<span class="ln"> 1248  </span>    p.g = o.g || 0;
+<span class="ln"> 1249  </span>    p.drag = o.drag === undefined ? 2 : o.drag;
+<span class="ln"> 1250  </span>    p.grow = o.grow || 0;
+<span class="ln"> 1251  </span>    p.data = o.data || null;
+<span class="ln"> 1252  </span>    p.alpha = o.alpha === undefined ? 1 : o.alpha;
+<span class="ln"> 1253  </span>    return p;
+<span class="ln"> 1254  </span>  }
+<span class="ln"> 1255  </span>
+<span class="ln"> 1256  </span>  burst(n, base, fn) {
+<span class="ln"> 1257  </span>    for (let i = 0; i &lt; n; i++) this.spawn(fn ? { ...base, ...fn(i) } : base);
+<span class="ln"> 1258  </span>  }
+<span class="ln"> 1259  </span>
+<span class="ln"> 1260  </span>  update(dt) {
+<span class="ln"> 1261  </span>    for (const p of this.pool) {
+<span class="ln"> 1262  </span>      if (!p.alive) continue;
+<span class="ln"> 1263  </span>      p.life -= dt;
+<span class="ln"> 1264  </span>      if (p.life &lt;= 0) {
+<span class="ln"> 1265  </span>        p.alive = false;
+<span class="ln"> 1266  </span>        continue;
+<span class="ln"> 1267  </span>      }
+<span class="ln"> 1268  </span>      const k = Math.exp(-p.drag * dt);
+<span class="ln"> 1269  </span>      p.vx *= k;
+<span class="ln"> 1270  </span>      p.vy = p.vy * k + p.g * dt;
+<span class="ln"> 1271  </span>      p.x += p.vx * dt;
+<span class="ln"> 1272  </span>      p.y += p.vy * dt;
+<span class="ln"> 1273  </span>      p.rot += p.vr * dt;
+<span class="ln"> 1274  </span>      p.size += p.grow * dt;
+<span class="ln"> 1275  </span>    }
+<span class="ln"> 1276  </span>  }
+<span class="ln"> 1277  </span>
+<span class="ln"> 1278  </span>  render(ctx) {
+<span class="ln"> 1279  </span>    for (const p of this.pool) {
+<span class="ln"> 1280  </span>      if (!p.alive) continue;
+<span class="ln"> 1281  </span>      const t = p.life / p.max;
+<span class="ln"> 1282  </span>      ctx.save();
+<span class="ln"> 1283  </span>      ctx.globalAlpha = p.alpha * (p.kind === &#x27;spark&#x27; || p.kind === &#x27;shine&#x27; ? Ma
+<span class="ln"> 1284  </span>  th.sin(t * Math.PI) : Math.min(1, t * 2.2));
+<span class="ln"> 1285  </span>      switch (p.kind) {
+<span class="ln"> 1286  </span>        case &#x27;drop&#x27;: {
+<span class="ln"> 1287  </span>          ctx.fillStyle = p.color;
+<span class="ln"> 1288  </span>          ctx.beginPath();
+<span class="ln"> 1289  </span>          ctx.arc(p.x, p.y, p.size * (0.5 + t * 0.5), 0, TAU);
+<span class="ln"> 1290  </span>          ctx.fill();
+<span class="ln"> 1291  </span>          ctx.fillStyle = &#x27;rgba(255,255,255,0.8)&#x27;;
+<span class="ln"> 1292  </span>          ctx.beginPath();
+<span class="ln"> 1293  </span>          ctx.arc(p.x - p.size * 0.25, p.y - p.size * 0.25, p.size * 0.28, 0, TA
+<span class="ln"> 1294  </span>  U);
+<span class="ln"> 1295  </span>          ctx.fill();
+<span class="ln"> 1296  </span>          break;</pre><div class="ftr">第 24 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1297  </span>        }
+<span class="ln"> 1298  </span>        case &#x27;mud&#x27;: {
+<span class="ln"> 1299  </span>          ctx.fillStyle = p.color;
+<span class="ln"> 1300  </span>          ctx.beginPath();
+<span class="ln"> 1301  </span>          ctx.ellipse(p.x, p.y, p.size, p.size * 0.8, p.rot, 0, TAU);
+<span class="ln"> 1302  </span>          ctx.fill();
+<span class="ln"> 1303  </span>          break;
+<span class="ln"> 1304  </span>        }
+<span class="ln"> 1305  </span>        case &#x27;chunk&#x27;: {
+<span class="ln"> 1306  </span>          ctx.translate(p.x, p.y);
+<span class="ln"> 1307  </span>          ctx.rotate(p.rot);
+<span class="ln"> 1308  </span>          ctx.fillStyle = p.color;
+<span class="ln"> 1309  </span>          ctx.beginPath();
+<span class="ln"> 1310  </span>          const s = p.size;
+<span class="ln"> 1311  </span>          ctx.moveTo(-s, -s * 0.6);
+<span class="ln"> 1312  </span>          ctx.lineTo(s * 0.7, -s);
+<span class="ln"> 1313  </span>          ctx.lineTo(s, s * 0.5);
+<span class="ln"> 1314  </span>          ctx.lineTo(-s * 0.4, s);
+<span class="ln"> 1315  </span>          ctx.closePath();
+<span class="ln"> 1316  </span>          ctx.fill();
+<span class="ln"> 1317  </span>          ctx.strokeStyle = &#x27;rgba(40,25,12,0.6)&#x27;;
+<span class="ln"> 1318  </span>          ctx.lineWidth = 1;
+<span class="ln"> 1319  </span>          ctx.stroke();
+<span class="ln"> 1320  </span>          break;
+<span class="ln"> 1321  </span>        }
+<span class="ln"> 1322  </span>        case &#x27;bubble&#x27;: {
+<span class="ln"> 1323  </span>          const r = p.size;
+<span class="ln"> 1324  </span>          ctx.beginPath();
+<span class="ln"> 1325  </span>          ctx.arc(p.x + Math.sin(p.rot) * 3, p.y, r, 0, TAU);
+<span class="ln"> 1326  </span>          ctx.fillStyle = &#x27;rgba(255,255,255,0.35)&#x27;;
+<span class="ln"> 1327  </span>          ctx.fill();
+<span class="ln"> 1328  </span>          ctx.lineWidth = 1.2;
+<span class="ln"> 1329  </span>          ctx.strokeStyle = &#x27;rgba(140,190,215,0.9)&#x27;;
+<span class="ln"> 1330  </span>          ctx.stroke();
+<span class="ln"> 1331  </span>          ctx.fillStyle = &#x27;rgba(255,255,255,0.95)&#x27;;
+<span class="ln"> 1332  </span>          ctx.beginPath();
+<span class="ln"> 1333  </span>          ctx.arc(p.x + Math.sin(p.rot) * 3 - r * 0.35, p.y - r * 0.35, r * 0.25
+<span class="ln"> 1334  </span>  , 0, TAU);
+<span class="ln"> 1335  </span>          ctx.fill();
+<span class="ln"> 1336  </span>          break;
+<span class="ln"> 1337  </span>        }
+<span class="ln"> 1338  </span>        case &#x27;spark&#x27;:
+<span class="ln"> 1339  </span>        case &#x27;shine&#x27;: {
+<span class="ln"> 1340  </span>          ctx.translate(p.x, p.y);
+<span class="ln"> 1341  </span>          ctx.rotate(p.rot);
+<span class="ln"> 1342  </span>          star(ctx, 0, 0, p.size * (0.6 + Math.sin(t * Math.PI) * 0.6), p.color)
+<span class="ln"> 1343  </span>  ;
+<span class="ln"> 1344  </span>          break;
+<span class="ln"> 1345  </span>        }
+<span class="ln"> 1346  </span>        case &#x27;confetti&#x27;: {
+<span class="ln"> 1347  </span>          ctx.translate(p.x, p.y);
+<span class="ln"> 1348  </span>          ctx.rotate(p.rot);
+<span class="ln"> 1349  </span>          ctx.scale(Math.cos(p.rot * 3), 1);
+<span class="ln"> 1350  </span>          ctx.fillStyle = p.color;</pre><div class="ftr">第 25 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1351  </span>          ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+<span class="ln"> 1352  </span>          break;
+<span class="ln"> 1353  </span>        }
+<span class="ln"> 1354  </span>        case &#x27;leaf&#x27;: {
+<span class="ln"> 1355  </span>          ctx.translate(p.x, p.y);
+<span class="ln"> 1356  </span>          ctx.rotate(p.rot);
+<span class="ln"> 1357  </span>          ctx.scale(1 + (1 - t) * 0.3, 1 + (1 - t) * 0.3);
+<span class="ln"> 1358  </span>          drawLeafShape(ctx, p.size, p.color);
+<span class="ln"> 1359  </span>          break;
+<span class="ln"> 1360  </span>        }
+<span class="ln"> 1361  </span>        case &#x27;sticker&#x27;: {
+<span class="ln"> 1362  </span>          ctx.translate(p.x, p.y);
+<span class="ln"> 1363  </span>          ctx.rotate(p.rot);
+<span class="ln"> 1364  </span>          const s = p.size * (0.6 + 0.4 * t);
+<span class="ln"> 1365  </span>          ctx.scale(s, s);
+<span class="ln"> 1366  </span>          const o = p.data;
+<span class="ln"> 1367  </span>          ctx.fillStyle = &#x27;rgba(30,40,55,0.2)&#x27;;
+<span class="ln"> 1368  </span>          ctx.fillRect(-o.w / 2 + 3, -o.h / 2 + 5, o.w, o.h);
+<span class="ln"> 1369  </span>          ctx.fillStyle = o.color;
+<span class="ln"> 1370  </span>          ctx.fillRect(-o.w / 2, -o.h / 2, o.w, o.h);
+<span class="ln"> 1371  </span>          ctx.fillStyle = o.ink;
+<span class="ln"> 1372  </span>          ctx.font = `900 ${Math.min(o.h * 0.42, (o.w * 0.86) / Math.max(2, o.te
+<span class="ln"> 1373  </span>  xt.length))}px &quot;PingFang SC&quot;,sans-serif`;
+<span class="ln"> 1374  </span>          ctx.textAlign = &#x27;center&#x27;;
+<span class="ln"> 1375  </span>          ctx.textBaseline = &#x27;middle&#x27;;
+<span class="ln"> 1376  </span>          ctx.fillText(o.text, 0, -o.h * 0.12);
+<span class="ln"> 1377  </span>          break;
+<span class="ln"> 1378  </span>        }
+<span class="ln"> 1379  </span>        case &#x27;mist&#x27;: {
+<span class="ln"> 1380  </span>          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+<span class="ln"> 1381  </span>          g.addColorStop(0, p.color);
+<span class="ln"> 1382  </span>          g.addColorStop(1, &#x27;rgba(255,255,255,0)&#x27;);
+<span class="ln"> 1383  </span>          ctx.fillStyle = g;
+<span class="ln"> 1384  </span>          ctx.beginPath();
+<span class="ln"> 1385  </span>          ctx.arc(p.x, p.y, p.size, 0, TAU);
+<span class="ln"> 1386  </span>          ctx.fill();
+<span class="ln"> 1387  </span>          break;
+<span class="ln"> 1388  </span>        }
+<span class="ln"> 1389  </span>        case &#x27;ring&#x27;: {
+<span class="ln"> 1390  </span>          ctx.globalAlpha = p.alpha * t;
+<span class="ln"> 1391  </span>          ctx.lineWidth = Math.max(1, 4 * t);
+<span class="ln"> 1392  </span>          ctx.strokeStyle = p.color;
+<span class="ln"> 1393  </span>          ctx.beginPath();
+<span class="ln"> 1394  </span>          ctx.arc(p.x, p.y, p.size, 0, TAU);
+<span class="ln"> 1395  </span>          ctx.stroke();
+<span class="ln"> 1396  </span>          break;
+<span class="ln"> 1397  </span>        }
+<span class="ln"> 1398  </span>        case &#x27;puff&#x27;: {
+<span class="ln"> 1399  </span>          ctx.fillStyle = p.color;
+<span class="ln"> 1400  </span>          ctx.globalAlpha = p.alpha * t * 0.6;
+<span class="ln"> 1401  </span>          ctx.beginPath();
+<span class="ln"> 1402  </span>          ctx.arc(p.x, p.y, p.size, 0, TAU);
+<span class="ln"> 1403  </span>          ctx.fill();
+<span class="ln"> 1404  </span>          break;</pre><div class="ftr">第 26 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1405  </span>        }
+<span class="ln"> 1406  </span>        case &#x27;heart&#x27;: {
+<span class="ln"> 1407  </span>          ctx.translate(p.x, p.y);
+<span class="ln"> 1408  </span>          const s = p.size;
+<span class="ln"> 1409  </span>          ctx.fillStyle = p.color;
+<span class="ln"> 1410  </span>          ctx.beginPath();
+<span class="ln"> 1411  </span>          ctx.moveTo(0, s * 0.35);
+<span class="ln"> 1412  </span>          ctx.bezierCurveTo(-s, -s * 0.2, -s * 0.5, -s, 0, -s * 0.45);
+<span class="ln"> 1413  </span>          ctx.bezierCurveTo(s * 0.5, -s, s, -s * 0.2, 0, s * 0.35);
+<span class="ln"> 1414  </span>          ctx.fill();
+<span class="ln"> 1415  </span>          break;
+<span class="ln"> 1416  </span>        }
+<span class="ln"> 1417  </span>        default:
+<span class="ln"> 1418  </span>          break;
+<span class="ln"> 1419  </span>      }
+<span class="ln"> 1420  </span>      ctx.restore();
+<span class="ln"> 1421  </span>    }
+<span class="ln"> 1422  </span>  }
+<span class="ln"> 1423  </span>
+<span class="ln"> 1424  </span>  clear() {
+<span class="ln"> 1425  </span>    for (const p of this.pool) p.alive = false;
+<span class="ln"> 1426  </span>  }
+<span class="ln"> 1427  </span>}
+<span class="ln"> 1428  </span>
+<span class="ln"> 1429  </span>export const rainbow = (i) =&gt; RAINBOW[((i % RAINBOW.length) + RAINBOW.length) % 
+<span class="ln"> 1430  </span>  RAINBOW.length];
+<span class="ln"> 1431  </span>
+<span class="ln"> 1432  </span>export class Floaters {
+<span class="ln"> 1433  </span>  constructor() {
+<span class="ln"> 1434  </span>    this.list = [];
+<span class="ln"> 1435  </span>  }
+<span class="ln"> 1436  </span>  add(text, x, y, opt = {}) {
+<span class="ln"> 1437  </span>    this.list.push({ text, x, y, vy: opt.vy ?? -46, life: opt.life || 1.1, max: 
+<span class="ln"> 1438  </span>  opt.life || 1.1, color: opt.color || &#x27;#FFFFFF&#x27;, size: opt.size || 20, stroke: 
+<span class="ln"> 1439  </span>  opt.stroke ?? &#x27;#23374D&#x27; });
+<span class="ln"> 1440  </span>    if (this.list.length &gt; 24) this.list.shift();
+<span class="ln"> 1441  </span>  }
+<span class="ln"> 1442  </span>  update(dt) {
+<span class="ln"> 1443  </span>    for (const f of this.list) {
+<span class="ln"> 1444  </span>      f.life -= dt;
+<span class="ln"> 1445  </span>      f.y += f.vy * dt;
+<span class="ln"> 1446  </span>      f.vy *= Math.exp(-2.2 * dt);
+<span class="ln"> 1447  </span>    }
+<span class="ln"> 1448  </span>    this.list = this.list.filter((f) =&gt; f.life &gt; 0);
+<span class="ln"> 1449  </span>  }
+<span class="ln"> 1450  </span>  render(ctx) {
+<span class="ln"> 1451  </span>    for (const f of this.list) {
+<span class="ln"> 1452  </span>      const age = f.max - f.life;
+<span class="ln"> 1453  </span>      const s = age &lt; 0.18 ? easeOutBack(age / 0.18) : 1;
+<span class="ln"> 1454  </span>      ctx.save();
+<span class="ln"> 1455  </span>      ctx.globalAlpha = clamp(f.life / 0.35);
+<span class="ln"> 1456  </span>      ctx.translate(f.x, f.y);
+<span class="ln"> 1457  </span>      ctx.scale(s, s);
+<span class="ln"> 1458  </span>      ctx.font = `900 ${f.size}px ui-rounded,&quot;SF Pro Rounded&quot;,&quot;PingFang SC&quot;,&quot;Mic</pre><div class="ftr">第 27 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1459  </span>  rosoft YaHei&quot;,sans-serif`;
+<span class="ln"> 1460  </span>      ctx.textAlign = &#x27;center&#x27;;
+<span class="ln"> 1461  </span>      ctx.textBaseline = &#x27;middle&#x27;;
+<span class="ln"> 1462  </span>      ctx.lineJoin = &#x27;round&#x27;;
+<span class="ln"> 1463  </span>      if (f.stroke) {
+<span class="ln"> 1464  </span>        ctx.lineWidth = Math.max(3, f.size * 0.22);
+<span class="ln"> 1465  </span>        ctx.strokeStyle = f.stroke;
+<span class="ln"> 1466  </span>        ctx.strokeText(f.text, 0, 0);
+<span class="ln"> 1467  </span>      }
+<span class="ln"> 1468  </span>      ctx.fillStyle = f.color;
+<span class="ln"> 1469  </span>      ctx.fillText(f.text, 0, 0);
+<span class="ln"> 1470  </span>      ctx.restore();
+<span class="ln"> 1471  </span>    }
+<span class="ln"> 1472  </span>  }
+<span class="ln"> 1473  </span>  clear() {
+<span class="ln"> 1474  </span>    this.list = [];
+<span class="ln"> 1475  </span>  }
+<span class="ln"> 1476  </span>}
+<span class="ln"> 1477  </span>
+<span class="ln"> 1478  </span>// Coins that arc from the world to the wallet counter and pay out on arrival.
+<span class="ln"> 1479  </span>export class CoinFlyers {
+<span class="ln"> 1480  </span>  constructor() {
+<span class="ln"> 1481  </span>    this.list = [];
+<span class="ln"> 1482  </span>  }
+<span class="ln"> 1483  </span>  add(x, y, tx, ty, value, onArrive, delay = 0) {
+<span class="ln"> 1484  </span>    const mx = (x + tx) / 2 + (Math.random() - 0.5) * 120;
+<span class="ln"> 1485  </span>    const my = Math.min(y, ty) - 40 - Math.random() * 80;
+<span class="ln"> 1486  </span>    this.list.push({ x0: x, y0: y, cx: mx, cy: my, tx, ty, t: -delay, dur: 0.55 
+<span class="ln"> 1487  </span>  + Math.random() * 0.25, value, onArrive });
+<span class="ln"> 1488  </span>  }
+<span class="ln"> 1489  </span>  update(dt) {
+<span class="ln"> 1490  </span>    for (const c of this.list) {
+<span class="ln"> 1491  </span>      c.t += dt;
+<span class="ln"> 1492  </span>      if (c.t &gt;= c.dur &amp;&amp; !c.done) {
+<span class="ln"> 1493  </span>        c.done = true;
+<span class="ln"> 1494  </span>        c.onArrive?.(c.value);
+<span class="ln"> 1495  </span>      }
+<span class="ln"> 1496  </span>    }
+<span class="ln"> 1497  </span>    this.list = this.list.filter((c) =&gt; !c.done);
+<span class="ln"> 1498  </span>  }
+<span class="ln"> 1499  </span>  render(ctx) {
+<span class="ln"> 1500  </span>    for (const c of this.list) {
+<span class="ln"> 1501  </span>      if (c.t &lt; 0) continue;
+<span class="ln"> 1502  </span>      const k = easeInOutCubic(clamp(c.t / c.dur));
+<span class="ln"> 1503  </span>      const x = (1 - k) * (1 - k) * c.x0 + 2 * (1 - k) * k * c.cx + k * k * c.tx
+<span class="ln"> 1504  </span>  ;
+<span class="ln"> 1505  </span>      const y = (1 - k) * (1 - k) * c.y0 + 2 * (1 - k) * k * c.cy + k * k * c.ty
+<span class="ln"> 1506  </span>  ;
+<span class="ln"> 1507  </span>      drawCoin(ctx, x, y, 9 - k * 2);
+<span class="ln"> 1508  </span>    }
+<span class="ln"> 1509  </span>  }
+<span class="ln"> 1510  </span>  get busy() {
+<span class="ln"> 1511  </span>    return this.list.length &gt; 0;
+<span class="ln"> 1512  </span>  }</pre><div class="ftr">第 28 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1513  </span>  flush() {
+<span class="ln"> 1514  </span>    for (const c of this.list) if (!c.done) c.onArrive?.(c.value);
+<span class="ln"> 1515  </span>    this.list = [];
+<span class="ln"> 1516  </span>  }
+<span class="ln"> 1517  </span>}
+<span class="ln"> 1518  </span>
+<span class="ln"> 1519  </span>// Coins that pop out of the car with a pseudo-3D bounce, rest a beat, then stre
+<span class="ln"> 1520  </span>  am into the wallet.
+<span class="ln"> 1521  </span>export class CoinBurst {
+<span class="ln"> 1522  </span>  constructor() {
+<span class="ln"> 1523  </span>    this.list = [];
+<span class="ln"> 1524  </span>  }
+<span class="ln"> 1525  </span>
+<span class="ln"> 1526  </span>  add(x, y, value, opt = {}) {
+<span class="ln"> 1527  </span>    const a = opt.angle ?? Math.random() * TAU;
+<span class="ln"> 1528  </span>    const sp = opt.speed ?? 50 + Math.random() * 150;
+<span class="ln"> 1529  </span>    this.list.push({
+<span class="ln"> 1530  </span>      x,
+<span class="ln"> 1531  </span>      y,
+<span class="ln"> 1532  </span>      z: opt.z ?? 0,
+<span class="ln"> 1533  </span>      vx: Math.cos(a) * sp,
+<span class="ln"> 1534  </span>      vy: Math.sin(a) * sp * 0.7,
+<span class="ln"> 1535  </span>      vz: opt.vz ?? 170 + Math.random() * 170,
+<span class="ln"> 1536  </span>      value,
+<span class="ln"> 1537  </span>      t: -(opt.delay || 0),
+<span class="ln"> 1538  </span>      rest: opt.rest ?? 0.18 + Math.random() * 0.3,
+<span class="ln"> 1539  </span>      state: &#x27;pop&#x27;,
+<span class="ln"> 1540  </span>      bounces: 0,
+<span class="ln"> 1541  </span>      spin: Math.random() * TAU,
+<span class="ln"> 1542  </span>      size: opt.size || 8,
+<span class="ln"> 1543  </span>      onArrive: opt.onArrive,
+<span class="ln"> 1544  </span>    });
+<span class="ln"> 1545  </span>  }
+<span class="ln"> 1546  </span>
+<span class="ln"> 1547  </span>  update(dt, target) {
+<span class="ln"> 1548  </span>    for (const c of this.list) {
+<span class="ln"> 1549  </span>      c.t += dt;
+<span class="ln"> 1550  </span>      if (c.t &lt; 0) continue;
+<span class="ln"> 1551  </span>      c.spin += dt * (c.state === &#x27;fly&#x27; ? 20 : 11);
+<span class="ln"> 1552  </span>      if (c.state === &#x27;pop&#x27;) {
+<span class="ln"> 1553  </span>        c.x += c.vx * dt;
+<span class="ln"> 1554  </span>        c.y += c.vy * dt;
+<span class="ln"> 1555  </span>        c.vz -= 980 * dt;
+<span class="ln"> 1556  </span>        c.z += c.vz * dt;
+<span class="ln"> 1557  </span>        if (c.z &lt;= 0 &amp;&amp; c.vz &lt; 0) {
+<span class="ln"> 1558  </span>          c.z = 0;
+<span class="ln"> 1559  </span>          c.bounces++;
+<span class="ln"> 1560  </span>          c.vz = -c.vz * 0.42;
+<span class="ln"> 1561  </span>          c.vx *= 0.5;
+<span class="ln"> 1562  </span>          c.vy *= 0.5;
+<span class="ln"> 1563  </span>          if (c.bounces &gt;= 2 || c.vz &lt; 50) {
+<span class="ln"> 1564  </span>            c.state = &#x27;rest&#x27;;
+<span class="ln"> 1565  </span>            c.t = 0;
+<span class="ln"> 1566  </span>          }</pre><div class="ftr">第 29 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1567  </span>        }
+<span class="ln"> 1568  </span>      } else if (c.state === &#x27;rest&#x27;) {
+<span class="ln"> 1569  </span>        if (c.t &gt;= c.rest) {
+<span class="ln"> 1570  </span>          const [tx, ty] = target();
+<span class="ln"> 1571  </span>          Object.assign(c, { state: &#x27;fly&#x27;, t: 0, x0: c.x, y0: c.y - c.z, tx, ty,
+<span class="ln"> 1572  </span>   dur: 0.34 + Math.random() * 0.2 });
+<span class="ln"> 1573  </span>          c.cx = (c.x0 + tx) / 2 + (Math.random() - 0.5) * 80;
+<span class="ln"> 1574  </span>          c.cy = Math.min(c.y0, ty) - 40 - Math.random() * 60;
+<span class="ln"> 1575  </span>        }
+<span class="ln"> 1576  </span>      } else if (c.t &gt;= c.dur) {
+<span class="ln"> 1577  </span>        c.done = true;
+<span class="ln"> 1578  </span>        c.onArrive?.(c.value);
+<span class="ln"> 1579  </span>      }
+<span class="ln"> 1580  </span>    }
+<span class="ln"> 1581  </span>    if (this.list.some((c) =&gt; c.done)) this.list = this.list.filter((c) =&gt; !c.do
+<span class="ln"> 1582  </span>  ne);
+<span class="ln"> 1583  </span>  }
+<span class="ln"> 1584  </span>
+<span class="ln"> 1585  </span>  render(ctx) {
+<span class="ln"> 1586  </span>    for (const c of this.list) {
+<span class="ln"> 1587  </span>      if (c.t &lt; 0) continue;
+<span class="ln"> 1588  </span>      let x = c.x;
+<span class="ln"> 1589  </span>      let y = c.y - c.z;
+<span class="ln"> 1590  </span>      let r = c.size;
+<span class="ln"> 1591  </span>      if (c.state === &#x27;fly&#x27;) {
+<span class="ln"> 1592  </span>        const k = clamp(c.t / c.dur);
+<span class="ln"> 1593  </span>        const e = k * k;
+<span class="ln"> 1594  </span>        x = (1 - e) * (1 - e) * c.x0 + 2 * (1 - e) * e * c.cx + e * e * c.tx;
+<span class="ln"> 1595  </span>        y = (1 - e) * (1 - e) * c.y0 + 2 * (1 - e) * e * c.cy + e * e * c.ty;
+<span class="ln"> 1596  </span>        r = c.size * (1 - k * 0.3);
+<span class="ln"> 1597  </span>      } else {
+<span class="ln"> 1598  </span>        ctx.fillStyle = `rgba(25,35,50,${0.22 * (1 - Math.min(1, c.z / 120))})`;
+<span class="ln"> 1599  </span>        ctx.beginPath();
+<span class="ln"> 1600  </span>        ctx.ellipse(c.x, c.y + r * 0.4, r * 0.9, r * 0.35, 0, 0, TAU);
+<span class="ln"> 1601  </span>        ctx.fill();
+<span class="ln"> 1602  </span>      }
+<span class="ln"> 1603  </span>      const flip = Math.max(0.22, Math.abs(Math.cos(c.spin)));
+<span class="ln"> 1604  </span>      ctx.save();
+<span class="ln"> 1605  </span>      ctx.translate(x, y);
+<span class="ln"> 1606  </span>      ctx.scale(flip, 1);
+<span class="ln"> 1607  </span>      drawCoin(ctx, 0, 0, r);
+<span class="ln"> 1608  </span>      ctx.restore();
+<span class="ln"> 1609  </span>    }
+<span class="ln"> 1610  </span>  }
+<span class="ln"> 1611  </span>
+<span class="ln"> 1612  </span>  get busy() {
+<span class="ln"> 1613  </span>    return this.list.length &gt; 0;
+<span class="ln"> 1614  </span>  }
+<span class="ln"> 1615  </span>
+<span class="ln"> 1616  </span>  flush() {
+<span class="ln"> 1617  </span>    for (const c of this.list) c.onArrive?.(c.value);
+<span class="ln"> 1618  </span>    this.list = [];
+<span class="ln"> 1619  </span>  }
+<span class="ln"> 1620  </span>}</pre><div class="ftr">第 30 页 · 共 30 页</div></div></body></html>

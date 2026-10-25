@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>泡泡湾 · 美术图鉴（开发用）</title>
+  <style>
+    body { margin: 0; background: #EEF2EF; font: 14px/1.4 "PingFang SC", sans-serif; color: #23374D; }
+    h2 { margin: 18px 16px 6px; }
+    .grid { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 16px 16px; }
+    .card { background: #fff; border-radius: 14px; padding: 8px; text-align: center; box-shadow: 0 2px 0 rgba(35,55,77,.12); }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <h2>车辆（干净 / 脏）</h2>
+  <div id="cars" class="grid"></div>
+  <h2>顾客头像</h2>
+  <div id="avatars" class="grid"></div>
+  <script type="module" src="/src/gallery.js"></script>
+</body>
+</html>

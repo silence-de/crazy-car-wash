@@ -1,0 +1,1623 @@
+<html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Menlo, "PingFang SC", monospace; }
+.page {
+  width: 210mm; height: 297mm;
+  page-break-after: always;
+  padding: 11mm 13mm 9mm;
+  display: flex; flex-direction: column;
+}
+.page:last-child { page-break-after: auto; }
+.hdr {
+  display: flex; justify-content: space-between;
+  font: bold 10.5pt/1 "PingFang SC", sans-serif;
+  border-bottom: 1.5px solid #23374D;
+  padding-bottom: 2.2mm; margin-bottom: 3mm;
+  color: #23374D;
+}
+pre {
+  flex: 1;
+  font: 9pt/1.42 Menlo, "PingFang SC", monospace;
+  white-space: pre;
+  color: #111;
+}
+.ftr {
+  border-top: 1px solid #999;
+  padding-top: 2mm;
+  text-align: center;
+  font: 9pt/1 "PingFang SC", sans-serif;
+  color: #23374D;
+}
+.ln { color: #8a94a6; }
+</style></head><body><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">    1  </span>// ==================== src/main.js (790 行) ====================
+<span class="ln">    2  </span>import &#x27;./style.css&#x27;;
+<span class="ln">    3  </span>import { EVENTS, LEVEL_UNLOCKS, LEVEL_GIFTS, PROPS, CARS, TOOLS, UPGRADES, PAINT
+<span class="ln">    4  </span>  S, DIRT_INFO, FEATURE_NAMES, apprenticeRate, dayPlan } from &#x27;./config.js&#x27;;
+<span class="ln">    5  </span>import {
+<span class="ln">    6  </span>  store,
+<span class="ln">    7  </span>  ensureDaily,
+<span class="ln">    8  </span>  offlineEarnings,
+<span class="ln">    9  </span>  claimableTasks,
+<span class="ln">   10  </span>  affordableUpgrades,
+<span class="ln">   11  </span>  upgradeInfo,
+<span class="ln">   12  </span>  xpProgress,
+<span class="ln">   13  </span>  addCoins,
+<span class="ln">   14  </span>  addXP,
+<span class="ln">   15  </span>  upg,
+<span class="ln">   16  </span>  dirtUnlocked,
+<span class="ln">   17  </span>  featureUnlocked,
+<span class="ln">   18  </span>  toolStats,
+<span class="ln">   19  </span>  taskState,
+<span class="ln">   20  </span>  addProps,
+<span class="ln">   21  </span>  adsLeft,
+<span class="ln">   22  </span>  noteAd,
+<span class="ln">   23  </span>} from &#x27;./save.js&#x27;;
+<span class="ln">   24  </span>import { UI, ICON, TOOL_ICON, carThumb, resultsHTML, levelUpHTML, upgradesHTML, 
+<span class="ln">   25  </span>  albumHTML, tasksHTML, settingsHTML, offlineHTML, dayIntroHTML, pauseHTML, conf
+<span class="ln">   26  </span>  irmHTML, adHTML, shareHTML, timeUpHTML, failHTML, propGiftHTML, propText } fro
+<span class="ln">   27  </span>  m &#x27;./ui.js&#x27;;
+<span class="ln">   28  </span>import { sound } from &#x27;./audio.js&#x27;;
+<span class="ln">   29  </span>import { Particles, Floaters, CoinFlyers, CoinBurst, rainbow } from &#x27;./particles
+<span class="ln">   30  </span>  .js&#x27;;
+<span class="ln">   31  </span>import { WashScene } from &#x27;./wash.js&#x27;;
+<span class="ln">   32  </span>import { drawHome } from &#x27;./home.js&#x27;;
+<span class="ln">   33  </span>import { warmNoise } from &#x27;./dirt.js&#x27;;
+<span class="ln">   34  </span>import { Rng, hashStr, fmtMoney, TAU } from &#x27;./util.js&#x27;;
+<span class="ln">   35  </span>
+<span class="ln">   36  </span>const stage = document.getElementById(&#x27;stage&#x27;);
+<span class="ln">   37  </span>const canvas = document.getElementById(&#x27;game&#x27;);
+<span class="ln">   38  </span>const ctx = canvas.getContext(&#x27;2d&#x27;);
+<span class="ln">   39  </span>const ui = new UI(stage);
+<span class="ln">   40  </span>
+<span class="ln">   41  </span>const params = new URLSearchParams(location.search);
+<span class="ln">   42  </span>const game = {
+<span class="ln">   43  </span>  speed: params.has(&#x27;debug&#x27;) ? Number(params.get(&#x27;speed&#x27;) || 1) : 1,
+<span class="ln">   44  </span>  W: 390,
+<span class="ln">   45  </span>  H: 844,
+<span class="ln">   46  </span>  dpr: 1,
+<span class="ln">   47  </span>  t: 0,
+<span class="ln">   48  </span>  ui,
+<span class="ln">   49  </span>  particles: new Particles(),
+<span class="ln">   50  </span>  floaters: new Floaters(),
+<span class="ln">   51  </span>  flyers: new CoinFlyers(),
+<span class="ln">   52  </span>  burst: new CoinBurst(),
+<span class="ln">   53  </span>  screen: &#x27;home&#x27;,
+<span class="ln">   54  </span>  shakeT: 0,</pre><div class="ftr">第 1 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">   55  </span>  shakeDur: 1,
+<span class="ln">   56  </span>  shakeAmp: 0,
+<span class="ln">   57  </span>  flashA: 0,
+<span class="ln">   58  </span>  calm: matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches,
+<span class="ln">   59  </span>  shake(amp, dur) {
+<span class="ln">   60  </span>    if (this.calm || amp &lt; this.shakeAmp * (this.shakeT / this.shakeDur)) return
+<span class="ln">   61  </span>  ;
+<span class="ln">   62  </span>    this.shakeAmp = amp;
+<span class="ln">   63  </span>    this.shakeT = this.shakeDur = dur;
+<span class="ln">   64  </span>  },
+<span class="ln">   65  </span>  flash(a) {
+<span class="ln">   66  </span>    if (!this.calm) this.flashA = Math.max(this.flashA, a);
+<span class="ln">   67  </span>  },
+<span class="ln">   68  </span>  displayCoins: 0,
+<span class="ln">   69  </span>  act: {},
+<span class="ln">   70  </span>  vibrate(p) {
+<span class="ln">   71  </span>    if (!store.s.settings.vibrate || !navigator.vibrate) return;
+<span class="ln">   72  </span>    if (navigator.userActivation &amp;&amp; !navigator.userActivation.hasBeenActive) ret
+<span class="ln">   73  </span>  urn;
+<span class="ln">   74  </span>    try {
+<span class="ln">   75  </span>      navigator.vibrate(p);
+<span class="ln">   76  </span>    } catch {
+<span class="ln">   77  </span>      /* not supported */
+<span class="ln">   78  </span>    }
+<span class="ln">   79  </span>  },
+<span class="ln">   80  </span>  coinArrive(v) {
+<span class="ln">   81  </span>    this.displayCoins = Math.min(store.s.coins, this.displayCoins + v);
+<span class="ln">   82  </span>    ui.setCoins(Math.round(this.displayCoins));
+<span class="ln">   83  </span>    ui.bumpCoins();
+<span class="ln">   84  </span>    sound.coinChain();
+<span class="ln">   85  </span>  },
+<span class="ln">   86  </span>  refreshLevel() {
+<span class="ln">   87  </span>    ui.setLevel();
+<span class="ln">   88  </span>  },
+<span class="ln">   89  </span>  onDayEnd: (sum) =&gt; onDayEnd(sum),
+<span class="ln">   90  </span>  onTimeUp: (info) =&gt; onTimeUp(info),
+<span class="ln">   91  </span>};
+<span class="ln">   92  </span>const wash = new WashScene(game);
+<span class="ln">   93  </span>game.wash = wash;
+<span class="ln">   94  </span>
+<span class="ln">   95  </span>store.load();
+<span class="ln">   96  </span>if (!store.s.seed) store.s.seed = (Math.random() * 1e9) | 0;
+<span class="ln">   97  </span>sound.setSfx(store.s.settings.sfx);
+<span class="ln">   98  </span>sound.setMusic(store.s.settings.music);
+<span class="ln">   99  </span>game.displayCoins = store.s.coins;
+<span class="ln">  100  </span>ensureDaily();
+<span class="ln">  101  </span>
+<span class="ln">  102  </span>// ---------------------------------------------------------------- sizing
+<span class="ln">  103  </span>
+<span class="ln">  104  </span>function resize() {
+<span class="ln">  105  </span>  const r = stage.getBoundingClientRect();
+<span class="ln">  106  </span>  game.W = Math.round(r.width);
+<span class="ln">  107  </span>  game.H = Math.round(r.height);
+<span class="ln">  108  </span>  game.dpr = Math.min(2, window.devicePixelRatio || 1);</pre><div class="ftr">第 2 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  109  </span>  canvas.width = Math.round(game.W * game.dpr);
+<span class="ln">  110  </span>  canvas.height = Math.round(game.H * game.dpr);
+<span class="ln">  111  </span>  if (game.screen === &#x27;wash&#x27;) wash.resize();
+<span class="ln">  112  </span>  else measureHome();
+<span class="ln">  113  </span>}
+<span class="ln">  114  </span>new ResizeObserver(() =&gt; resize()).observe(stage);
+<span class="ln">  115  </span>resize();
+<span class="ln">  116  </span>
+<span class="ln">  117  </span>// ---------------------------------------------------------------- helpers
+<span class="ln">  118  </span>
+<span class="ln">  119  </span>function forecast() {
+<span class="ln">  120  </span>  const s = store.s;
+<span class="ln">  121  </span>  if (s.forecast &amp;&amp; s.forecast.day === s.day) return EVENTS.find((e) =&gt; e.id ===
+<span class="ln">  122  </span>   s.forecast.id) || EVENTS[0];
+<span class="ln">  123  </span>  let ev = EVENTS[0];
+<span class="ln">  124  </span>  if (s.day &gt;= 3) {
+<span class="ln">  125  </span>    const rng = new Rng(hashStr(`ev${s.day}:${s.seed}`));
+<span class="ln">  126  </span>    if (rng.chance(0.55)) {
+<span class="ln">  127  </span>      const pool = EVENTS.slice(1).filter((e) =&gt; !e.needs || (e.needs === &#x27;golde
+<span class="ln">  128  </span>  n&#x27; ? featureUnlocked(&#x27;golden&#x27;) : dirtUnlocked(e.needs)));
+<span class="ln">  129  </span>      if (pool.length) ev = rng.pick(pool);
+<span class="ln">  130  </span>    }
+<span class="ln">  131  </span>  }
+<span class="ln">  132  </span>  s.forecast = { day: s.day, id: ev.id };
+<span class="ln">  133  </span>  return ev;
+<span class="ln">  134  </span>}
+<span class="ln">  135  </span>
+<span class="ln">  136  </span>function unlockItems(level) {
+<span class="ln">  137  </span>  const u = LEVEL_UNLOCKS[level] || {};
+<span class="ln">  138  </span>  const cards = [];
+<span class="ln">  139  </span>  for (const t of u.tools || []) cards.push({ icon: TOOL_ICON[t], title: `新工具
+<span class="ln">  140  </span>  ·${TOOLS.find((x) =&gt; x.id === t).name}`, sub: TOOLS.find((x) =&gt; x.id === t).hi
+<span class="ln">  141  </span>  nt, short: `新工具【${TOOLS.find((x) =&gt; x.id === t).name}】` });
+<span class="ln">  142  </span>  for (const c of u.cars || []) cards.push({ img: carThumb(c, PAINTS[CARS[c].pai
+<span class="ln">  143  </span>  nts[0]]), title: `新车·${CARS[c].name}`, sub: `车费 ¥${CARS[c].price} 起`, sho
+<span class="ln">  144  </span>  rt: `新车【${CARS[c].name}】` });
+<span class="ln">  145  </span>  for (const d of u.dirt || []) cards.push({ icon: ICON.star, title: `新污渍·${D
+<span class="ln">  146  </span>  IRT_INFO[d].name}`, sub: &#x27;新的清洁方式&#x27;, short: `新污渍【${DIRT_INFO[d].name}
+<span class="ln">  147  </span>  】` });
+<span class="ln">  148  </span>  for (const f of u.features || []) cards.push({ icon: ICON.gift, title: FEATURE
+<span class="ln">  149  </span>  _NAMES[f], sub: &#x27;新玩法&#x27;, short: FEATURE_NAMES[f] });
+<span class="ln">  150  </span>  for (const up of UPGRADES.filter((x) =&gt; x.unlock === level)) cards.push({ icon
+<span class="ln">  151  </span>  : ICON.up, title: `可升级·${up.name}`, sub: up.desc(1), short: `升级【${up.nam
+<span class="ln">  152  </span>  e}】`, minor: true });
+<span class="ln">  153  </span>  return cards;
+<span class="ln">  154  </span>}
+<span class="ln">  155  </span>
+<span class="ln">  156  </span>function nextUnlockHTML() {
+<span class="ln">  157  </span>  const s = store.s;
+<span class="ln">  158  </span>  const next = s.level + 1;
+<span class="ln">  159  </span>  const cards = unlockItems(next).filter((c) =&gt; !c.minor);
+<span class="ln">  160  </span>  const xp = xpProgress();
+<span class="ln">  161  </span>  const left = Math.max(0, xp.need - xp.cur);
+<span class="ln">  162  </span>  const main = cards[0];</pre><div class="ftr">第 3 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  163  </span>  const icon = main ? (main.img ? `&lt;img src=&quot;${main.img}&quot; alt=&quot;&quot;/&gt;` : main.icon)
+<span class="ln">  164  </span>   : ICON.star;
+<span class="ln">  165  </span>  const title = cards.length ? `Lv.${next} 解锁：${cards.slice(0, 2).map((c) =&gt; 
+<span class="ln">  166  </span>  c.short).join(&#x27; · &#x27;)}` : `Lv.${next}：车费再 +4%`;
+<span class="ln">  167  </span>  return `&lt;div class=&quot;nu-ic&quot;&gt;${icon}&lt;/div&gt;&lt;div style=&quot;flex:1;min-width:0&quot;&gt;&lt;b&gt;${t
+<span class="ln">  168  </span>  itle}&lt;/b&gt;&lt;small&gt;还差 ${left} 经验 · 洗车和三星好评都会涨经验&lt;/small&gt;&lt;div class
+<span class="ln">  169  </span>  =&quot;nu-track&quot;&gt;&lt;i style=&quot;width:${Math.round(xp.frac * 100)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;`;
+<span class="ln">  170  </span>}
+<span class="ln">  171  </span>
+<span class="ln">  172  </span>function albumReady() {
+<span class="ln">  173  </span>  const s = store.s;
+<span class="ln">  174  </span>  const seen = Object.keys(s.album.cars).length;
+<span class="ln">  175  </span>  return [5, 10, 14].filter((n) =&gt; seen &gt;= n &amp;&amp; !s.claimed[`cars${n}`]).length;
+<span class="ln">  176  </span>}
+<span class="ln">  177  </span>
+<span class="ln">  178  </span>function refreshHome() {
+<span class="ln">  179  </span>  const s = store.s;
+<span class="ln">  180  </span>  const ev = forecast();
+<span class="ln">  181  </span>  const shopTitle = s.level &gt;= 9 ? &#x27;全城最闪亮的洗车铺&#x27; : s.level &gt;= 6 ? &#x27;人气洗
+<span class="ln">  182  </span>  车铺&#x27; : s.level &gt;= 3 ? &#x27;街角小有名气&#x27; : &#x27;刚开张的小店&#x27;;
+<span class="ln">  183  </span>  const plan = dayPlan(s.day);
+<span class="ln">  184  </span>  const goalTxt = plan.timed ? ` · 目标 ¥${fmtMoney(plan.goal)}` : &#x27;&#x27;;
+<span class="ln">  185  </span>  ui.refreshHome({
+<span class="ln">  186  </span>    shopTitle,
+<span class="ln">  187  </span>    retry: s.lastFail &amp;&amp; s.lastFail.day === s.day ? `再战第 ${s.day} 天` : &#x27;&#x27;,
+<span class="ln">  188  </span>    forecast: plan.challenge ? `${plan.challenge.icon} 挑战日：${plan.challenge.
+<span class="ln">  189  </span>  name}${goalTxt}` : `${ev.icon} 今日预报：${ev.name} · ${ev.desc}${goalTxt}`,
+<span class="ln">  190  </span>    next: nextUnlockHTML(),
+<span class="ln">  191  </span>    upgradeBadge: affordableUpgrades(),
+<span class="ln">  192  </span>    albumBadge: albumReady(),
+<span class="ln">  193  </span>    taskBadge: claimableTasks(),
+<span class="ln">  194  </span>  });
+<span class="ln">  195  </span>  ui.setLevel();
+<span class="ln">  196  </span>  ui.setCoins(Math.round(game.displayCoins));
+<span class="ln">  197  </span>  measureHome();
+<span class="ln">  198  </span>}
+<span class="ln">  199  </span>
+<span class="ln">  200  </span>function measureHome() {
+<span class="ln">  201  </span>  const panel = ui.home.querySelector(&#x27;.home-panel&#x27;);
+<span class="ln">  202  </span>  if (!panel || ui.home.classList.contains(&#x27;hidden&#x27;)) return;
+<span class="ln">  203  </span>  game.homeBase = panel.getBoundingClientRect().top - stage.getBoundingClientRec
+<span class="ln">  204  </span>  t().top - 22;
+<span class="ln">  205  </span>}
+<span class="ln">  206  </span>
+<span class="ln">  207  </span>function syncCoins() {
+<span class="ln">  208  </span>  game.displayCoins = store.s.coins;
+<span class="ln">  209  </span>  ui.setCoins(store.s.coins);
+<span class="ln">  210  </span>}
+<span class="ln">  211  </span>
+<span class="ln">  212  </span>function burstCoins(fromEl, amount) {
+<span class="ln">  213  </span>  const sr = stage.getBoundingClientRect();
+<span class="ln">  214  </span>  const r = fromEl ? fromEl.getBoundingClientRect() : { left: sr.left + game.W /
+<span class="ln">  215  </span>   2, top: sr.top + game.H / 2, width: 0, height: 0 };
+<span class="ln">  216  </span>  const x = r.left + r.width / 2 - sr.left;</pre><div class="ftr">第 4 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  217  </span>  const y = r.top + r.height / 2 - sr.top;
+<span class="ln">  218  </span>  addCoins(amount);
+<span class="ln">  219  </span>  const [tx, ty] = ui.coinTarget();
+<span class="ln">  220  </span>  const n = Math.min(14, 3 + Math.floor(amount / 25));
+<span class="ln">  221  </span>  for (let i = 0; i &lt; n; i++) game.flyers.add(x + (Math.random() - 0.5) * 40, y 
+<span class="ln">  222  </span>  + (Math.random() - 0.5) * 20, tx, ty, amount / n, (v) =&gt; game.coinArrive(v), i
+<span class="ln">  223  </span>   * 0.04);
+<span class="ln">  224  </span>  sound.coin();
+<span class="ln">  225  </span>  store.save();
+<span class="ln">  226  </span>}
+<span class="ln">  227  </span>
+<span class="ln">  228  </span>function confetti(n = 60) {
+<span class="ln">  229  </span>  for (let i = 0; i &lt; n; i++) {
+<span class="ln">  230  </span>    game.particles.spawn({ kind: &#x27;confetti&#x27;, x: Math.random() * game.W, y: -20 -
+<span class="ln">  231  </span>   Math.random() * 80, vx: (Math.random() - 0.5) * 120, vy: Math.random() * 120 
+<span class="ln">  232  </span>  + 60, g: 260, size: 6 + Math.random() * 6, color: rainbow(i), life: 2 + Math.r
+<span class="ln">  233  </span>  andom(), drag: 0.6, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 12 }
+<span class="ln">  234  </span>  );
+<span class="ln">  235  </span>  }
+<span class="ln">  236  </span>}
+<span class="ln">  237  </span>
+<span class="ln">  238  </span>function simulateAd(then) {
+<span class="ln">  239  </span>  ui.modal(adHTML(), { dismiss: false });
+<span class="ln">  240  </span>  sound.click();
+<span class="ln">  241  </span>  setTimeout(() =&gt; {
+<span class="ln">  242  </span>    ui.closeModal(true);
+<span class="ln">  243  </span>    then();
+<span class="ln">  244  </span>  }, 1500);
+<span class="ln">  245  </span>}
+<span class="ln">  246  </span>
+<span class="ln">  247  </span>// ---------------------------------------------------------------- screens
+<span class="ln">  248  </span>
+<span class="ln">  249  </span>function goHome() {
+<span class="ln">  250  </span>  game.screen = &#x27;home&#x27;;
+<span class="ln">  251  </span>  ui.show(&#x27;home&#x27;);
+<span class="ln">  252  </span>  ui.coach(null);
+<span class="ln">  253  </span>  sound.stopLoops();
+<span class="ln">  254  </span>  sound.startMusic(&#x27;home&#x27;);
+<span class="ln">  255  </span>  game.flyers.flush();
+<span class="ln">  256  </span>  syncCoins();
+<span class="ln">  257  </span>  refreshHome();
+<span class="ln">  258  </span>  const tile = ui.home.querySelector(&#x27;[data-act=&quot;upgrades&quot;]&#x27;);
+<span class="ln">  259  </span>  const nudge = !store.s.seen.upgradeHint &amp;&amp; affordableUpgrades() &gt; 0;
+<span class="ln">  260  </span>  tile.classList.toggle(&#x27;nudge&#x27;, nudge);
+<span class="ln">  261  </span>  if (nudge) setTimeout(() =&gt; ui.toast(&#x27;赚到钱啦！点【升级】让水枪更给力 💪&#x27;, &#x27;g
+<span class="ln">  262  </span>  old&#x27;, 3200), 900);
+<span class="ln">  263  </span>}
+<span class="ln">  264  </span>
+<span class="ln">  265  </span>function beginDay() {
+<span class="ln">  266  </span>  const s = store.s;
+<span class="ln">  267  </span>  const ev = forecast();
+<span class="ln">  268  </span>  game.screen = &#x27;wash&#x27;;
+<span class="ln">  269  </span>  ui.show(&#x27;wash&#x27;);
+<span class="ln">  270  </span>  sound.startMusic(&#x27;shift&#x27;);</pre><div class="ftr">第 5 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  271  </span>  resize();
+<span class="ln">  272  </span>  wash.startDay(ev);
+<span class="ln">  273  </span>  ui.setLevel();
+<span class="ln">  274  </span>  syncCoins();
+<span class="ln">  275  </span>  const firstTime = s.day === 1 &amp;&amp; s.stats.cars === 0;
+<span class="ln">  276  </span>  if (!firstTime) {
+<span class="ln">  277  </span>    game.act = {};
+<span class="ln">  278  </span>    const plan = wash.plan;
+<span class="ln">  279  </span>    let info = &#x27;争取三星：洗得越快、越连贯，金币越多！&#x27;;
+<span class="ln">  280  </span>    if (plan.timed &amp;&amp; !s.seen.timed) info = &#x27;从今天开始&lt;b&gt;限时营业&lt;/b&gt;：打烊前赚
+<span class="ln">  281  </span>  够目标金额就能过关。没赚够也不怕，钱照样存进钱包。&#x27;;
+<span class="ln">  282  </span>    else if (plan.challenge) info = &#x27;挑战日比平时难，没把握就先升级，或者带上道
+<span class="ln">  283  </span>  具。&#x27;;
+<span class="ln">  284  </span>    else if (wash.bays.length &gt; 1) info = &#x27;点上方的工位按钮切换车辆；你没在洗的
+<span class="ln">  285  </span>  那辆，喷头会自动预冲洗。&#x27;;
+<span class="ln">  286  </span>    s.seen.timed = s.seen.timed || plan.timed;
+<span class="ln">  287  </span>    ui.modal(dayIntroHTML(s.day, ev, plan, info), { onClose: () =&gt; sound.click()
+<span class="ln">  288  </span>   });
+<span class="ln">  289  </span>  } else {
+<span class="ln">  290  </span>    ui.banner(&#x27;开张大吉！&#x27;, &#x27;第 1 天&#x27;);
+<span class="ln">  291  </span>  }
+<span class="ln">  292  </span>}
+<span class="ln">  293  </span>
+<span class="ln">  294  </span>// Before/after card for sharing the dirtiest car of the day.
+<span class="ln">  295  </span>function makeShareCard(best) {
+<span class="ln">  296  </span>  const W = 720;
+<span class="ln">  297  </span>  const H = 1040;
+<span class="ln">  298  </span>  const c = document.createElement(&#x27;canvas&#x27;);
+<span class="ln">  299  </span>  c.width = W;
+<span class="ln">  300  </span>  c.height = H;
+<span class="ln">  301  </span>  const x = c.getContext(&#x27;2d&#x27;);
+<span class="ln">  302  </span>  const g = x.createLinearGradient(0, 0, 0, H);
+<span class="ln">  303  </span>  g.addColorStop(0, &#x27;#9ED8F5&#x27;);
+<span class="ln">  304  </span>  g.addColorStop(1, &#x27;#FFF4DD&#x27;);
+<span class="ln">  305  </span>  x.fillStyle = g;
+<span class="ln">  306  </span>  x.fillRect(0, 0, W, H);
+<span class="ln">  307  </span>  for (let i = 0; i &lt; 26; i++) {
+<span class="ln">  308  </span>    x.beginPath();
+<span class="ln">  309  </span>    x.arc(Math.random() * W, Math.random() * H, 6 + Math.random() * 22, 0, TAU);
+<span class="ln">  310  </span>    x.fillStyle = &#x27;rgba(255,255,255,0.35)&#x27;;
+<span class="ln">  311  </span>    x.fill();
+<span class="ln">  312  </span>  }
+<span class="ln">  313  </span>  const card = (cx, cy, w, h, r) =&gt; {
+<span class="ln">  314  </span>    x.beginPath();
+<span class="ln">  315  </span>    x.roundRect ? x.roundRect(cx, cy, w, h, r) : x.rect(cx, cy, w, h);
+<span class="ln">  316  </span>  };
+<span class="ln">  317  </span>  card(36, 150, W - 72, 760, 36);
+<span class="ln">  318  </span>  x.fillStyle = &#x27;#FFFDF7&#x27;;
+<span class="ln">  319  </span>  x.fill();
+<span class="ln">  320  </span>  x.lineWidth = 6;
+<span class="ln">  321  </span>  x.strokeStyle = &#x27;#23374D&#x27;;
+<span class="ln">  322  </span>  x.stroke();
+<span class="ln">  323  </span>  x.fillStyle = &#x27;#23374D&#x27;;
+<span class="ln">  324  </span>  x.textAlign = &#x27;center&#x27;;</pre><div class="ftr">第 6 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  325  </span>  x.font = &#x27;900 46px &quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif&#x27;;
+<span class="ln">  326  </span>  x.fillText(&#x27;我洗干净了一辆超脏的&#x27;, W / 2, 78);
+<span class="ln">  327  </span>  x.fillText(`「${best.golden ? &#x27;金色&#x27; : &#x27;&#x27;}${CARS[best.type].name}」！`, W / 2,
+<span class="ln">  328  </span>   132);
+<span class="ln">  329  </span>  const iw = 280;
+<span class="ln">  330  </span>  const ih = 484;
+<span class="ln">  331  </span>  x.drawImage(best.before, 60, 190, iw, ih);
+<span class="ln">  332  </span>  x.drawImage(best.after, W - 60 - iw, 190, iw, ih);
+<span class="ln">  333  </span>  x.font = &#x27;900 30px &quot;PingFang SC&quot;,sans-serif&#x27;;
+<span class="ln">  334  </span>  x.fillStyle = &#x27;#8B6440&#x27;;
+<span class="ln">  335  </span>  x.fillText(&#x27;洗车前&#x27;, 60 + iw / 2, 712);
+<span class="ln">  336  </span>  x.fillStyle = &#x27;#2F9E6F&#x27;;
+<span class="ln">  337  </span>  x.fillText(&#x27;洗车后 ✨&#x27;, W - 60 - iw / 2, 712);
+<span class="ln">  338  </span>  x.fillStyle = &#x27;#23374D&#x27;;
+<span class="ln">  339  </span>  x.font = &#x27;900 64px sans-serif&#x27;;
+<span class="ln">  340  </span>  x.fillText(&#x27;➜&#x27;, W / 2, 450);
+<span class="ln">  341  </span>  x.font = &#x27;800 32px &quot;PingFang SC&quot;,sans-serif&#x27;;
+<span class="ln">  342  </span>  x.fillText(`用时 ${best.t} 秒 · ${&#x27;★&#x27;.repeat(best.stars)}${&#x27;☆&#x27;.repeat(3 - best
+<span class="ln">  343  </span>  .stars)} · 顾客 ${best.name}`, W / 2, 790);
+<span class="ln">  344  </span>  x.font = &#x27;700 26px &quot;PingFang SC&quot;,sans-serif&#x27;;
+<span class="ln">  345  </span>  x.fillStyle = &#x27;rgba(35,55,77,0.7)&#x27;;
+<span class="ln">  346  </span>  x.fillText(&#x27;泥巴、小广告、鸟屎……统统洗掉，超解压&#x27;, W / 2, 850);
+<span class="ln">  347  </span>  x.fillStyle = &#x27;#FFD35C&#x27;;
+<span class="ln">  348  </span>  card(110, 940, W - 220, 70, 35);
+<span class="ln">  349  </span>  x.fill();
+<span class="ln">  350  </span>  x.lineWidth = 5;
+<span class="ln">  351  </span>  x.strokeStyle = &#x27;#23374D&#x27;;
+<span class="ln">  352  </span>  x.stroke();
+<span class="ln">  353  </span>  x.fillStyle = &#x27;#23374D&#x27;;
+<span class="ln">  354  </span>  x.font = &#x27;900 30px &quot;PingFang SC&quot;,sans-serif&#x27;;
+<span class="ln">  355  </span>  x.fillText(&#x27;泡泡湾洗车铺 · 来比比谁洗得快&#x27;, W / 2, 986);
+<span class="ln">  356  </span>  return c.toDataURL(&#x27;image/png&#x27;);
+<span class="ln">  357  </span>}
+<span class="ln">  358  </span>
+<span class="ln">  359  </span>// Closing time with the goal not yet reached: the main rewarded-ad choke point.
+<span class="ln">  360  </span>function onTimeUp(info) {
+<span class="ln">  361  </span>  game.act = {
+<span class="ln">  362  </span>    tuAd: () =&gt; {
+<span class="ln">  363  </span>      if (info.adUsed || !adsLeft()) return;
+<span class="ln">  364  </span>      ui.closeModal(true);
+<span class="ln">  365  </span>      simulateAd(() =&gt; {
+<span class="ln">  366  </span>        noteAd();
+<span class="ln">  367  </span>        wash.extend(30, true);
+<span class="ln">  368  </span>      });
+<span class="ln">  369  </span>    },
+<span class="ln">  370  </span>    tuProp: () =&gt; {
+<span class="ln">  371  </span>      if (!store.s.props.time) return;
+<span class="ln">  372  </span>      store.s.props.time--;
+<span class="ln">  373  </span>      store.save();
+<span class="ln">  374  </span>      ui.closeModal(true);
+<span class="ln">  375  </span>      wash.extend(30, false);
+<span class="ln">  376  </span>      wash.refreshProps();
+<span class="ln">  377  </span>    },
+<span class="ln">  378  </span>    tuEnd: () =&gt; {</pre><div class="ftr">第 7 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  379  </span>      ui.closeModal(true);
+<span class="ln">  380  </span>      wash.endDay(false);
+<span class="ln">  381  </span>    },
+<span class="ln">  382  </span>  };
+<span class="ln">  383  </span>  ui.modal(timeUpHTML(info, adsLeft()), { dismiss: false });
+<span class="ln">  384  </span>}
+<span class="ln">  385  </span>
+<span class="ln">  386  </span>function onDayEnd(sum) {
+<span class="ln">  387  </span>  game.flyers.flush();
+<span class="ln">  388  </span>  game.burst.flush();
+<span class="ln">  389  </span>  syncCoins();
+<span class="ln">  390  </span>  if (!sum.passed) {
+<span class="ln">  391  </span>    sound.grumble();
+<span class="ln">  392  </span>    game.act = {
+<span class="ln">  393  </span>      failHome: () =&gt; {
+<span class="ln">  394  </span>        ui.closeModal(true);
+<span class="ln">  395  </span>        showLevelUps([...sum.levelUps], goHome);
+<span class="ln">  396  </span>      },
+<span class="ln">  397  </span>      failRetry: () =&gt; {
+<span class="ln">  398  </span>        ui.closeModal(true);
+<span class="ln">  399  </span>        showLevelUps([...sum.levelUps], beginDay);
+<span class="ln">  400  </span>      },
+<span class="ln">  401  </span>    };
+<span class="ln">  402  </span>    setTimeout(() =&gt; ui.modal(failHTML(sum), { dismiss: false }), 450);
+<span class="ln">  403  </span>    return;
+<span class="ln">  404  </span>  }
+<span class="ln">  405  </span>  if (sum.challenge) {
+<span class="ln">  406  </span>    addCoins(sum.challenge.reward.coins);
+<span class="ln">  407  </span>    addProps(sum.challenge.reward.props);
+<span class="ln">  408  </span>    store.save();
+<span class="ln">  409  </span>  }
+<span class="ln">  410  </span>  const best = sum.best ? { ...sum.best, beforeURL: sum.best.before.toDataURL(),
+<span class="ln">  411  </span>   afterURL: sum.best.after.toDataURL() } : null;
+<span class="ln">  412  </span>  const r = { ...sum, best, nextHTML: `&lt;div class=&quot;next-unlock&quot;&gt;${nextUnlockHTML
+<span class="ln">  413  </span>  ()}&lt;/div&gt;`, adUsed: false };
+<span class="ln">  414  </span>  sound.fanfare();
+<span class="ln">  415  </span>  if (sum.lost === 0 &amp;&amp; sum.served &gt; 0) confetti(70);
+<span class="ln">  416  </span>  const after = () =&gt; showLevelUps([...sum.levelUps], goHome);
+<span class="ln">  417  </span>  game.act = {
+<span class="ln">  418  </span>    claim: () =&gt; {
+<span class="ln">  419  </span>      ui.closeModal(true);
+<span class="ln">  420  </span>      after();
+<span class="ln">  421  </span>    },
+<span class="ln">  422  </span>    share: () =&gt; {
+<span class="ln">  423  </span>      sound.click();
+<span class="ln">  424  </span>      const url = makeShareCard(sum.best);
+<span class="ln">  425  </span>      ui.modal(shareHTML(url), { onClose: () =&gt; setTimeout(() =&gt; ui.modal(result
+<span class="ln">  426  </span>  sHTML(r), { dismiss: false }), 30) });
+<span class="ln">  427  </span>    },
+<span class="ln">  428  </span>    claim2: (arg, el) =&gt; {
+<span class="ln">  429  </span>      ui.closeModal(true);
+<span class="ln">  430  </span>      simulateAd(() =&gt; {
+<span class="ln">  431  </span>        burstCoins(null, sum.total);
+<span class="ln">  432  </span>        ui.toast(`额外获得 ¥${fmtMoney(sum.total)}！`, &#x27;gold&#x27;);</pre><div class="ftr">第 8 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  433  </span>        setTimeout(after, 700);
+<span class="ln">  434  </span>      });
+<span class="ln">  435  </span>      void el;
+<span class="ln">  436  </span>    },
+<span class="ln">  437  </span>  };
+<span class="ln">  438  </span>  setTimeout(() =&gt; ui.modal(resultsHTML(r), { dismiss: false }), 650);
+<span class="ln">  439  </span>}
+<span class="ln">  440  </span>
+<span class="ln">  441  </span>function showLevelUps(levels, then) {
+<span class="ln">  442  </span>  if (!levels.length) return then();
+<span class="ln">  443  </span>  const lv = levels.shift();
+<span class="ln">  444  </span>  const cards = unlockItems(lv);
+<span class="ln">  445  </span>  cards.push({ icon: ICON.coin, title: &#x27;车费 +4%&#x27;, sub: &#x27;名气越大，客人越舍得&#x27;, 
+<span class="ln">  446  </span>  minor: true });
+<span class="ln">  447  </span>  sound.levelUp();
+<span class="ln">  448  </span>  confetti(80);
+<span class="ln">  449  </span>  game.act = {};
+<span class="ln">  450  </span>  const gift = LEVEL_GIFTS[lv];
+<span class="ln">  451  </span>  const next = () =&gt; showLevelUps(levels, then);
+<span class="ln">  452  </span>  ui.modal(levelUpHTML(lv, cards.slice(0, 6)), {
+<span class="ln">  453  </span>    onClose: () =&gt; {
+<span class="ln">  454  </span>      if (!gift) return next();
+<span class="ln">  455  </span>      addProps(gift);
+<span class="ln">  456  </span>      store.save();
+<span class="ln">  457  </span>      sound.propUse();
+<span class="ln">  458  </span>      const note = lv === 2 ? &#x27;营业时左边的按钮就是道具。用完了可以看广告补一个
+<span class="ln">  459  </span>  （演示）。&#x27; : &#x27;&#x27;;
+<span class="ln">  460  </span>      setTimeout(() =&gt; ui.modal(propGiftHTML(`Lv.${lv} 升级礼包`, gift, note), {
+<span class="ln">  461  </span>   onClose: next }), 60);
+<span class="ln">  462  </span>    },
+<span class="ln">  463  </span>  });
+<span class="ln">  464  </span>}
+<span class="ln">  465  </span>
+<span class="ln">  466  </span>// ---------------------------------------------------------------- modal handle
+<span class="ln">  467  </span>  rs
+<span class="ln">  468  </span>
+<span class="ln">  469  </span>const act = (name) =&gt; (arg, el, e) =&gt; game.act[name]?.(arg, el, e);
+<span class="ln">  470  </span>for (const name of [&#x27;claim&#x27;, &#x27;claim2&#x27;, &#x27;offline1&#x27;, &#x27;offline2&#x27;, &#x27;share&#x27;, &#x27;tuAd&#x27;, 
+<span class="ln">  471  </span>  &#x27;tuProp&#x27;, &#x27;tuEnd&#x27;, &#x27;failHome&#x27;, &#x27;failRetry&#x27;]) ui.on(name, act(name));
+<span class="ln">  472  </span>ui.on(&#x27;closeModal&#x27;, () =&gt; {
+<span class="ln">  473  </span>  sound.click();
+<span class="ln">  474  </span>  ui.closeModal();
+<span class="ln">  475  </span>});
+<span class="ln">  476  </span>ui.on(&#x27;noop&#x27;, () =&gt; sound.nope());
+<span class="ln">  477  </span>ui.on(&#x27;start&#x27;, () =&gt; {
+<span class="ln">  478  </span>  sound.unlock();
+<span class="ln">  479  </span>  sound.click();
+<span class="ln">  480  </span>  beginDay();
+<span class="ln">  481  </span>});
+<span class="ln">  482  </span>ui.on(&#x27;tool&#x27;, (id) =&gt; {
+<span class="ln">  483  </span>  sound.unlock();
+<span class="ln">  484  </span>  wash.selectTool(id);
+<span class="ln">  485  </span>});
+<span class="ln">  486  </span>ui.on(&#x27;pick&#x27;, (id) =&gt; wash.pick(id));</pre><div class="ftr">第 9 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  487  </span>ui.on(&#x27;bay&#x27;, (i) =&gt; wash.switchBay(Number(i)));
+<span class="ln">  488  </span>
+<span class="ln">  489  </span>// Props: use one if owned; otherwise offer a rewarded ad (simulated) that grant
+<span class="ln">  490  </span>  s one and uses it.
+<span class="ln">  491  </span>ui.on(&#x27;prop&#x27;, (id) =&gt; {
+<span class="ln">  492  </span>  sound.unlock();
+<span class="ln">  493  </span>  const def = PROPS.find((p) =&gt; p.id === id);
+<span class="ln">  494  </span>  const avail = wash.propAvailable()[id];
+<span class="ln">  495  </span>  if (!avail) {
+<span class="ln">  496  </span>    sound.nope();
+<span class="ln">  497  </span>    const why = { time: &#x27;只有限时营业的日子能用&#x27;, bomb: &#x27;等车开进来再用&#x27;, rush: 
+<span class="ln">  498  </span>  &#x27;超压已经在进行中&#x27;, calm: &#x27;现在没人在排队&#x27; };
+<span class="ln">  499  </span>    ui.toast(`${def.name}：${why[id]}`);
+<span class="ln">  500  </span>    return;
+<span class="ln">  501  </span>  }
+<span class="ln">  502  </span>  if (store.s.props[id] &gt; 0) {
+<span class="ln">  503  </span>    wash.applyProp(id);
+<span class="ln">  504  </span>    return;
+<span class="ln">  505  </span>  }
+<span class="ln">  506  </span>  if (!adsLeft()) {
+<span class="ln">  507  </span>    ui.toast(&#x27;今天的广告次数用完了，明天再来&#x27;);
+<span class="ln">  508  </span>    return;
+<span class="ln">  509  </span>  }
+<span class="ln">  510  </span>  game.act = {
+<span class="ln">  511  </span>    propAd: () =&gt; {
+<span class="ln">  512  </span>      ui.closeModal(true);
+<span class="ln">  513  </span>      simulateAd(() =&gt; {
+<span class="ln">  514  </span>        noteAd();
+<span class="ln">  515  </span>        addProps({ [id]: 1 });
+<span class="ln">  516  </span>        wash.applyProp(id);
+<span class="ln">  517  </span>      });
+<span class="ln">  518  </span>    },
+<span class="ln">  519  </span>  };
+<span class="ln">  520  </span>  ui.modal(`&lt;div class=&quot;confirm&quot;&gt;&lt;h2&gt;${def.name}用完了&lt;/h2&gt;&lt;p&gt;${def.desc}。&lt;br/&gt;
+<span class="ln">  521  </span>  看一段广告（演示）就送你 1 个，立刻生效。&lt;/p&gt;&lt;div class=&quot;btn-row&quot;&gt;&lt;button clas
+<span class="ln">  522  </span>  s=&quot;btn ghost&quot; data-act=&quot;closeModal&quot;&gt;先不用&lt;/button&gt;&lt;button class=&quot;btn primary&quot;
+<span class="ln">  523  </span>   data-act=&quot;propAd&quot;&gt;📺 看广告&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;`);
+<span class="ln">  524  </span>});
+<span class="ln">  525  </span>ui.on(&#x27;propAd&#x27;, act(&#x27;propAd&#x27;));
+<span class="ln">  526  </span>ui.on(&#x27;pause&#x27;, () =&gt; openPause());
+<span class="ln">  527  </span>ui.on(&#x27;settings&#x27;, () =&gt; openSettings());
+<span class="ln">  528  </span>ui.on(&#x27;upgrades&#x27;, () =&gt; openUpgrades(&#x27;tool&#x27;));
+<span class="ln">  529  </span>ui.on(&#x27;upTab&#x27;, (tab) =&gt; openUpgrades(tab));
+<span class="ln">  530  </span>ui.on(&#x27;album&#x27;, () =&gt; openAlbum(&#x27;cars&#x27;));
+<span class="ln">  531  </span>ui.on(&#x27;albumTab&#x27;, (tab) =&gt; openAlbum(tab));
+<span class="ln">  532  </span>ui.on(&#x27;tasks&#x27;, () =&gt; openTasks());
+<span class="ln">  533  </span>
+<span class="ln">  534  </span>let upTab = &#x27;tool&#x27;;
+<span class="ln">  535  </span>function openUpgrades(tab = upTab) {
+<span class="ln">  536  </span>  upTab = tab;
+<span class="ln">  537  </span>  store.s.seen.upgradeHint = true;
+<span class="ln">  538  </span>  ui.home.querySelector(&#x27;[data-act=&quot;upgrades&quot;]&#x27;).classList.remove(&#x27;nudge&#x27;);
+<span class="ln">  539  </span>  sound.click();
+<span class="ln">  540  </span>  game.act = {};</pre><div class="ftr">第 10 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  541  </span>  ui.modal(upgradesHTML(tab, store.s.coins), { cls: &#x27;sheet&#x27;, onClose: refreshHom
+<span class="ln">  542  </span>  e });
+<span class="ln">  543  </span>}
+<span class="ln">  544  </span>ui.on(&#x27;buy&#x27;, (id, el) =&gt; {
+<span class="ln">  545  </span>  const u = UPGRADES.find((x) =&gt; x.id === id);
+<span class="ln">  546  </span>  const st = upgradeInfo(u);
+<span class="ln">  547  </span>  if (!st.affordable) {
+<span class="ln">  548  </span>    sound.nope();
+<span class="ln">  549  </span>    el.classList.remove(&#x27;shake&#x27;);
+<span class="ln">  550  </span>    void el.offsetWidth;
+<span class="ln">  551  </span>    el.classList.add(&#x27;shake&#x27;);
+<span class="ln">  552  </span>    ui.toast(`还差 ¥${fmtMoney(st.cost - store.s.coins)}，去洗几辆车吧`);
+<span class="ln">  553  </span>    return;
+<span class="ln">  554  </span>  }
+<span class="ln">  555  </span>  store.s.coins -= st.cost;
+<span class="ln">  556  </span>  store.s.upgrades[id] = st.lv + 1;
+<span class="ln">  557  </span>  store.save();
+<span class="ln">  558  </span>  syncCoins();
+<span class="ln">  559  </span>  sound.levelUp();
+<span class="ln">  560  </span>  game.vibrate(15);
+<span class="ln">  561  </span>  wash.stats = toolStats();
+<span class="ln">  562  </span>  const modal = ui.modalLayer.querySelector(&#x27;.modal&#x27;);
+<span class="ln">  563  </span>  const scroll = modal ? modal.scrollTop : 0;
+<span class="ln">  564  </span>  if (modal) {
+<span class="ln">  565  </span>    modal.innerHTML = new DOMParser().parseFromString(`&lt;div&gt;${upgradesHTML(upTab
+<span class="ln">  566  </span>  , store.s.coins)}&lt;/div&gt;`, &#x27;text/html&#x27;).body.firstElementChild.innerHTML;
+<span class="ln">  567  </span>    modal.scrollTop = scroll;
+<span class="ln">  568  </span>    modal.querySelector(`[data-up=&quot;${id}&quot;]`)?.classList.add(&#x27;flash&#x27;);
+<span class="ln">  569  </span>  }
+<span class="ln">  570  </span>  const msgs = { apprentice: &#x27;鸭鸭学徒上岗了！离线赚钱，还会帮你预冲其他工位&#x27;, s
+<span class="ln">  571  </span>  ofa: &#x27;候车沙发放好了，客人更有耐心&#x27;, coffee: &#x27;咖啡香飘出来了，小费变多&#x27;, neon:
+<span class="ln">  572  </span>   &#x27;霓虹招牌亮起来了！&#x27;, bay2: &#x27;第二工位建好了！营业时点上方按钮切换&#x27;, bay3: &#x27;第
+<span class="ln">  573  </span>  三工位建好了！&#x27; };
+<span class="ln">  574  </span>  ui.toast(`${u.name} 升到 Lv.${st.lv + 1}！${msgs[id] &amp;&amp; st.lv === 0 ? ` ${msgs
+<span class="ln">  575  </span>  [id]}` : &#x27;&#x27;}`, &#x27;good&#x27;, 2600);
+<span class="ln">  576  </span>});
+<span class="ln">  577  </span>
+<span class="ln">  578  </span>let albumTab = &#x27;cars&#x27;;
+<span class="ln">  579  </span>function openAlbum(tab = albumTab) {
+<span class="ln">  580  </span>  albumTab = tab;
+<span class="ln">  581  </span>  sound.click();
+<span class="ln">  582  </span>  game.act = {};
+<span class="ln">  583  </span>  ui.modal(albumHTML(tab), { cls: &#x27;sheet&#x27;, onClose: refreshHome });
+<span class="ln">  584  </span>}
+<span class="ln">  585  </span>ui.on(&#x27;milestone&#x27;, (key, el) =&gt; {
+<span class="ln">  586  </span>  const n = Number(key.replace(&#x27;cars&#x27;, &#x27;&#x27;));
+<span class="ln">  587  </span>  if (store.s.claimed[key]) return;
+<span class="ln">  588  </span>  store.s.claimed[key] = true;
+<span class="ln">  589  </span>  burstCoins(el, n * 60);
+<span class="ln">  590  </span>  openAlbum(albumTab);
+<span class="ln">  591  </span>});
+<span class="ln">  592  </span>
+<span class="ln">  593  </span>function openTasks() {
+<span class="ln">  594  </span>  sound.click();</pre><div class="ftr">第 11 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  595  </span>  game.act = {};
+<span class="ln">  596  </span>  ui.modal(tasksHTML(), { cls: &#x27;sheet&#x27;, onClose: refreshHome });
+<span class="ln">  597  </span>}
+<span class="ln">  598  </span>ui.on(&#x27;claimTask&#x27;, (id, el) =&gt; {
+<span class="ln">  599  </span>  const d = ensureDaily();
+<span class="ln">  600  </span>  const t = d.tasks.find((x) =&gt; x.id === id);
+<span class="ln">  601  </span>  if (!t || !taskState(t).done || d.claimed.includes(id)) return;
+<span class="ln">  602  </span>  d.claimed.push(id);
+<span class="ln">  603  </span>  burstCoins(el, t.reward);
+<span class="ln">  604  </span>  setTimeout(() =&gt; openTasks(), 350);
+<span class="ln">  605  </span>});
+<span class="ln">  606  </span>ui.on(&#x27;claimBonus&#x27;, (arg, el) =&gt; {
+<span class="ln">  607  </span>  const d = ensureDaily();
+<span class="ln">  608  </span>  if (d.bonus) return;
+<span class="ln">  609  </span>  d.bonus = true;
+<span class="ln">  610  </span>  const coins = 150 + store.s.level * 40;
+<span class="ln">  611  </span>  burstCoins(el, coins);
+<span class="ln">  612  </span>  const levels = addXP(60);
+<span class="ln">  613  </span>  const gift = { bomb: 1, time: 1 };
+<span class="ln">  614  </span>  addProps(gift);
+<span class="ln">  615  </span>  confetti(60);
+<span class="ln">  616  </span>  sound.fanfare();
+<span class="ln">  617  </span>  ui.toast(`神秘礼盒：¥${coins} + 60 经验 + ${propText(gift)}`, &#x27;gold&#x27;, 2800);
+<span class="ln">  618  </span>  setTimeout(() =&gt; {
+<span class="ln">  619  </span>    ui.closeModal(true);
+<span class="ln">  620  </span>    showLevelUps(levels, refreshHome);
+<span class="ln">  621  </span>  }, 900);
+<span class="ln">  622  </span>});
+<span class="ln">  623  </span>
+<span class="ln">  624  </span>function openSettings() {
+<span class="ln">  625  </span>  sound.click();
+<span class="ln">  626  </span>  game.act = {};
+<span class="ln">  627  </span>  const back = game.screen === &#x27;wash&#x27; &amp;&amp; wash.active ? openPause : null;
+<span class="ln">  628  </span>  ui.modal(settingsHTML(), { onClose: back });
+<span class="ln">  629  </span>}
+<span class="ln">  630  </span>ui.on(&#x27;toggle&#x27;, (k, el) =&gt; {
+<span class="ln">  631  </span>  const st = store.s.settings;
+<span class="ln">  632  </span>  st[k] = !st[k];
+<span class="ln">  633  </span>  el.classList.toggle(&#x27;on&#x27;, st[k]);
+<span class="ln">  634  </span>  el.setAttribute(&#x27;aria-checked&#x27;, String(st[k]));
+<span class="ln">  635  </span>  if (k === &#x27;music&#x27;) sound.setMusic(st.music);
+<span class="ln">  636  </span>  if (k === &#x27;sfx&#x27;) sound.setSfx(st.sfx);
+<span class="ln">  637  </span>  store.save();
+<span class="ln">  638  </span>  sound.click();
+<span class="ln">  639  </span>});
+<span class="ln">  640  </span>ui.on(&#x27;resetAsk&#x27;, () =&gt; {
+<span class="ln">  641  </span>  ui.modal(confirmHTML(&#x27;所有金币、等级和图鉴都会清空，无法恢复。&#x27;, &#x27;resetYes&#x27;, &#x27;
+<span class="ln">  642  </span>  清空重来&#x27;));
+<span class="ln">  643  </span>});
+<span class="ln">  644  </span>ui.on(&#x27;resetYes&#x27;, () =&gt; {
+<span class="ln">  645  </span>  store.reset();
+<span class="ln">  646  </span>  location.reload();
+<span class="ln">  647  </span>});
+<span class="ln">  648  </span></pre><div class="ftr">第 12 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  649  </span>function openPause() {
+<span class="ln">  650  </span>  if (game.screen !== &#x27;wash&#x27; || !wash.active) return;
+<span class="ln">  651  </span>  sound.click();
+<span class="ln">  652  </span>  wash.pointerUp();
+<span class="ln">  653  </span>  game.act = {};
+<span class="ln">  654  </span>  ui.modal(pauseHTML());
+<span class="ln">  655  </span>}
+<span class="ln">  656  </span>ui.on(&#x27;quitDay&#x27;, () =&gt; {
+<span class="ln">  657  </span>  ui.closeModal(true);
+<span class="ln">  658  </span>  wash.quit();
+<span class="ln">  659  </span>  goHome();
+<span class="ln">  660  </span>});
+<span class="ln">  661  </span>
+<span class="ln">  662  </span>function checkOffline() {
+<span class="ln">  663  </span>  const o = offlineEarnings();
+<span class="ln">  664  </span>  if (!o) return false;
+<span class="ln">  665  </span>  const rate = apprenticeRate(upg(&#x27;apprentice&#x27;));
+<span class="ln">  666  </span>  const finish = (mult) =&gt; {
+<span class="ln">  667  </span>    store.s.offlineFrom = Date.now();
+<span class="ln">  668  </span>    ui.closeModal(true);
+<span class="ln">  669  </span>    burstCoins(null, o.amount * mult);
+<span class="ln">  670  </span>    refreshHome();
+<span class="ln">  671  </span>  };
+<span class="ln">  672  </span>  game.act = {
+<span class="ln">  673  </span>    offline1: () =&gt; finish(1),
+<span class="ln">  674  </span>    offline2: () =&gt; {
+<span class="ln">  675  </span>      ui.closeModal(true);
+<span class="ln">  676  </span>      simulateAd(() =&gt; finish(2));
+<span class="ln">  677  </span>    },
+<span class="ln">  678  </span>  };
+<span class="ln">  679  </span>  ui.modal(offlineHTML(o, rate), { dismiss: false });
+<span class="ln">  680  </span>  return true;
+<span class="ln">  681  </span>}
+<span class="ln">  682  </span>
+<span class="ln">  683  </span>// ---------------------------------------------------------------- input
+<span class="ln">  684  </span>
+<span class="ln">  685  </span>function local(e) {
+<span class="ln">  686  </span>  const r = canvas.getBoundingClientRect();
+<span class="ln">  687  </span>  return [((e.clientX - r.left) / r.width) * game.W, ((e.clientY - r.top) / r.he
+<span class="ln">  688  </span>  ight) * game.H];
+<span class="ln">  689  </span>}
+<span class="ln">  690  </span>stage.addEventListener(&#x27;pointerdown&#x27;, () =&gt; sound.unlock(), { capture: true });
+<span class="ln">  691  </span>canvas.addEventListener(&#x27;pointerdown&#x27;, (e) =&gt; {
+<span class="ln">  692  </span>  if (game.screen !== &#x27;wash&#x27; || ui.modalOpen) return;
+<span class="ln">  693  </span>  e.preventDefault();
+<span class="ln">  694  </span>  const [x, y] = local(e);
+<span class="ln">  695  </span>  wash.pointerDown(x, y, e.pointerId);
+<span class="ln">  696  </span>  try {
+<span class="ln">  697  </span>    canvas.setPointerCapture(e.pointerId);
+<span class="ln">  698  </span>  } catch {
+<span class="ln">  699  </span>    /* ignore */
+<span class="ln">  700  </span>  }
+<span class="ln">  701  </span>});
+<span class="ln">  702  </span>canvas.addEventListener(&#x27;pointermove&#x27;, (e) =&gt; {</pre><div class="ftr">第 13 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  703  </span>  if (game.screen !== &#x27;wash&#x27;) return;
+<span class="ln">  704  </span>  const [x, y] = local(e);
+<span class="ln">  705  </span>  if (wash.pointer.down &amp;&amp; e.pointerId !== wash.pointer.id) return;
+<span class="ln">  706  </span>  wash.pointerMove(x, y);
+<span class="ln">  707  </span>});
+<span class="ln">  708  </span>const up = (e) =&gt; {
+<span class="ln">  709  </span>  if (wash.pointer.down &amp;&amp; e.pointerId === wash.pointer.id) wash.pointerUp();
+<span class="ln">  710  </span>};
+<span class="ln">  711  </span>canvas.addEventListener(&#x27;pointerup&#x27;, up);
+<span class="ln">  712  </span>canvas.addEventListener(&#x27;pointercancel&#x27;, up);
+<span class="ln">  713  </span>canvas.addEventListener(&#x27;pointerleave&#x27;, () =&gt; {
+<span class="ln">  714  </span>  wash.pointer.hover = false;
+<span class="ln">  715  </span>});
+<span class="ln">  716  </span>canvas.addEventListener(&#x27;contextmenu&#x27;, (e) =&gt; e.preventDefault());
+<span class="ln">  717  </span>window.addEventListener(&#x27;keydown&#x27;, (e) =&gt; {
+<span class="ln">  718  </span>  sound.unlock();
+<span class="ln">  719  </span>  if (game.screen === &#x27;wash&#x27; &amp;&amp; !ui.modalOpen) {
+<span class="ln">  720  </span>    const map = { Digit1: &#x27;water&#x27;, Digit2: &#x27;scraper&#x27;, Digit3: &#x27;foam&#x27;, Digit4: &#x27;p
+<span class="ln">  721  </span>  olisher&#x27; };
+<span class="ln">  722  </span>    if (map[e.code]) wash.selectTool(map[e.code]);
+<span class="ln">  723  </span>    if (e.code === &#x27;Escape&#x27;) openPause();
+<span class="ln">  724  </span>  } else if (e.code === &#x27;Escape&#x27; &amp;&amp; ui.modalOpen) ui.closeModal();
+<span class="ln">  725  </span>});
+<span class="ln">  726  </span>
+<span class="ln">  727  </span>let hiddenAt = 0;
+<span class="ln">  728  </span>document.addEventListener(&#x27;visibilitychange&#x27;, () =&gt; {
+<span class="ln">  729  </span>  if (document.hidden) {
+<span class="ln">  730  </span>    hiddenAt = Date.now();
+<span class="ln">  731  </span>    wash.pointerUp();
+<span class="ln">  732  </span>    if (game.screen === &#x27;wash&#x27; &amp;&amp; wash.active &amp;&amp; !ui.modalOpen) openPause();
+<span class="ln">  733  </span>    store.save();
+<span class="ln">  734  </span>    sound.suspend();
+<span class="ln">  735  </span>  } else {
+<span class="ln">  736  </span>    sound.resume();
+<span class="ln">  737  </span>    if (Date.now() - hiddenAt &gt; 3 * 60e3 &amp;&amp; game.screen === &#x27;home&#x27; &amp;&amp; !ui.modalO
+<span class="ln">  738  </span>  pen) checkOffline();
+<span class="ln">  739  </span>  }
+<span class="ln">  740  </span>});
+<span class="ln">  741  </span>window.addEventListener(&#x27;pagehide&#x27;, () =&gt; store.save());
+<span class="ln">  742  </span>setInterval(() =&gt; {
+<span class="ln">  743  </span>  if (!document.hidden) store.save();
+<span class="ln">  744  </span>}, 15000);
+<span class="ln">  745  </span>
+<span class="ln">  746  </span>// ---------------------------------------------------------------- loop
+<span class="ln">  747  </span>
+<span class="ln">  748  </span>let last = performance.now();
+<span class="ln">  749  </span>function frame(now) {
+<span class="ln">  750  </span>  requestAnimationFrame(frame);
+<span class="ln">  751  </span>  const dt = Math.min(0.05, (now - last) / 1000) * game.speed;
+<span class="ln">  752  </span>  last = now;
+<span class="ln">  753  </span>  game.t += dt;
+<span class="ln">  754  </span>  if (game.screen === &#x27;wash&#x27; &amp;&amp; !ui.modalOpen) wash.update(dt);
+<span class="ln">  755  </span>  game.particles.update(dt);
+<span class="ln">  756  </span>  game.floaters.update(dt);</pre><div class="ftr">第 14 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  757  </span>  game.flyers.update(dt);
+<span class="ln">  758  </span>  game.burst.update(dt, () =&gt; ui.coinTarget());
+<span class="ln">  759  </span>  if (game.shakeT &gt; 0) game.shakeT = Math.max(0, game.shakeT - dt);
+<span class="ln">  760  </span>  if (game.flashA &gt; 0) game.flashA = Math.max(0, game.flashA - dt * 2.2);
+<span class="ln">  761  </span>  if (!game.flyers.busy &amp;&amp; !game.burst.busy &amp;&amp; Math.round(game.displayCoins) !==
+<span class="ln">  762  </span>   store.s.coins) {
+<span class="ln">  763  </span>    game.displayCoins += (store.s.coins - game.displayCoins) * Math.min(1, dt * 
+<span class="ln">  764  </span>  8);
+<span class="ln">  765  </span>    if (Math.abs(store.s.coins - game.displayCoins) &lt; 0.5) game.displayCoins = s
+<span class="ln">  766  </span>  tore.s.coins;
+<span class="ln">  767  </span>    ui.setCoins(Math.round(game.displayCoins));
+<span class="ln">  768  </span>  }
+<span class="ln">  769  </span>  ctx.setTransform(game.dpr, 0, 0, game.dpr, 0, 0);
+<span class="ln">  770  </span>  if (game.shakeT &gt; 0) {
+<span class="ln">  771  </span>    const k = (game.shakeT / game.shakeDur) * game.shakeAmp;
+<span class="ln">  772  </span>    ctx.translate((Math.random() * 2 - 1) * k, (Math.random() * 2 - 1) * k);
+<span class="ln">  773  </span>  }
+<span class="ln">  774  </span>  if (game.screen === &#x27;wash&#x27;) wash.render(ctx);
+<span class="ln">  775  </span>  else drawHome(ctx, game);
+<span class="ln">  776  </span>  game.particles.render(ctx);
+<span class="ln">  777  </span>  ctx.setTransform(game.dpr, 0, 0, game.dpr, 0, 0);
+<span class="ln">  778  </span>  game.burst.render(ctx);
+<span class="ln">  779  </span>  game.flyers.render(ctx);
+<span class="ln">  780  </span>  game.floaters.render(ctx);
+<span class="ln">  781  </span>  if (game.flashA &gt; 0) {
+<span class="ln">  782  </span>    ctx.fillStyle = `rgba(255,255,255,${game.flashA})`;
+<span class="ln">  783  </span>    ctx.fillRect(0, 0, game.W, game.H);
+<span class="ln">  784  </span>  }
+<span class="ln">  785  </span>}
+<span class="ln">  786  </span>
+<span class="ln">  787  </span>// ---------------------------------------------------------------- boot
+<span class="ln">  788  </span>
+<span class="ln">  789  </span>// Inside a claude.ai artifact viewer, `claude.hot` keeps progress across republ
+<span class="ln">  790  </span>  ishes
+<span class="ln">  791  </span>// (it also covers viewers whose browser blocks localStorage). Elsewhere it is a
+<span class="ln">  792  </span>  bsent.
+<span class="ln">  793  </span>function start(data) {
+<span class="ln">  794  </span>  if (data &amp;&amp; data.save) {
+<span class="ln">  795  </span>    store.hydrate(data.save);
+<span class="ln">  796  </span>    sound.setSfx(store.s.settings.sfx);
+<span class="ln">  797  </span>    sound.setMusic(store.s.settings.music);
+<span class="ln">  798  </span>    game.displayCoins = store.s.coins;
+<span class="ln">  799  </span>    ensureDaily();
+<span class="ln">  800  </span>    store.save();
+<span class="ln">  801  </span>  }
+<span class="ln">  802  </span>  warmNoise();
+<span class="ln">  803  </span>  if (store.s.day === 1 &amp;&amp; store.s.stats.cars === 0) {
+<span class="ln">  804  </span>    beginDay();
+<span class="ln">  805  </span>  } else {
+<span class="ln">  806  </span>    goHome();
+<span class="ln">  807  </span>    if (!checkOffline()) store.s.offlineFrom = Date.now();
+<span class="ln">  808  </span>  }
+<span class="ln">  809  </span>  requestAnimationFrame(frame);
+<span class="ln">  810  </span>}</pre><div class="ftr">第 15 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  811  </span>const hot = window.claude?.hot;
+<span class="ln">  812  </span>hot?.snapshot?.(() =&gt; ({ save: store.s }));
+<span class="ln">  813  </span>if (hot?.ready) hot.ready(start);
+<span class="ln">  814  </span>else start(hot?.data ?? {});
+<span class="ln">  815  </span>
+<span class="ln">  816  </span>// ---------------------------------------------------------------- debug (?debu
+<span class="ln">  817  </span>  g)
+<span class="ln">  818  </span>
+<span class="ln">  819  </span>if (/debug/.test(location.search)) {
+<span class="ln">  820  </span>  const bar = document.createElement(&#x27;div&#x27;);
+<span class="ln">  821  </span>  bar.style.cssText = &#x27;position:fixed;left:8px;bottom:8px;z-index:99;display:fle
+<span class="ln">  822  </span>  x;gap:6px;flex-wrap:wrap;max-width:420px;font:12px sans-serif&#x27;;
+<span class="ln">  823  </span>  const btn = (label, fn) =&gt; {
+<span class="ln">  824  </span>    const b = document.createElement(&#x27;button&#x27;);
+<span class="ln">  825  </span>    b.textContent = label;
+<span class="ln">  826  </span>    b.style.cssText = &#x27;padding:6px 8px;border-radius:8px;border:2px solid #23374
+<span class="ln">  827  </span>  D;background:#fff;cursor:pointer&#x27;;
+<span class="ln">  828  </span>    b.onclick = fn;
+<span class="ln">  829  </span>    bar.appendChild(b);
+<span class="ln">  830  </span>  };
+<span class="ln">  831  </span>  btn(&#x27;+¥500&#x27;, () =&gt; {
+<span class="ln">  832  </span>    addCoins(500);
+<span class="ln">  833  </span>    syncCoins();
+<span class="ln">  834  </span>    refreshHome();
+<span class="ln">  835  </span>  });
+<span class="ln">  836  </span>  btn(&#x27;+100XP&#x27;, () =&gt; {
+<span class="ln">  837  </span>    const lv = addXP(100);
+<span class="ln">  838  </span>    ui.setLevel();
+<span class="ln">  839  </span>    if (game.screen === &#x27;home&#x27;) showLevelUps(lv, refreshHome);
+<span class="ln">  840  </span>  });
+<span class="ln">  841  </span>  btn(&#x27;洗完这辆&#x27;, () =&gt; wash.debugFinish());
+<span class="ln">  842  </span>  btn(&#x27;结束今天&#x27;, () =&gt; {
+<span class="ln">  843  </span>    if (game.screen === &#x27;wash&#x27; &amp;&amp; wash.active) {
+<span class="ln">  844  </span>      wash.pending = [];
+<span class="ln">  845  </span>      wash.queue = [];
+<span class="ln">  846  </span>      wash.debugFinish();
+<span class="ln">  847  </span>    }
+<span class="ln">  848  </span>  });
+<span class="ln">  849  </span>  btn(&#x27;离线2h&#x27;, () =&gt; {
+<span class="ln">  850  </span>    store.s.lastSeen = Date.now() - 2 * 3600e3;
+<span class="ln">  851  </span>    store.s.offlineFrom = store.s.lastSeen;
+<span class="ln">  852  </span>    checkOffline();
+<span class="ln">  853  </span>  });
+<span class="ln">  854  </span>  btn(&#x27;重置&#x27;, () =&gt; {
+<span class="ln">  855  </span>    store.reset();
+<span class="ln">  856  </span>    location.reload();
+<span class="ln">  857  </span>  });
+<span class="ln">  858  </span>  document.body.appendChild(bar);
+<span class="ln">  859  </span>}
+<span class="ln">  860  </span>
+<span class="ln">  861  </span>window.__bb = { game, wash, store, sound };
+<span class="ln">  862  </span>// ==================== src/config.js (277 行) ====================
+<span class="ln">  863  </span>// Game data and tuning. Every number here is a first-pass value meant for playt
+<span class="ln">  864  </span>  esting.</pre><div class="ftr">第 16 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  865  </span>
+<span class="ln">  866  </span>export const PAL = {
+<span class="ln">  867  </span>  cream: &#x27;#FFF4DD&#x27;,
+<span class="ln">  868  </span>  ink: &#x27;#23374D&#x27;,
+<span class="ln">  869  </span>  foam: &#x27;#7DDAF2&#x27;,
+<span class="ln">  870  </span>  coral: &#x27;#FF8066&#x27;,
+<span class="ln">  871  </span>  lemon: &#x27;#FFD66B&#x27;,
+<span class="ln">  872  </span>  mint: &#x27;#86D9AE&#x27;,
+<span class="ln">  873  </span>  sky: &#x27;#9ED8F5&#x27;,
+<span class="ln">  874  </span>  pink: &#x27;#F7A8C4&#x27;,
+<span class="ln">  875  </span>  lilac: &#x27;#B9A7F0&#x27;,
+<span class="ln">  876  </span>  gold: &#x27;#FFC53D&#x27;,
+<span class="ln">  877  </span>  mud: &#x27;#7A5634&#x27;,
+<span class="ln">  878  </span>};
+<span class="ln">  879  </span>
+<span class="ln">  880  </span>export const PAINTS = {
+<span class="ln">  881  </span>  coral: &#x27;#FF7F66&#x27;,
+<span class="ln">  882  </span>  lemon: &#x27;#FFD35C&#x27;,
+<span class="ln">  883  </span>  mint: &#x27;#6ED3A3&#x27;,
+<span class="ln">  884  </span>  sky: &#x27;#67C2EE&#x27;,
+<span class="ln">  885  </span>  pink: &#x27;#F49AC0&#x27;,
+<span class="ln">  886  </span>  lilac: &#x27;#A894EE&#x27;,
+<span class="ln">  887  </span>  white: &#x27;#F5F2EA&#x27;,
+<span class="ln">  888  </span>  cherry: &#x27;#E9505E&#x27;,
+<span class="ln">  889  </span>  navy: &#x27;#3F5D8C&#x27;,
+<span class="ln">  890  </span>  orange: &#x27;#FF9F45&#x27;,
+<span class="ln">  891  </span>  teal: &#x27;#2FB4A6&#x27;,
+<span class="ln">  892  </span>  black: &#x27;#3B404C&#x27;,
+<span class="ln">  893  </span>  cream: &#x27;#F3E2C2&#x27;,
+<span class="ln">  894  </span>  green: &#x27;#5DBB63&#x27;,
+<span class="ln">  895  </span>  red: &#x27;#E5484D&#x27;,
+<span class="ln">  896  </span>  bus: &#x27;#FFC53D&#x27;,
+<span class="ln">  897  </span>};
+<span class="ln">  898  </span>
+<span class="ln">  899  </span>// Vehicle roster. Geometry lives in carArt.js; this is the economy side.
+<span class="ln">  900  </span>export const CARS = {
+<span class="ln">  901  </span>  mini: { name: &#x27;圆滚滚&#x27;, price: 22, unlock: 1, mud: 0.9, paints: [&#x27;coral&#x27;, &#x27;min
+<span class="ln">  902  </span>  t&#x27;, &#x27;sky&#x27;, &#x27;lemon&#x27;, &#x27;pink&#x27;, &#x27;lilac&#x27;] },
+<span class="ln">  903  </span>  sedan: { name: &#x27;小轿车&#x27;, price: 28, unlock: 1, mud: 1, paints: [&#x27;cherry&#x27;, &#x27;nav
+<span class="ln">  904  </span>  y&#x27;, &#x27;white&#x27;, &#x27;sky&#x27;, &#x27;teal&#x27;, &#x27;black&#x27;, &#x27;orange&#x27;] },
+<span class="ln">  905  </span>  taxi: { name: &#x27;的士&#x27;, price: 30, unlock: 1, mud: 1, paints: [&#x27;lemon&#x27;] },
+<span class="ln">  906  </span>  pickup: { name: &#x27;农场皮卡&#x27;, price: 40, unlock: 2, mud: 1.25, paints: [&#x27;red&#x27;, &#x27;
+<span class="ln">  907  </span>  teal&#x27;, &#x27;navy&#x27;, &#x27;orange&#x27;, &#x27;cream&#x27;] },
+<span class="ln">  908  </span>  scooter: { name: &#x27;外卖小电驴&#x27;, price: 18, unlock: 3, mud: 0.8, paints: [&#x27;sky&#x27;,
+<span class="ln">  909  </span>   &#x27;lemon&#x27;, &#x27;mint&#x27;] },
+<span class="ln">  910  </span>  suv: { name: &#x27;越野吉普&#x27;, price: 46, unlock: 3, mud: 1.2, paints: [&#x27;green&#x27;, &#x27;cr
+<span class="ln">  911  </span>  eam&#x27;, &#x27;black&#x27;, &#x27;orange&#x27;, &#x27;navy&#x27;] },
+<span class="ln">  912  </span>  van: { name: &#x27;面包车&#x27;, price: 52, unlock: 4, mud: 1, paints: [&#x27;white&#x27;, &#x27;sky&#x27;, 
+<span class="ln">  913  </span>  &#x27;mint&#x27;, &#x27;lemon&#x27;, &#x27;coral&#x27;] },
+<span class="ln">  914  </span>  icecream: { name: &#x27;冰淇淋车&#x27;, price: 64, unlock: 4, mud: 0.95, paints: [&#x27;pink&#x27;
+<span class="ln">  915  </span>  , &#x27;mint&#x27;, &#x27;sky&#x27;] },
+<span class="ln">  916  </span>  convertible: { name: &#x27;敞篷跑车&#x27;, price: 78, unlock: 5, mud: 0.9, paints: [&#x27;red
+<span class="ln">  917  </span>  &#x27;, &#x27;lemon&#x27;, &#x27;sky&#x27;, &#x27;lilac&#x27;, &#x27;black&#x27;] },
+<span class="ln">  918  </span>  bus: { name: &#x27;校车&#x27;, price: 110, unlock: 6, mud: 1.05, paints: [&#x27;bus&#x27;] },</pre><div class="ftr">第 17 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  919  </span>  vintage: { name: &#x27;老爷车&#x27;, price: 125, unlock: 7, mud: 1, paints: [&#x27;cream&#x27;, &#x27;t
+<span class="ln">  920  </span>  eal&#x27;, &#x27;cherry&#x27;, &#x27;navy&#x27;] },
+<span class="ln">  921  </span>  firetruck: { name: &#x27;消防车&#x27;, price: 150, unlock: 8, mud: 1.1, paints: [&#x27;red&#x27;] 
+<span class="ln">  922  </span>  },
+<span class="ln">  923  </span>  limo: { name: &#x27;加长礼宾车&#x27;, price: 175, unlock: 9, mud: 0.95, paints: [&#x27;black&#x27;
+<span class="ln">  924  </span>  , &#x27;white&#x27;] },
+<span class="ln">  925  </span>  tractor: { name: &#x27;拖拉机&#x27;, price: 120, unlock: 10, mud: 1.55, paints: [&#x27;green&#x27;
+<span class="ln">  926  </span>  , &#x27;red&#x27;] },
+<span class="ln">  927  </span>};
+<span class="ln">  928  </span>export const CAR_ORDER = Object.keys(CARS);
+<span class="ln">  929  </span>
+<span class="ln">  930  </span>export const SPECIES = {
+<span class="ln">  931  </span>  cat: { name: &#x27;猫咪&#x27;, names: [&#x27;小橘&#x27;, &#x27;煤球&#x27;, &#x27;奶糖&#x27;, &#x27;咪咪&#x27;], colors: [&#x27;#F4A25
+<span class="ln">  932  </span>  9&#x27;, &#x27;#8D8D99&#x27;, &#x27;#454552&#x27;, &#x27;#F2E8DC&#x27;] },
+<span class="ln">  933  </span>  dog: { name: &#x27;狗狗&#x27;, names: [&#x27;阿柴&#x27;, &#x27;旺财&#x27;, &#x27;豆豆&#x27;, &#x27;可乐&#x27;], colors: [&#x27;#E3A35
+<span class="ln">  934  </span>  F&#x27;, &#x27;#C98B5A&#x27;, &#x27;#F3E3CC&#x27;] },
+<span class="ln">  935  </span>  bear: { name: &#x27;小熊&#x27;, names: [&#x27;棕棕&#x27;, &#x27;嘟嘟&#x27;, &#x27;大福&#x27;], colors: [&#x27;#A9744F&#x27;, &#x27;#C
+<span class="ln">  936  </span>  08A5B&#x27;] },
+<span class="ln">  937  </span>  rabbit: { name: &#x27;兔兔&#x27;, names: [&#x27;棉花糖&#x27;, &#x27;跳跳&#x27;, &#x27;团子&#x27;], colors: [&#x27;#F7F2EC&#x27;,
+<span class="ln">  938  </span>   &#x27;#E8D5C4&#x27;] },
+<span class="ln">  939  </span>  panda: { name: &#x27;熊猫&#x27;, names: [&#x27;圆圆&#x27;, &#x27;滚滚&#x27;, &#x27;花花&#x27;], colors: [&#x27;#F7F5F0&#x27;] },
+<span class="ln">  940  </span>  fox: { name: &#x27;狐狸&#x27;, names: [&#x27;阿狸&#x27;, &#x27;橙子&#x27;, &#x27;小火&#x27;], colors: [&#x27;#F08A3C&#x27;] },
+<span class="ln">  941  </span>  penguin: { name: &#x27;企鹅&#x27;, names: [&#x27;波波&#x27;, &#x27;冰冰&#x27;, &#x27;丢丢&#x27;], colors: [&#x27;#2F3A4A&#x27;] 
+<span class="ln">  942  </span>  },
+<span class="ln">  943  </span>  frog: { name: &#x27;青蛙&#x27;, names: [&#x27;呱呱&#x27;, &#x27;阿绿&#x27;, &#x27;蹦蹦&#x27;], colors: [&#x27;#7BC67E&#x27;] },
+<span class="ln">  944  </span>  pig: { name: &#x27;小猪&#x27;, names: [&#x27;噜噜&#x27;, &#x27;胖胖&#x27;, &#x27;粉粉&#x27;], colors: [&#x27;#F7B6C2&#x27;] },
+<span class="ln">  945  </span>  koala: { name: &#x27;考拉&#x27;, names: [&#x27;困困&#x27;, &#x27;桉桉&#x27;], colors: [&#x27;#A7ADB8&#x27;] },
+<span class="ln">  946  </span>  hamster: { name: &#x27;仓鼠&#x27;, names: [&#x27;瓜子&#x27;, &#x27;芝麻&#x27;, &#x27;花生&#x27;], colors: [&#x27;#F1C27D&#x27;] 
+<span class="ln">  947  </span>  },
+<span class="ln">  948  </span>  duck: { name: &#x27;鸭鸭&#x27;, names: [&#x27;嘎嘎&#x27;, &#x27;小黄&#x27;], colors: [&#x27;#FFD95A&#x27;] },
+<span class="ln">  949  </span>};
+<span class="ln">  950  </span>export const SPECIES_ORDER = Object.keys(SPECIES);
+<span class="ln">  951  </span>
+<span class="ln">  952  </span>export const LINES = {
+<span class="ln">  953  </span>  arrive: [
+<span class="ln">  954  </span>    &#x27;刚从乡下回来，车都成泥猴了…&#x27;,
+<span class="ln">  955  </span>    &#x27;下午要去约会，帮我洗得帅一点！&#x27;,
+<span class="ln">  956  </span>    &#x27;这车三个月没洗了，求救！&#x27;,
+<span class="ln">  957  </span>    &#x27;能洗出原来的颜色吗？&#x27;,
+<span class="ln">  958  </span>    &#x27;雨后开了趟山路，惨不忍睹。&#x27;,
+<span class="ln">  959  </span>    &#x27;听说你们家洗车特别解压？&#x27;,
+<span class="ln">  960  </span>    &#x27;麻烦啦！明天要见客户。&#x27;,
+<span class="ln">  961  </span>    &#x27;洗干净点哦，我可是老顾客！&#x27;,
+<span class="ln">  962  </span>    &#x27;周末带孩子去郊游，结果…&#x27;,
+<span class="ln">  963  </span>    &#x27;就交给你啦，我去喝杯奶茶。&#x27;,
+<span class="ln">  964  </span>  ],
+<span class="ln">  965  </span>  first: [&#x27;第一次来，帮我冲冲泥巴就好~&#x27;],
+<span class="ln">  966  </span>  sticker: [&#x27;一晚上被贴满了小广告，气死我了！&#x27;, &#x27;谁在我车上贴的“专业开锁”？！&#x27;],
+<span class="ln">  967  </span>  poop: [&#x27;鸟儿们好像特别喜欢我的车…&#x27;, &#x27;停在电线杆下面是我的错。&#x27;],
+<span class="ln">  968  </span>  oil: [&#x27;路过工地，蹭了一身油。&#x27;, &#x27;修车铺把机油弄到车上了…&#x27;],
+<span class="ln">  969  </span>  wax: [&#x27;顺便打个蜡，要亮到能照镜子！&#x27;, &#x27;要最亮的那种，拜托啦！&#x27;],
+<span class="ln">  970  </span>  rush: [&#x27;能快点吗？外卖要凉了！&#x27;, &#x27;赶飞机！拜托拜托！&#x27;, &#x27;十分钟后开会，快快快！
+<span class="ln">  971  </span>  &#x27;],
+<span class="ln">  972  </span>  lost: [&#x27;我的钥匙好像掉车上了…帮我找找？&#x27;, &#x27;戒指不见了，好像在车缝里…&#x27;, &#x27;发卡掉</pre><div class="ftr">第 18 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln">  973  </span>  了，是女儿最喜欢的那个。&#x27;],
+<span class="ln">  974  </span>  ladybug: [&#x27;车上住了几只小瓢虫，轻点赶哦。&#x27;, &#x27;有小虫子搭便车。&#x27;],
+<span class="ln">  975  </span>  leaves: [&#x27;停在梧桐树下一晚，叶子落满了。&#x27;],
+<span class="ln">  976  </span>  vip: [&#x27;金卡会员，照老规矩来。&#x27;],
+<span class="ln">  977  </span>  golden: [&#x27;这可是限量款涂装，小心点哦！&#x27;],
+<span class="ln">  978  </span>  done: [&#x27;哇！像新车一样！&#x27;, &#x27;太舒服了，下次还来！&#x27;, &#x27;亮得我都不认识了！&#x27;, &#x27;五星
+<span class="ln">  979  </span>  好评！必须的！&#x27;, &#x27;闪闪发光！我爱了！&#x27;, &#x27;这也太干净了吧！&#x27;],
+<span class="ln">  980  </span>  doneOk: [&#x27;嗯，还不错。&#x27;, &#x27;谢谢，就是有点慢~&#x27;, &#x27;下次快一点哦。&#x27;],
+<span class="ln">  981  </span>  angry: [&#x27;等太久啦，下次吧…&#x27;, &#x27;哼，不等了！&#x27;, &#x27;我先走了…&#x27;],
+<span class="ln">  982  </span>};
+<span class="ln">  983  </span>
+<span class="ln">  984  </span>export const TOOLS = [
+<span class="ln">  985  </span>  { id: &#x27;water&#x27;, name: &#x27;水枪&#x27;, unlock: 1, hint: &#x27;冲泥巴 · 冲泡沫&#x27; },
+<span class="ln">  986  </span>  { id: &#x27;scraper&#x27;, name: &#x27;刮刀&#x27;, unlock: 2, hint: &#x27;撕小广告 · 刮干泥块&#x27; },
+<span class="ln">  987  </span>  { id: &#x27;foam&#x27;, name: &#x27;泡沫&#x27;, unlock: 3, hint: &#x27;软化鸟屎和油污&#x27; },
+<span class="ln">  988  </span>  { id: &#x27;polisher&#x27;, name: &#x27;抛光&#x27;, unlock: 5, hint: &#x27;打蜡，让车漆发亮&#x27; },
+<span class="ln">  989  </span>];
+<span class="ln">  990  </span>
+<span class="ln">  991  </span>export const UPGRADES = [
+<span class="ln">  992  </span>  { id: &#x27;nozzle&#x27;, tab: &#x27;tool&#x27;, icon: &#x27;water&#x27;, name: &#x27;扩口喷嘴&#x27;, max: 8, base: 45
+<span class="ln">  993  </span>  , growth: 1.68, unlock: 1, desc: (l) =&gt; `水柱更粗：范围 +${Math.round(l * 8)}%
+<span class="ln">  994  </span>  ` },
+<span class="ln">  995  </span>  { id: &#x27;pump&#x27;, tab: &#x27;tool&#x27;, icon: &#x27;water&#x27;, name: &#x27;增压水泵&#x27;, max: 8, base: 60, 
+<span class="ln">  996  </span>  growth: 1.7, unlock: 1, desc: (l) =&gt; `冲洗力度 +${Math.round(l * 12)}%` },
+<span class="ln">  997  </span>  { id: &#x27;blade&#x27;, tab: &#x27;tool&#x27;, icon: &#x27;scraper&#x27;, name: &#x27;锋利刀片&#x27;, max: 5, base: 9
+<span class="ln">  998  </span>  0, growth: 1.8, unlock: 2, desc: (l) =&gt; `撕广告、刮泥块 +${l * 30}%` },
+<span class="ln">  999  </span>  { id: &#x27;rush&#x27;, tab: &#x27;tool&#x27;, icon: &#x27;rush&#x27;, name: &#x27;超压引擎&#x27;, max: 5, base: 120, 
+<span class="ln"> 1000  </span>  growth: 1.8, unlock: 2, desc: (l) =&gt; `超压 +${l} 秒，充能 +${l * 10}%` },
+<span class="ln"> 1001  </span>  { id: &#x27;foamer&#x27;, tab: &#x27;tool&#x27;, icon: &#x27;foam&#x27;, name: &#x27;大容量泡沫罐&#x27;, max: 5, base:
+<span class="ln"> 1002  </span>   110, growth: 1.8, unlock: 3, desc: (l) =&gt; `泡沫范围与速度 +${l * 15}%` },
+<span class="ln"> 1003  </span>  { id: &#x27;motor&#x27;, tab: &#x27;tool&#x27;, icon: &#x27;polisher&#x27;, name: &#x27;高速抛光电机&#x27;, max: 5, ba
+<span class="ln"> 1004  </span>  se: 160, growth: 1.8, unlock: 5, desc: (l) =&gt; `抛光速度 +${l * 25}%` },
+<span class="ln"> 1005  </span>  { id: &#x27;sofa&#x27;, tab: &#x27;shop&#x27;, icon: &#x27;sofa&#x27;, name: &#x27;候车沙发&#x27;, max: 5, base: 100, 
+<span class="ln"> 1006  </span>  growth: 1.9, unlock: 2, desc: (l) =&gt; `排队顾客耐心 +${l * 20}%` },
+<span class="ln"> 1007  </span>  { id: &#x27;coffee&#x27;, tab: &#x27;shop&#x27;, icon: &#x27;coffee&#x27;, name: &#x27;咖啡角&#x27;, max: 5, base: 150
+<span class="ln"> 1008  </span>  , growth: 1.9, unlock: 3, desc: (l) =&gt; `小费 +${l * 15}%` },
+<span class="ln"> 1009  </span>  { id: &#x27;neon&#x27;, tab: &#x27;shop&#x27;, icon: &#x27;neon&#x27;, name: &#x27;霓虹招牌&#x27;, max: 5, base: 260, 
+<span class="ln"> 1010  </span>  growth: 1.95, unlock: 4, desc: (l) =&gt; `车费 +${l * 10}%` },
+<span class="ln"> 1011  </span>  { id: &#x27;apprentice&#x27;, tab: &#x27;shop&#x27;, icon: &#x27;duck&#x27;, name: &#x27;鸭鸭学徒&#x27;, max: 5, base:
+<span class="ln"> 1012  </span>   300, growth: 2, unlock: 4, desc: (l) =&gt; (l ? `离线每小时赚 ¥${apprenticeRate(
+<span class="ln"> 1013  </span>  l)} · 帮你预冲其他工位 +${l * 40}%` : &#x27;离线时帮你洗车赚钱&#x27;) },
+<span class="ln"> 1014  </span>  { id: &#x27;bay2&#x27;, tab: &#x27;shop&#x27;, icon: &#x27;bay&#x27;, name: &#x27;第二工位&#x27;, max: 1, base: 480, g
+<span class="ln"> 1015  </span>  rowth: 1, unlock: 4, desc: () =&gt; &#x27;同时停两辆车；你没在洗的那辆，喷头会自动预冲
+<span class="ln"> 1016  </span>  洗&#x27; },
+<span class="ln"> 1017  </span>  { id: &#x27;bay3&#x27;, tab: &#x27;shop&#x27;, icon: &#x27;bay&#x27;, name: &#x27;第三工位&#x27;, max: 1, base: 2200, 
+<span class="ln"> 1018  </span>  growth: 1, unlock: 8, desc: () =&gt; &#x27;三个工位轮流洗，高峰期不再手忙脚乱&#x27; },
+<span class="ln"> 1019  </span>];
+<span class="ln"> 1020  </span>
+<span class="ln"> 1021  </span>// One-shot helpers. Earned from level-ups, challenge days, daily chests, treasu
+<span class="ln"> 1022  </span>  re, or a rewarded ad.
+<span class="ln"> 1023  </span>export const PROPS = [
+<span class="ln"> 1024  </span>  { id: &#x27;time&#x27;, name: &#x27;加时卡&#x27;, desc: &#x27;营业时间 +30 秒&#x27; },
+<span class="ln"> 1025  </span>  { id: &#x27;bomb&#x27;, name: &#x27;泡泡炸弹&#x27;, desc: &#x27;当前这辆车瞬间洗掉一大半&#x27; },
+<span class="ln"> 1026  </span>  { id: &#x27;rush&#x27;, name: &#x27;超压瓶&#x27;, desc: &#x27;立刻进入 8 秒超压&#x27; },</pre><div class="ftr">第 19 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1027  </span>  { id: &#x27;calm&#x27;, name: &#x27;安抚咖啡&#x27;, desc: &#x27;排队客人的耐心全部回满&#x27; },
+<span class="ln"> 1028  </span>];
+<span class="ln"> 1029  </span>export const LEVEL_GIFTS = {
+<span class="ln"> 1030  </span>  2: { time: 1, bomb: 2, rush: 1, calm: 1 },
+<span class="ln"> 1031  </span>  4: { bomb: 1, time: 1 },
+<span class="ln"> 1032  </span>  6: { rush: 1, calm: 1, time: 1 },
+<span class="ln"> 1033  </span>  8: { bomb: 2, time: 1 },
+<span class="ln"> 1034  </span>  10: { time: 2, rush: 1 },
+<span class="ln"> 1035  </span>};
+<span class="ln"> 1036  </span>
+<span class="ln"> 1037  </span>// Every fifth day is a harder showcase day: the main choke point before the nex
+<span class="ln"> 1038  </span>  t stretch.
+<span class="ln"> 1039  </span>export const CHALLENGES = [
+<span class="ln"> 1040  </span>  { id: &#x27;mudrace&#x27;, name: &#x27;泥巴越野赛&#x27;, icon: &#x27;🏁&#x27;, desc: &#x27;来的全是泥猴子：泥巴更
+<span class="ln"> 1041  </span>  厚、干泥块更多&#x27;, goalMul: 1.3, mods: { mud: 1.45, caked: 2 }, cars: [&#x27;suv&#x27;, &#x27;p
+<span class="ln"> 1042  </span>  ickup&#x27;, &#x27;tractor&#x27;, &#x27;mini&#x27;, &#x27;scooter&#x27;], reward: { coins: 300, props: { bomb: 1,
+<span class="ln"> 1043  </span>   time: 1 } } },
+<span class="ln"> 1044  </span>  { id: &#x27;vipday&#x27;, name: &#x27;VIP 车队&#x27;, icon: &#x27;👑&#x27;, desc: &#x27;金卡客人扎堆，出手大方但
+<span class="ln"> 1045  </span>  没耐心&#x27;, goalMul: 2.0, mods: { vip: 0.4, tip: 1.2, patience: 0.8 }, reward: { 
+<span class="ln"> 1046  </span>  coins: 600, props: { rush: 1, calm: 1, time: 1 } } },
+<span class="ln"> 1047  </span>  { id: &#x27;storm&#x27;, name: &#x27;暴雨夜&#x27;, icon: &#x27;⛈️&#x27;, desc: &#x27;泥巴、落叶满天飞，营业时间更
+<span class="ln"> 1048  </span>  短&#x27;, goalMul: 1.3, mods: { mud: 1.35, leaves: 3, time: -20 }, reward: { coins:
+<span class="ln"> 1049  </span>   900, props: { bomb: 2, time: 1 } } },
+<span class="ln"> 1050  </span>];
+<span class="ln"> 1051  </span>
+<span class="ln"> 1052  </span>// Day goals track what a decent player earns per second at their shop level (ne
+<span class="ln"> 1053  </span>  wer cars pay more),
+<span class="ln"> 1054  </span>// then tighten a few percent every day, so standing still on upgrades eventuall
+<span class="ln"> 1055  </span>  y stops you.
+<span class="ln"> 1056  </span>// Income per second of opening time each day asks for (before the challenge mul
+<span class="ln"> 1057  </span>  tiplier).
+<span class="ln"> 1058  </span>// Depends on the day only, so a failed day retried after upgrades is strictly e
+<span class="ln"> 1059  </span>  asier.
+<span class="ln"> 1060  </span>// Tuned against the human-like bot: comfortable until day 4, a squeeze on every
+<span class="ln"> 1061  </span>   challenge day, and from
+<span class="ln"> 1062  </span>// day ~8 the margin shrinks so upgrades, a second bay, props or the ad extensio
+<span class="ln"> 1063  </span>  n start to matter.
+<span class="ln"> 1064  </span>export const GOAL = { perSec: [0, 0, 2.7, 2.7, 3.1, 4.3, 6.0, 6.6, 7.3, 8.1, 9.0
+<span class="ln"> 1065  </span>  ], growth: 1.09, starMul: [1, 1.3, 1.7] };
+<span class="ln"> 1066  </span>
+<span class="ln"> 1067  </span>export function goalRate(day) {
+<span class="ln"> 1068  </span>  const t = GOAL.perSec;
+<span class="ln"> 1069  </span>  return day &lt; t.length ? t[day] : t[t.length - 1] * Math.pow(GOAL.growth, day -
+<span class="ln"> 1070  </span>   t.length + 1);
+<span class="ln"> 1071  </span>}
+<span class="ln"> 1072  </span>
+<span class="ln"> 1073  </span>// Timed business days with an income goal (day 1 is the untimed tutorial).
+<span class="ln"> 1074  </span>export function dayPlan(day) {
+<span class="ln"> 1075  </span>  if (day &lt;= 1) return { timed: false, time: 0, goal: 0, stars: [0, 0, 0], chall
+<span class="ln"> 1076  </span>  enge: null };
+<span class="ln"> 1077  </span>  const challenge = day % 5 === 0 ? CHALLENGES[(day / 5 - 1) % CHALLENGES.length
+<span class="ln"> 1078  </span>  ] : null;
+<span class="ln"> 1079  </span>  const time = Math.min(200, 110 + (day - 2) * 10) + (challenge?.mods.time || 0)
+<span class="ln"> 1080  </span>  ;</pre><div class="ftr">第 20 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1081  </span>  const raw = time * goalRate(day) * (challenge ? challenge.goalMul : 1);
+<span class="ln"> 1082  </span>  const r10 = (v) =&gt; Math.round(v / 10) * 10;
+<span class="ln"> 1083  </span>  const goal = r10(raw);
+<span class="ln"> 1084  </span>  return { timed: true, time, goal, stars: GOAL.starMul.map((m) =&gt; r10(raw * m))
+<span class="ln"> 1085  </span>  , challenge };
+<span class="ln"> 1086  </span>}
+<span class="ln"> 1087  </span>
+<span class="ln"> 1088  </span>export function arrivalGap(day, bays) {
+<span class="ln"> 1089  </span>  return Math.max(6, 13 - 0.5 * (day - 2)) / (1 + 0.35 * (bays - 1));
+<span class="ln"> 1090  </span>}
+<span class="ln"> 1091  </span>
+<span class="ln"> 1092  </span>export function apprenticeRate(level) {
+<span class="ln"> 1093  </span>  return [0, 60, 110, 180, 270, 400][level] || 0;
+<span class="ln"> 1094  </span>}
+<span class="ln"> 1095  </span>
+<span class="ln"> 1096  </span>export function upgradeCost(u, level) {
+<span class="ln"> 1097  </span>  return Math.round((u.base * Math.pow(u.growth, level)) / 5) * 5;
+<span class="ln"> 1098  </span>}
+<span class="ln"> 1099  </span>
+<span class="ln"> 1100  </span>// XP needed to reach each level (index = level).
+<span class="ln"> 1101  </span>export const LEVEL_XP = [0, 0, 50, 200, 400, 650, 950, 1300, 1700, 2150, 2650, 3
+<span class="ln"> 1102  </span>  200, 3800, 4450];
+<span class="ln"> 1103  </span>export function xpForLevel(level) {
+<span class="ln"> 1104  </span>  if (level &lt; LEVEL_XP.length) return LEVEL_XP[level];
+<span class="ln"> 1105  </span>  return LEVEL_XP[LEVEL_XP.length - 1] + (level - LEVEL_XP.length + 1) * 650;
+<span class="ln"> 1106  </span>}
+<span class="ln"> 1107  </span>
+<span class="ln"> 1108  </span>export const LEVEL_UNLOCKS = {
+<span class="ln"> 1109  </span>  2: { tools: [&#x27;scraper&#x27;], cars: [&#x27;pickup&#x27;], dirt: [&#x27;sticker&#x27;, &#x27;caked&#x27;] },
+<span class="ln"> 1110  </span>  3: { tools: [&#x27;foam&#x27;], cars: [&#x27;suv&#x27;, &#x27;scooter&#x27;], dirt: [&#x27;poop&#x27;, &#x27;ladybug&#x27;] },
+<span class="ln"> 1111  </span>  4: { cars: [&#x27;van&#x27;, &#x27;icecream&#x27;], dirt: [&#x27;oil&#x27;], features: [&#x27;requests&#x27;] },
+<span class="ln"> 1112  </span>  5: { tools: [&#x27;polisher&#x27;], cars: [&#x27;convertible&#x27;], dirt: [&#x27;dull&#x27;], features: [&#x27;l
+<span class="ln"> 1113  </span>  ost&#x27;] },
+<span class="ln"> 1114  </span>  6: { cars: [&#x27;bus&#x27;] },
+<span class="ln"> 1115  </span>  7: { cars: [&#x27;vintage&#x27;], features: [&#x27;golden&#x27;] },
+<span class="ln"> 1116  </span>  8: { cars: [&#x27;firetruck&#x27;] },
+<span class="ln"> 1117  </span>  9: { cars: [&#x27;limo&#x27;], features: [&#x27;vip&#x27;] },
+<span class="ln"> 1118  </span>  10: { cars: [&#x27;tractor&#x27;] },
+<span class="ln"> 1119  </span>};
+<span class="ln"> 1120  </span>
+<span class="ln"> 1121  </span>export const DIRT_INFO = {
+<span class="ln"> 1122  </span>  mud: { name: &#x27;泥巴&#x27;, tool: &#x27;water&#x27; },
+<span class="ln"> 1123  </span>  leaf: { name: &#x27;落叶&#x27;, tool: &#x27;any&#x27; },
+<span class="ln"> 1124  </span>  sticker: { name: &#x27;小广告&#x27;, tool: &#x27;scraper&#x27; },
+<span class="ln"> 1125  </span>  caked: { name: &#x27;干泥块&#x27;, tool: &#x27;scraper&#x27; },
+<span class="ln"> 1126  </span>  poop: { name: &#x27;鸟屎&#x27;, tool: &#x27;foam&#x27; },
+<span class="ln"> 1127  </span>  oil: { name: &#x27;油污&#x27;, tool: &#x27;foam&#x27; },
+<span class="ln"> 1128  </span>  ladybug: { name: &#x27;小瓢虫&#x27;, tool: &#x27;any&#x27; },
+<span class="ln"> 1129  </span>  dull: { name: &#x27;氧化车漆&#x27;, tool: &#x27;polisher&#x27; },
+<span class="ln"> 1130  </span>};
+<span class="ln"> 1131  </span>
+<span class="ln"> 1132  </span>export const FEATURE_NAMES = {
+<span class="ln"> 1133  </span>  requests: &#x27;顾客特殊要求&#x27;,
+<span class="ln"> 1134  </span>  lost: &#x27;失物招领&#x27;,</pre><div class="ftr">第 21 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1135  </span>  golden: &#x27;稀有金色涂装&#x27;,
+<span class="ln"> 1136  </span>  vip: &#x27;金卡 VIP 顾客&#x27;,
+<span class="ln"> 1137  </span>};
+<span class="ln"> 1138  </span>
+<span class="ln"> 1139  </span>export const EVENTS = [
+<span class="ln"> 1140  </span>  { id: &#x27;sunny&#x27;, name: &#x27;晴天&#x27;, icon: &#x27;☀️&#x27;, desc: &#x27;适合营业的好天气&#x27;, mods: {} },
+<span class="ln"> 1141  </span>  { id: &#x27;rain&#x27;, name: &#x27;雨后&#x27;, icon: &#x27;🌧️&#x27;, desc: &#x27;泥巴更多 · 小费 +20%&#x27;, mods: { 
+<span class="ln"> 1142  </span>  mud: 1.3, tip: 1.2 } },
+<span class="ln"> 1143  </span>  { id: &#x27;autumn&#x27;, name: &#x27;落叶季&#x27;, icon: &#x27;🍂&#x27;, desc: &#x27;落叶特别多&#x27;, mods: { leaves
+<span class="ln"> 1144  </span>  : 2.6 } },
+<span class="ln"> 1145  </span>  { id: &#x27;birds&#x27;, name: &#x27;鸟群过境&#x27;, icon: &#x27;🐦&#x27;, desc: &#x27;鸟屎翻倍 · 车费 +10%&#x27;, mod
+<span class="ln"> 1146  </span>  s: { poop: 2.2, price: 1.1 }, needs: &#x27;poop&#x27; },
+<span class="ln"> 1147  </span>  { id: &#x27;flyers&#x27;, name: &#x27;小广告突袭&#x27;, icon: &#x27;📄&#x27;, desc: &#x27;小广告翻倍 · 车费 +10%&#x27;
+<span class="ln"> 1148  </span>  , mods: { sticker: 2.2, price: 1.1 }, needs: &#x27;sticker&#x27; },
+<span class="ln"> 1149  </span>  { id: &#x27;weekend&#x27;, name: &#x27;周末&#x27;, icon: &#x27;🎉&#x27;, desc: &#x27;顾客 +2 · 大家都有点急&#x27;, mod
+<span class="ln"> 1150  </span>  s: { customers: 2, patience: 0.85 } },
+<span class="ln"> 1151  </span>  { id: &#x27;influencer&#x27;, name: &#x27;网红打卡日&#x27;, icon: &#x27;📸&#x27;, desc: &#x27;稀有车更多 · 小费 +
+<span class="ln"> 1152  </span>  30%&#x27;, mods: { golden: 4, tip: 1.3 }, needs: &#x27;golden&#x27; },
+<span class="ln"> 1153  </span>];
+<span class="ln"> 1154  </span>
+<span class="ln"> 1155  </span>export const TREASURES = [
+<span class="ln"> 1156  </span>  { id: &#x27;key&#x27;, name: &#x27;车钥匙&#x27;, kind: &#x27;lost&#x27;, reward: 60, emoji: &#x27;🔑&#x27; },
+<span class="ln"> 1157  </span>  { id: &#x27;ring&#x27;, name: &#x27;钻戒&#x27;, kind: &#x27;lost&#x27;, reward: 120, emoji: &#x27;💍&#x27; },
+<span class="ln"> 1158  </span>  { id: &#x27;clip&#x27;, name: &#x27;小熊发卡&#x27;, kind: &#x27;lost&#x27;, reward: 45, emoji: &#x27;🎀&#x27; },
+<span class="ln"> 1159  </span>  { id: &#x27;duck&#x27;, name: &#x27;橡皮小鸭&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;🐤&#x27; },
+<span class="ln"> 1160  </span>  { id: &#x27;clover&#x27;, name: &#x27;四叶草&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;🍀&#x27; },
+<span class="ln"> 1161  </span>  { id: &#x27;shell&#x27;, name: &#x27;海边贝壳&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;🐚&#x27; },
+<span class="ln"> 1162  </span>  { id: &#x27;marble&#x27;, name: &#x27;彩色弹珠&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;🔮&#x27; },
+<span class="ln"> 1163  </span>  { id: &#x27;feather&#x27;, name: &#x27;彩色羽毛&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;🪶&#x27; },
+<span class="ln"> 1164  </span>  { id: &#x27;oldcoin&#x27;, name: &#x27;古铜钱&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;🪙&#x27; },
+<span class="ln"> 1165  </span>  { id: &#x27;ticket&#x27;, name: &#x27;电影票根&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;🎟️&#x27; },
+<span class="ln"> 1166  </span>  { id: &#x27;dice&#x27;, name: &#x27;幸运骰子&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;🎲&#x27; },
+<span class="ln"> 1167  </span>  { id: &#x27;gem&#x27;, name: &#x27;小宝石&#x27;, kind: &#x27;collect&#x27;, emoji: &#x27;💎&#x27; },
+<span class="ln"> 1168  </span>];
+<span class="ln"> 1169  </span>
+<span class="ln"> 1170  </span>export const TASK_POOL = [
+<span class="ln"> 1171  </span>  { id: &#x27;cars&#x27;, stat: &#x27;cars&#x27;, text: (n) =&gt; `洗完 ${n} 辆车`, ns: [6, 8, 10] },
+<span class="ln"> 1172  </span>  { id: &#x27;perfect&#x27;, stat: &#x27;perfect&#x27;, text: (n) =&gt; `获得 ${n} 次三星好评`, ns: [3,
+<span class="ln"> 1173  </span>   5, 6] },
+<span class="ln"> 1174  </span>  { id: &#x27;treasure&#x27;, stat: &#x27;treasures&#x27;, text: (n) =&gt; `发现 ${n} 个宝物`, ns: [2, 
+<span class="ln"> 1175  </span>  3, 4] },
+<span class="ln"> 1176  </span>  { id: &#x27;rush&#x27;, stat: &#x27;rush&#x27;, text: (n) =&gt; `触发 ${n} 次超压`, ns: [2, 3, 4] },
+<span class="ln"> 1177  </span>  { id: &#x27;leaves&#x27;, stat: &#x27;leaves&#x27;, text: (n) =&gt; `清走 ${n} 片落叶`, ns: [15, 25, 
+<span class="ln"> 1178  </span>  35] },
+<span class="ln"> 1179  </span>  { id: &#x27;stickers&#x27;, stat: &#x27;stickers&#x27;, text: (n) =&gt; `撕掉 ${n} 张小广告`, ns: [8,
+<span class="ln"> 1180  </span>   12, 16], needs: &#x27;sticker&#x27; },
+<span class="ln"> 1181  </span>  { id: &#x27;poops&#x27;, stat: &#x27;poops&#x27;, text: (n) =&gt; `清理 ${n} 坨鸟屎`, ns: [6, 9, 12],
+<span class="ln"> 1182  </span>   needs: &#x27;poop&#x27; },
+<span class="ln"> 1183  </span>  { id: &#x27;waxed&#x27;, stat: &#x27;waxed&#x27;, text: (n) =&gt; `完成 ${n} 次打蜡抛光`, ns: [2, 3, 
+<span class="ln"> 1184  </span>  4], needs: &#x27;dull&#x27; },
+<span class="ln"> 1185  </span>  { id: &#x27;combo&#x27;, stat: &#x27;combo&#x27;, text: (n) =&gt; `单日达成 ${n} 连击`, ns: [3, 4, 5]
+<span class="ln"> 1186  </span>  , max: true },
+<span class="ln"> 1187  </span>];
+<span class="ln"> 1188  </span></pre><div class="ftr">第 22 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1189  </span>export const TUNING = {
+<span class="ln"> 1190  </span>  waterRadius: 24, // CSS px
+<span class="ln"> 1191  </span>  waterRate: 3.1, // amount per second at the brush centre
+<span class="ln"> 1192  </span>  foamRadius: 30,
+<span class="ln"> 1193  </span>  foamRate: 3.4,
+<span class="ln"> 1194  </span>  scraperRadius: 18,
+<span class="ln"> 1195  </span>  polishRadius: 30,
+<span class="ln"> 1196  </span>  polishRate: 1.9,
+<span class="ln"> 1197  </span>  rushTime: 6,
+<span class="ln"> 1198  </span>  rushBoost: { radius: 1.45, rate: 2.2 },
+<span class="ln"> 1199  </span>  queuePatience: 55,
+<span class="ln"> 1200  </span>  arrivalGap: [20, 13], // seconds between arrivals on day 1 → late days
+<span class="ln"> 1201  </span>  partDone: 0.93,
+<span class="ln"> 1202  </span>  queueMax: 4,
+<span class="ln"> 1203  </span>  cleanCoins: 0.35, // share of the car price that pops out of the dirt while yo
+<span class="ln"> 1204  </span>  u wash
+<span class="ln"> 1205  </span>  helperBase: 0.16, // unattended bays pre-rinse at this share of the base water
+<span class="ln"> 1206  </span>   rate
+<span class="ln"> 1207  </span>  helperPerApprentice: 0.06,
+<span class="ln"> 1208  </span>  timeAd: 30,
+<span class="ln"> 1209  </span>};
+<span class="ln"> 1210  </span>
+<span class="ln"> 1211  </span>export function customersForDay(day) {
+<span class="ln"> 1212  </span>  const table = [0, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7];
+<span class="ln"> 1213  </span>  return day &lt; table.length ? table[day] : Math.min(9, 7 + Math.floor((day - 10)
+<span class="ln"> 1214  </span>   / 4));
+<span class="ln"> 1215  </span>}
+<span class="ln"> 1216  </span>// ==================== src/util.js (256 行) ====================
+<span class="ln"> 1217  </span>// Math, randomness, noise, colour and path helpers shared by every module.
+<span class="ln"> 1218  </span>
+<span class="ln"> 1219  </span>export const clamp = (v, a = 0, b = 1) =&gt; (v &lt; a ? a : v &gt; b ? b : v);
+<span class="ln"> 1220  </span>export const lerp = (a, b, t) =&gt; a + (b - a) * t;
+<span class="ln"> 1221  </span>export const smoothstep = (a, b, v) =&gt; {
+<span class="ln"> 1222  </span>  const t = clamp((v - a) / (b - a));
+<span class="ln"> 1223  </span>  return t * t * (3 - 2 * t);
+<span class="ln"> 1224  </span>};
+<span class="ln"> 1225  </span>export const easeOutCubic = (t) =&gt; 1 - Math.pow(1 - t, 3);
+<span class="ln"> 1226  </span>export const easeInCubic = (t) =&gt; t * t * t;
+<span class="ln"> 1227  </span>export const easeInOutCubic = (t) =&gt; (t &lt; 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 
+<span class="ln"> 1228  </span>  * t + 2, 3) / 2);
+<span class="ln"> 1229  </span>export const easeOutBack = (t, s = 1.70158) =&gt; 1 + (s + 1) * Math.pow(t - 1, 3) 
+<span class="ln"> 1230  </span>  + s * Math.pow(t - 1, 2);
+<span class="ln"> 1231  </span>export const easeOutElastic = (t) =&gt;
+<span class="ln"> 1232  </span>  t &lt;= 0 ? 0 : t &gt;= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((
+<span class="ln"> 1233  </span>  2 * Math.PI) / 3)) + 1;
+<span class="ln"> 1234  </span>export const TAU = Math.PI * 2;
+<span class="ln"> 1235  </span>
+<span class="ln"> 1236  </span>export function mulberry32(seed) {
+<span class="ln"> 1237  </span>  let a = seed &gt;&gt;&gt; 0;
+<span class="ln"> 1238  </span>  return () =&gt; {
+<span class="ln"> 1239  </span>    a = (a + 0x6d2b79f5) &gt;&gt;&gt; 0;
+<span class="ln"> 1240  </span>    let t = a;
+<span class="ln"> 1241  </span>    t = Math.imul(t ^ (t &gt;&gt;&gt; 15), t | 1);
+<span class="ln"> 1242  </span>    t ^= t + Math.imul(t ^ (t &gt;&gt;&gt; 7), t | 61);</pre><div class="ftr">第 23 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1243  </span>    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+<span class="ln"> 1244  </span>  };
+<span class="ln"> 1245  </span>}
+<span class="ln"> 1246  </span>
+<span class="ln"> 1247  </span>export function hashStr(s) {
+<span class="ln"> 1248  </span>  let h = 2166136261;
+<span class="ln"> 1249  </span>  for (let i = 0; i &lt; s.length; i++) {
+<span class="ln"> 1250  </span>    h ^= s.charCodeAt(i);
+<span class="ln"> 1251  </span>    h = Math.imul(h, 16777619);
+<span class="ln"> 1252  </span>  }
+<span class="ln"> 1253  </span>  return h &gt;&gt;&gt; 0;
+<span class="ln"> 1254  </span>}
+<span class="ln"> 1255  </span>
+<span class="ln"> 1256  </span>export class Rng {
+<span class="ln"> 1257  </span>  constructor(seed = (Math.random() * 2 ** 32) &gt;&gt;&gt; 0) {
+<span class="ln"> 1258  </span>    this.f = mulberry32(seed);
+<span class="ln"> 1259  </span>  }
+<span class="ln"> 1260  </span>  next() { return this.f(); }
+<span class="ln"> 1261  </span>  range(a, b) { return a + (b - a) * this.f(); }
+<span class="ln"> 1262  </span>  int(a, b) { return Math.floor(a + (b - a + 1) * this.f()); }
+<span class="ln"> 1263  </span>  pick(arr) { return arr[Math.floor(this.f() * arr.length)]; }
+<span class="ln"> 1264  </span>  chance(p) { return this.f() &lt; p; }
+<span class="ln"> 1265  </span>  sign() { return this.f() &lt; 0.5 ? -1 : 1; }
+<span class="ln"> 1266  </span>  weighted(items, weight) {
+<span class="ln"> 1267  </span>    let total = 0;
+<span class="ln"> 1268  </span>    for (const it of items) total += weight(it);
+<span class="ln"> 1269  </span>    let r = this.f() * total;
+<span class="ln"> 1270  </span>    for (const it of items) {
+<span class="ln"> 1271  </span>      r -= weight(it);
+<span class="ln"> 1272  </span>      if (r &lt;= 0) return it;
+<span class="ln"> 1273  </span>    }
+<span class="ln"> 1274  </span>    return items[items.length - 1];
+<span class="ln"> 1275  </span>  }
+<span class="ln"> 1276  </span>  shuffle(arr) {
+<span class="ln"> 1277  </span>    for (let i = arr.length - 1; i &gt; 0; i--) {
+<span class="ln"> 1278  </span>      const j = Math.floor(this.f() * (i + 1));
+<span class="ln"> 1279  </span>      [arr[i], arr[j]] = [arr[j], arr[i]];
+<span class="ln"> 1280  </span>    }
+<span class="ln"> 1281  </span>    return arr;
+<span class="ln"> 1282  </span>  }
+<span class="ln"> 1283  </span>}
+<span class="ln"> 1284  </span>
+<span class="ln"> 1285  </span>// Smooth 2D value noise in [0, 1].
+<span class="ln"> 1286  </span>export function makeNoise(seed) {
+<span class="ln"> 1287  </span>  const rnd = mulberry32(seed);
+<span class="ln"> 1288  </span>  const perm = new Uint16Array(512);
+<span class="ln"> 1289  </span>  const vals = new Float32Array(256);
+<span class="ln"> 1290  </span>  for (let i = 0; i &lt; 256; i++) {
+<span class="ln"> 1291  </span>    perm[i] = i;
+<span class="ln"> 1292  </span>    vals[i] = rnd();
+<span class="ln"> 1293  </span>  }
+<span class="ln"> 1294  </span>  for (let i = 255; i &gt; 0; i--) {
+<span class="ln"> 1295  </span>    const j = Math.floor(rnd() * (i + 1));
+<span class="ln"> 1296  </span>    const t = perm[i];</pre><div class="ftr">第 24 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1297  </span>    perm[i] = perm[j];
+<span class="ln"> 1298  </span>    perm[j] = t;
+<span class="ln"> 1299  </span>  }
+<span class="ln"> 1300  </span>  for (let i = 0; i &lt; 256; i++) perm[i + 256] = perm[i];
+<span class="ln"> 1301  </span>  const v = (x, y) =&gt; vals[perm[(x &amp; 255) + perm[y &amp; 255]]];
+<span class="ln"> 1302  </span>  return (x, y) =&gt; {
+<span class="ln"> 1303  </span>    const xi = Math.floor(x);
+<span class="ln"> 1304  </span>    const yi = Math.floor(y);
+<span class="ln"> 1305  </span>    const xf = x - xi;
+<span class="ln"> 1306  </span>    const yf = y - yi;
+<span class="ln"> 1307  </span>    const u = xf * xf * (3 - 2 * xf);
+<span class="ln"> 1308  </span>    const w = yf * yf * (3 - 2 * yf);
+<span class="ln"> 1309  </span>    const a = v(xi, yi);
+<span class="ln"> 1310  </span>    const b = v(xi + 1, yi);
+<span class="ln"> 1311  </span>    const c = v(xi, yi + 1);
+<span class="ln"> 1312  </span>    const d = v(xi + 1, yi + 1);
+<span class="ln"> 1313  </span>    return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+<span class="ln"> 1314  </span>  };
+<span class="ln"> 1315  </span>}
+<span class="ln"> 1316  </span>
+<span class="ln"> 1317  </span>export function fbm(noise, x, y, octaves = 4) {
+<span class="ln"> 1318  </span>  let sum = 0;
+<span class="ln"> 1319  </span>  let amp = 0.5;
+<span class="ln"> 1320  </span>  let freq = 1;
+<span class="ln"> 1321  </span>  let norm = 0;
+<span class="ln"> 1322  </span>  for (let i = 0; i &lt; octaves; i++) {
+<span class="ln"> 1323  </span>    sum += amp * noise(x * freq, y * freq);
+<span class="ln"> 1324  </span>    norm += amp;
+<span class="ln"> 1325  </span>    amp *= 0.5;
+<span class="ln"> 1326  </span>    freq *= 2.03;
+<span class="ln"> 1327  </span>  }
+<span class="ln"> 1328  </span>  return sum / norm;
+<span class="ln"> 1329  </span>}
+<span class="ln"> 1330  </span>
+<span class="ln"> 1331  </span>// ---------- colour ----------
+<span class="ln"> 1332  </span>
+<span class="ln"> 1333  </span>export function hexToRgb(hex) {
+<span class="ln"> 1334  </span>  let h = hex.replace(&#x27;#&#x27;, &#x27;&#x27;);
+<span class="ln"> 1335  </span>  if (h.length === 3) h = h.split(&#x27;&#x27;).map((c) =&gt; c + c).join(&#x27;&#x27;);
+<span class="ln"> 1336  </span>  const n = parseInt(h, 16);
+<span class="ln"> 1337  </span>  return { r: (n &gt;&gt; 16) &amp; 255, g: (n &gt;&gt; 8) &amp; 255, b: n &amp; 255 };
+<span class="ln"> 1338  </span>}
+<span class="ln"> 1339  </span>
+<span class="ln"> 1340  </span>export function rgbToHex(r, g, b) {
+<span class="ln"> 1341  </span>  const c = (v) =&gt; Math.round(clamp(v, 0, 255)).toString(16).padStart(2, &#x27;0&#x27;);
+<span class="ln"> 1342  </span>  return `#${c(r)}${c(g)}${c(b)}`;
+<span class="ln"> 1343  </span>}
+<span class="ln"> 1344  </span>
+<span class="ln"> 1345  </span>export function mixHex(a, b, t) {
+<span class="ln"> 1346  </span>  const A = hexToRgb(a);
+<span class="ln"> 1347  </span>  const B = hexToRgb(b);
+<span class="ln"> 1348  </span>  return rgbToHex(lerp(A.r, B.r, t), lerp(A.g, B.g, t), lerp(A.b, B.b, t));
+<span class="ln"> 1349  </span>}
+<span class="ln"> 1350  </span></pre><div class="ftr">第 25 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1351  </span>// amt &gt; 0 lightens toward white, amt &lt; 0 darkens toward a cool ink.
+<span class="ln"> 1352  </span>export function shade(hex, amt) {
+<span class="ln"> 1353  </span>  return amt &gt;= 0 ? mixHex(hex, &#x27;#ffffff&#x27;, amt) : mixHex(hex, &#x27;#1d2836&#x27;, -amt);
+<span class="ln"> 1354  </span>}
+<span class="ln"> 1355  </span>
+<span class="ln"> 1356  </span>export function rgba(hex, a) {
+<span class="ln"> 1357  </span>  const { r, g, b } = hexToRgb(hex);
+<span class="ln"> 1358  </span>  return `rgba(${r},${g},${b},${a})`;
+<span class="ln"> 1359  </span>}
+<span class="ln"> 1360  </span>
+<span class="ln"> 1361  </span>// ---------- paths ----------
+<span class="ln"> 1362  </span>
+<span class="ln"> 1363  </span>// Closed Catmull-Rom spline through points, emitted as cubic Béziers.
+<span class="ln"> 1364  </span>export function smoothClosedPath(pts, k = 1, path = new Path2D()) {
+<span class="ln"> 1365  </span>  const n = pts.length;
+<span class="ln"> 1366  </span>  path.moveTo(pts[0][0], pts[0][1]);
+<span class="ln"> 1367  </span>  for (let i = 0; i &lt; n; i++) {
+<span class="ln"> 1368  </span>    const p0 = pts[(i - 1 + n) % n];
+<span class="ln"> 1369  </span>    const p1 = pts[i];
+<span class="ln"> 1370  </span>    const p2 = pts[(i + 1) % n];
+<span class="ln"> 1371  </span>    const p3 = pts[(i + 2) % n];
+<span class="ln"> 1372  </span>    path.bezierCurveTo(
+<span class="ln"> 1373  </span>      p1[0] + ((p2[0] - p0[0]) / 6) * k,
+<span class="ln"> 1374  </span>      p1[1] + ((p2[1] - p0[1]) / 6) * k,
+<span class="ln"> 1375  </span>      p2[0] - ((p3[0] - p1[0]) / 6) * k,
+<span class="ln"> 1376  </span>      p2[1] - ((p3[1] - p1[1]) / 6) * k,
+<span class="ln"> 1377  </span>      p2[0],
+<span class="ln"> 1378  </span>      p2[1],
+<span class="ln"> 1379  </span>    );
+<span class="ln"> 1380  </span>  }
+<span class="ln"> 1381  </span>  path.closePath();
+<span class="ln"> 1382  </span>  return path;
+<span class="ln"> 1383  </span>}
+<span class="ln"> 1384  </span>
+<span class="ln"> 1385  </span>// Right-hand profile running from the front centre (x = 0) to the rear centre (
+<span class="ln"> 1386  </span>  x = 0),
+<span class="ln"> 1387  </span>// mirrored into a full closed outline.
+<span class="ln"> 1388  </span>export function mirrorProfile(right) {
+<span class="ln"> 1389  </span>  const pts = right.map((p) =&gt; [p[0], p[1]]);
+<span class="ln"> 1390  </span>  for (let i = right.length - 2; i &gt;= 1; i--) pts.push([-right[i][0], right[i][1
+<span class="ln"> 1391  </span>  ]]);
+<span class="ln"> 1392  </span>  return pts;
+<span class="ln"> 1393  </span>}
+<span class="ln"> 1394  </span>
+<span class="ln"> 1395  </span>export function profilePath(right, k = 1) {
+<span class="ln"> 1396  </span>  return smoothClosedPath(mirrorProfile(right), k);
+<span class="ln"> 1397  </span>}
+<span class="ln"> 1398  </span>
+<span class="ln"> 1399  </span>export function roundRectPath(x, y, w, h, r, path = new Path2D()) {
+<span class="ln"> 1400  </span>  const rr = Math.min(r, w / 2, h / 2);
+<span class="ln"> 1401  </span>  path.moveTo(x + rr, y);
+<span class="ln"> 1402  </span>  path.lineTo(x + w - rr, y);
+<span class="ln"> 1403  </span>  path.arcTo(x + w, y, x + w, y + rr, rr);
+<span class="ln"> 1404  </span>  path.lineTo(x + w, y + h - rr);</pre><div class="ftr">第 26 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1405  </span>  path.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+<span class="ln"> 1406  </span>  path.lineTo(x + rr, y + h);
+<span class="ln"> 1407  </span>  path.arcTo(x, y + h, x, y + h - rr, rr);
+<span class="ln"> 1408  </span>  path.lineTo(x, y + rr);
+<span class="ln"> 1409  </span>  path.arcTo(x, y, x + rr, y, rr);
+<span class="ln"> 1410  </span>  path.closePath();
+<span class="ln"> 1411  </span>  return path;
+<span class="ln"> 1412  </span>}
+<span class="ln"> 1413  </span>
+<span class="ln"> 1414  </span>export function roundRect(ctx, x, y, w, h, r) {
+<span class="ln"> 1415  </span>  const rr = Math.min(r, w / 2, h / 2);
+<span class="ln"> 1416  </span>  ctx.beginPath();
+<span class="ln"> 1417  </span>  ctx.moveTo(x + rr, y);
+<span class="ln"> 1418  </span>  ctx.lineTo(x + w - rr, y);
+<span class="ln"> 1419  </span>  ctx.arcTo(x + w, y, x + w, y + rr, rr);
+<span class="ln"> 1420  </span>  ctx.lineTo(x + w, y + h - rr);
+<span class="ln"> 1421  </span>  ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+<span class="ln"> 1422  </span>  ctx.lineTo(x + rr, y + h);
+<span class="ln"> 1423  </span>  ctx.arcTo(x, y + h, x, y + h - rr, rr);
+<span class="ln"> 1424  </span>  ctx.lineTo(x, y + rr);
+<span class="ln"> 1425  </span>  ctx.arcTo(x, y, x + rr, y, rr);
+<span class="ln"> 1426  </span>  ctx.closePath();
+<span class="ln"> 1427  </span>}
+<span class="ln"> 1428  </span>
+<span class="ln"> 1429  </span>// Irregular blob outline (for splats and chunks).
+<span class="ln"> 1430  </span>export function blobPoints(rng, cx, cy, r, n = 9, jitter = 0.35) {
+<span class="ln"> 1431  </span>  const pts = [];
+<span class="ln"> 1432  </span>  const off = rng.range(0, TAU);
+<span class="ln"> 1433  </span>  for (let i = 0; i &lt; n; i++) {
+<span class="ln"> 1434  </span>    const a = off + (i / n) * TAU;
+<span class="ln"> 1435  </span>    const rr = r * (1 - jitter + rng.next() * jitter * 2);
+<span class="ln"> 1436  </span>    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+<span class="ln"> 1437  </span>  }
+<span class="ln"> 1438  </span>  return pts;
+<span class="ln"> 1439  </span>}
+<span class="ln"> 1440  </span>
+<span class="ln"> 1441  </span>export function makeCanvas(w, h) {
+<span class="ln"> 1442  </span>  const c = document.createElement(&#x27;canvas&#x27;);
+<span class="ln"> 1443  </span>  c.width = Math.max(1, Math.ceil(w));
+<span class="ln"> 1444  </span>  c.height = Math.max(1, Math.ceil(h));
+<span class="ln"> 1445  </span>  return c;
+<span class="ln"> 1446  </span>}
+<span class="ln"> 1447  </span>
+<span class="ln"> 1448  </span>export function fmtMoney(n) {
+<span class="ln"> 1449  </span>  n = Math.floor(n);
+<span class="ln"> 1450  </span>  if (n &gt;= 100000) return `${(n / 10000).toFixed(1).replace(/\.0$/, &#x27;&#x27;)}万`;
+<span class="ln"> 1451  </span>  return n.toLocaleString(&#x27;en-US&#x27;);
+<span class="ln"> 1452  </span>}
+<span class="ln"> 1453  </span>
+<span class="ln"> 1454  </span>export function fmtDuration(ms) {
+<span class="ln"> 1455  </span>  const m = Math.floor(ms / 60000);
+<span class="ln"> 1456  </span>  const h = Math.floor(m / 60);
+<span class="ln"> 1457  </span>  if (h &gt; 0) return `${h} 小时 ${m % 60} 分钟`;
+<span class="ln"> 1458  </span>  return `${Math.max(1, m)} 分钟`;</pre><div class="ftr">第 27 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1459  </span>}
+<span class="ln"> 1460  </span>
+<span class="ln"> 1461  </span>export function todayKey(d = new Date()) {
+<span class="ln"> 1462  </span>  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+<span class="ln"> 1463  </span>}
+<span class="ln"> 1464  </span>
+<span class="ln"> 1465  </span>export function dist(ax, ay, bx, by) {
+<span class="ln"> 1466  </span>  return Math.hypot(ax - bx, ay - by);
+<span class="ln"> 1467  </span>}
+<span class="ln"> 1468  </span>
+<span class="ln"> 1469  </span>// Distance from point P to segment AB, plus the clamped projection parameter.
+<span class="ln"> 1470  </span>export function segDist(px, py, ax, ay, bx, by) {
+<span class="ln"> 1471  </span>  const dx = bx - ax;
+<span class="ln"> 1472  </span>  const dy = by - ay;
+<span class="ln"> 1473  </span>  const L = dx * dx + dy * dy;
+<span class="ln"> 1474  </span>  let t = L &gt; 0 ? ((px - ax) * dx + (py - ay) * dy) / L : 0;
+<span class="ln"> 1475  </span>  t = clamp(t, 0, 1);
+<span class="ln"> 1476  </span>  return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+<span class="ln"> 1477  </span>}
+<span class="ln"> 1478  </span>// ==================== src/save.js (239 行) ====================
+<span class="ln"> 1479  </span>// Persistent progress (localStorage) plus the numbers derived from it.
+<span class="ln"> 1480  </span>import { UPGRADES, TOOLS, CARS, TASK_POOL, TUNING, xpForLevel, apprenticeRate } 
+<span class="ln"> 1481  </span>  from &#x27;./config.js&#x27;;
+<span class="ln"> 1482  </span>import { todayKey, hashStr, Rng } from &#x27;./util.js&#x27;;
+<span class="ln"> 1483  </span>
+<span class="ln"> 1484  </span>const KEY = &#x27;bubblebay.claude.v1&#x27;;
+<span class="ln"> 1485  </span>
+<span class="ln"> 1486  </span>export const DIRT_UNLOCK = { mud: 1, leaf: 1, sticker: 2, caked: 2, poop: 3, lad
+<span class="ln"> 1487  </span>  ybug: 3, oil: 4, dull: 5 };
+<span class="ln"> 1488  </span>export const FEATURE_UNLOCK = { requests: 4, lost: 5, golden: 7, vip: 9, events:
+<span class="ln"> 1489  </span>   3 };
+<span class="ln"> 1490  </span>
+<span class="ln"> 1491  </span>export function freshSave() {
+<span class="ln"> 1492  </span>  return {
+<span class="ln"> 1493  </span>    v: 1,
+<span class="ln"> 1494  </span>    coins: 0,
+<span class="ln"> 1495  </span>    xp: 0,
+<span class="ln"> 1496  </span>    level: 1,
+<span class="ln"> 1497  </span>    day: 1,
+<span class="ln"> 1498  </span>    upgrades: {},
+<span class="ln"> 1499  </span>    seen: {},
+<span class="ln"> 1500  </span>    album: { cars: {}, golden: {}, species: {}, items: {} },
+<span class="ln"> 1501  </span>    claimed: {},
+<span class="ln"> 1502  </span>    stats: { cars: 0, perfect: 0, stickers: 0, poops: 0, treasures: 0, rush: 0, 
+<span class="ln"> 1503  </span>  leaves: 0, waxed: 0, earned: 0, bestCombo: 0, days: 0, lost: 0 },
+<span class="ln"> 1504  </span>    daily: { key: &#x27;&#x27;, tasks: [], progress: {}, claimed: [], bonus: false },
+<span class="ln"> 1505  </span>    settings: { music: true, sfx: true, vibrate: true },
+<span class="ln"> 1506  </span>    props: { time: 0, bomb: 0, rush: 0, calm: 0 },
+<span class="ln"> 1507  </span>    ads: { key: &#x27;&#x27;, n: 0 },
+<span class="ln"> 1508  </span>    lastFail: null,
+<span class="ln"> 1509  </span>    dayStars: {},
+<span class="ln"> 1510  </span>    lastSeen: Date.now(),
+<span class="ln"> 1511  </span>    offlineFrom: Date.now(),
+<span class="ln"> 1512  </span>  };</pre><div class="ftr">第 28 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1513  </span>}
+<span class="ln"> 1514  </span>
+<span class="ln"> 1515  </span>function merge(base, data) {
+<span class="ln"> 1516  </span>  for (const k of Object.keys(data || {})) {
+<span class="ln"> 1517  </span>    if (base[k] &amp;&amp; typeof base[k] === &#x27;object&#x27; &amp;&amp; !Array.isArray(base[k]) &amp;&amp; dat
+<span class="ln"> 1518  </span>  a[k] &amp;&amp; typeof data[k] === &#x27;object&#x27; &amp;&amp; !Array.isArray(data[k])) merge(base[k],
+<span class="ln"> 1519  </span>   data[k]);
+<span class="ln"> 1520  </span>    else base[k] = data[k];
+<span class="ln"> 1521  </span>  }
+<span class="ln"> 1522  </span>  return base;
+<span class="ln"> 1523  </span>}
+<span class="ln"> 1524  </span>
+<span class="ln"> 1525  </span>export const store = {
+<span class="ln"> 1526  </span>  s: freshSave(),
+<span class="ln"> 1527  </span>  load() {
+<span class="ln"> 1528  </span>    try {
+<span class="ln"> 1529  </span>      const raw = localStorage.getItem(KEY);
+<span class="ln"> 1530  </span>      if (raw) this.s = merge(freshSave(), JSON.parse(raw));
+<span class="ln"> 1531  </span>    } catch {
+<span class="ln"> 1532  </span>      this.s = freshSave();
+<span class="ln"> 1533  </span>    }
+<span class="ln"> 1534  </span>    return this.s;
+<span class="ln"> 1535  </span>  },
+<span class="ln"> 1536  </span>  save() {
+<span class="ln"> 1537  </span>    try {
+<span class="ln"> 1538  </span>      this.s.lastSeen = Date.now();
+<span class="ln"> 1539  </span>      localStorage.setItem(KEY, JSON.stringify(this.s));
+<span class="ln"> 1540  </span>    } catch {
+<span class="ln"> 1541  </span>      /* storage can be unavailable in private mode; progress then lives for thi
+<span class="ln"> 1542  </span>  s session only */
+<span class="ln"> 1543  </span>    }
+<span class="ln"> 1544  </span>  },
+<span class="ln"> 1545  </span>  // Restore progress handed back by the artifact viewer after a republish.
+<span class="ln"> 1546  </span>  hydrate(data) {
+<span class="ln"> 1547  </span>    if (data &amp;&amp; typeof data === &#x27;object&#x27;) this.s = merge(freshSave(), data);
+<span class="ln"> 1548  </span>    return this.s;
+<span class="ln"> 1549  </span>  },
+<span class="ln"> 1550  </span>  reset() {
+<span class="ln"> 1551  </span>    try {
+<span class="ln"> 1552  </span>      localStorage.removeItem(KEY);
+<span class="ln"> 1553  </span>    } catch {
+<span class="ln"> 1554  </span>      /* ignore */
+<span class="ln"> 1555  </span>    }
+<span class="ln"> 1556  </span>    this.s = freshSave();
+<span class="ln"> 1557  </span>  },
+<span class="ln"> 1558  </span>};
+<span class="ln"> 1559  </span>
+<span class="ln"> 1560  </span>export const S = () =&gt; store.s;
+<span class="ln"> 1561  </span>export const upg = (id) =&gt; store.s.upgrades[id] || 0;
+<span class="ln"> 1562  </span>export const level = () =&gt; store.s.level;
+<span class="ln"> 1563  </span>export const toolUnlocked = (id) =&gt; (TOOLS.find((t) =&gt; t.id === id)?.unlock || 9
+<span class="ln"> 1564  </span>  9) &lt;= store.s.level;
+<span class="ln"> 1565  </span>export const carUnlocked = (id) =&gt; CARS[id].unlock &lt;= store.s.level;
+<span class="ln"> 1566  </span>export const dirtUnlocked = (k) =&gt; (DIRT_UNLOCK[k] || 99) &lt;= store.s.level;</pre><div class="ftr">第 29 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(前 30 页)</span></div><pre><span class="ln"> 1567  </span>export const featureUnlocked = (k) =&gt; (FEATURE_UNLOCK[k] || 99) &lt;= store.s.level
+<span class="ln"> 1568  </span>  ;
+<span class="ln"> 1569  </span>
+<span class="ln"> 1570  </span>export function toolStats() {
+<span class="ln"> 1571  </span>  const rushLv = upg(&#x27;rush&#x27;);
+<span class="ln"> 1572  </span>  return {
+<span class="ln"> 1573  </span>    waterR: 28 * (1 + 0.08 * upg(&#x27;nozzle&#x27;)),
+<span class="ln"> 1574  </span>    waterRate: 7.5 * (1 + 0.12 * upg(&#x27;pump&#x27;)),
+<span class="ln"> 1575  </span>    foamR: 30 * (1 + 0.15 * upg(&#x27;foamer&#x27;)),
+<span class="ln"> 1576  </span>    foamRate: 3.4 * (1 + 0.15 * upg(&#x27;foamer&#x27;)),
+<span class="ln"> 1577  </span>    scraperR: 18,
+<span class="ln"> 1578  </span>    blade: 1 + 0.3 * upg(&#x27;blade&#x27;),
+<span class="ln"> 1579  </span>    polishR: 34,
+<span class="ln"> 1580  </span>    polishRate: 3.4 * (1 + 0.25 * upg(&#x27;motor&#x27;)),
+<span class="ln"> 1581  </span>    rushTime: 6 + rushLv,
+<span class="ln"> 1582  </span>    rushFill: 1 + 0.1 * rushLv,
+<span class="ln"> 1583  </span>  };
+<span class="ln"> 1584  </span>}
+<span class="ln"> 1585  </span>
+<span class="ln"> 1586  </span>export const bayCount = () =&gt; 1 + upg(&#x27;bay2&#x27;) + upg(&#x27;bay3&#x27;);
+<span class="ln"> 1587  </span>export function helperRate() {
+<span class="ln"> 1588  </span>  return upg(&#x27;bay2&#x27;) ? TUNING.helperBase + TUNING.helperPerApprentice * upg(&#x27;app
+<span class="ln"> 1589  </span>  rentice&#x27;) : 0;
+<span class="ln"> 1590  </span>}
+<span class="ln"> 1591  </span>
+<span class="ln"> 1592  </span>export function addProps(gift) {
+<span class="ln"> 1593  </span>  const p = store.s.props;
+<span class="ln"> 1594  </span>  for (const [k, n] of Object.entries(gift || {})) p[k] = (p[k] || 0) + n;
+<span class="ln"> 1595  </span>}
+<span class="ln"> 1596  </span>
+<span class="ln"> 1597  </span>export function useProp(id) {
+<span class="ln"> 1598  </span>  const p = store.s.props;
+<span class="ln"> 1599  </span>  if (!p[id]) return false;
+<span class="ln"> 1600  </span>  p[id]--;
+<span class="ln"> 1601  </span>  return true;
+<span class="ln"> 1602  </span>}
+<span class="ln"> 1603  </span>
+<span class="ln"> 1604  </span>// Rewarded-ad budget per calendar day (the demo only simulates the ad).
+<span class="ln"> 1605  </span>export const AD_DAILY = 12;
+<span class="ln"> 1606  </span>export function adsLeft() {
+<span class="ln"> 1607  </span>  const a = store.s.ads;
+<span class="ln"> 1608  </span>  if (a.key !== todayKey()) {
+<span class="ln"> 1609  </span>    a.key = todayKey();
+<span class="ln"> 1610  </span>    a.n = 0;
+<span class="ln"> 1611  </span>  }
+<span class="ln"> 1612  </span>  return Math.max(0, AD_DAILY - a.n);
+<span class="ln"> 1613  </span>}
+<span class="ln"> 1614  </span>export function noteAd() {
+<span class="ln"> 1615  </span>  adsLeft();
+<span class="ln"> 1616  </span>  store.s.ads.n++;
+<span class="ln"> 1617  </span>}
+<span class="ln"> 1618  </span>
+<span class="ln"> 1619  </span>export function econ() {
+<span class="ln"> 1620  </span>  const s = store.s;</pre><div class="ftr">第 30 页 · 共 30 页</div></div></body></html>

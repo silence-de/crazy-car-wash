@@ -1,0 +1,15 @@
+# dependencies and build output
+node_modules/
+dist/
+dist-artifact/
+output/
+
+# system and editor files
+.DS_Store
+.claude/
+.playwright-cli/
+
+# kept on this machine for reference only (early 3D demos by other models)
+/kimi-demo/
+/codex-demo/
+/package.json
