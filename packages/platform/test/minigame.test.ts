@@ -51,6 +51,17 @@ describe('mini-game platform (shared WeChat / Douyin implementation)', () => {
     expect(wx.launchInfo()).toEqual({ scene: '1089', query: {}, fromSidebar: false });
   });
 
+  it('keeps the scene when the game comes back without one', () => {
+    const host = fakeHost('wechat', { scene: 1001, query: {} });
+    const p = createMiniGamePlatform(host.api, 'wechat');
+    const seen: string[] = [];
+    p.onShow((info) => seen.push(info.scene));
+    host.show({ scene: Number.NaN, query: {} });
+    host.show({ scene: 1089, query: {} });
+    expect(seen).toEqual(['1001', '1089']);
+    expect(p.launchInfo().scene).toBe('1089');
+  });
+
   it('notifies on hide until unsubscribed', () => {
     const host = fakeHost('wechat');
     const p = createMiniGamePlatform(host.api, 'wechat');

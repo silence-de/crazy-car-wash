@@ -30,8 +30,11 @@ const toRect = (r: RectLike): Rect => ({ left: r.left, top: r.top, right: r.righ
 export function createMiniGamePlatform(api: MiniGameApi, kind: 'wechat' | 'douyin', options: MiniGameOptions = {}): Platform {
   const ads = new RewardedAdService(api, options.adUnits ?? {}, kind);
 
+  // The WeChat developer tool reports NaN when the game comes back from its share sheet: '' means unknown.
+  const sceneOf = (v: string | number | undefined): string => (v === undefined || v === '' || (typeof v === 'number' && !Number.isFinite(v)) ? '' : String(v));
+
   const toLaunch = (o: LaunchOptionsLike | undefined): LaunchInfo => ({
-    scene: o?.scene === undefined ? '' : String(o.scene),
+    scene: sceneOf(o?.scene),
     query: { ...(o?.query ?? {}) },
     // Douyin's documented check for "opened from the sidebar card".
     fromSidebar: kind === 'douyin' && o?.launch_from === 'homepage' && o?.location === 'sidebar_card',
@@ -42,7 +45,9 @@ export function createMiniGamePlatform(api: MiniGameApi, kind: 'wechat' | 'douyi
   const hideListeners = new Set<() => void>();
   // One host listener each; our own sets handle subscribe / unsubscribe.
   api.onShow((res) => {
-    launch = toLaunch(res);
+    const next = toLaunch(res);
+    // a show without a usable scene (back from the share sheet) keeps the scene we had
+    launch = next.scene ? next : { ...next, scene: launch.scene };
     for (const fn of [...showListeners]) fn(launch);
   });
   api.onHide(() => {
