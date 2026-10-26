@@ -17,7 +17,13 @@ function blob(cov: Coverage, rng: Rng, x: number, y: number, r: number, alpha: n
 
 const pickColor = (rng: Rng): void => void rng.int(0, MUD_COLORS - 1);
 
-export function paintMud(g: CarGeometry, rng: Rng, level: number): Float32Array {
+/** A painted layer: amounts per cell for the rules, opacity per 1-unit sample for drawing. */
+export interface Painted {
+  cells: Float32Array;
+  samples: Uint8Array;
+}
+
+export function paintMud(g: CarGeometry, rng: Rng, level: number): Painted {
   const cov = new Coverage(g);
   const { W, L } = g;
   const centers: [number, number, number][] = [];
@@ -87,11 +93,11 @@ export function paintMud(g: CarGeometry, rng: Rng, level: number): Float32Array 
     rng.next();
     rng.next();
   }
-  return cov.cellAmounts();
+  return { cells: cov.cellAmounts(), samples: cov.samples() };
 }
 
 /** The full-coverage road-grime coat: every stroke reveals bright paint. */
-export function paintFilm(g: CarGeometry, rng: Rng, level: number): Float32Array {
+export function paintFilm(g: CarGeometry, rng: Rng, level: number): Painted {
   const cov = new Coverage(g);
   const { W, L } = g;
   cov.fillAll(clamp(0.66 + 0.12 * level, 0.62, 0.84));
@@ -119,7 +125,7 @@ export function paintFilm(g: CarGeometry, rng: Rng, level: number): Float32Array
     rng.next();
     rng.next();
   }
-  return cov.cellAmounts();
+  return { cells: cov.cellAmounts(), samples: cov.samples() };
 }
 
 /** Foam starts empty; this only advances the random sequence past the prototype's foam texture. */
@@ -129,7 +135,7 @@ export function skipFoam(g: CarGeometry, rng: Rng): void {
 }
 
 /** Oxidised paint in blotches (never on glass, wheels or open cargo areas). */
-export function paintDull(g: CarGeometry, rng: Rng): Float32Array {
+export function paintDull(g: CarGeometry, rng: Rng): Painted {
   const cov = new Coverage(g);
   const { W, L } = g;
   const n = Math.round(5 + (W * L) / 14000);
@@ -141,5 +147,5 @@ export function paintDull(g: CarGeometry, rng: Rng): Float32Array {
   }
   // Flecks and arcs drawn with source-atop: random draws only.
   for (let i = 0; i < 1100 * 3 + 46 * 5; i++) rng.next();
-  return cov.cellAmounts(g.noWax);
+  return { cells: cov.cellAmounts(g.noWax), samples: cov.samples(g.noWax) };
 }

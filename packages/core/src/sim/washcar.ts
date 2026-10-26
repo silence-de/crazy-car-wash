@@ -126,6 +126,8 @@ export class WashCar {
   readonly counts: Partial<Record<ObjectKind, number>> = {};
   /** All the work on the car at the start, in mud-equivalent units. */
   readonly work0: number;
+  /** Starting opacity of each layer per 1-unit sample (sw × sh, 0–255), for drawing the dirt. */
+  readonly art: { mud: Uint8Array; film: Uint8Array; dull: Uint8Array | null };
   private checkT = 0;
 
   constructor(geometry: CarGeometry, plan: DirtPlan, seed: number) {
@@ -146,21 +148,26 @@ export class WashCar {
       if (r > P.r1) P.r1 = r;
     }
     // Same order of random draws as the prototype: mud, film, foam texture, wax, then objects.
+    const mud = paintMud(g, this.rng, plan.mud);
     this.mud = new Layer(g, 'mud');
-    this.mud.init(paintMud(g, this.rng, plan.mud), true);
+    this.mud.init(mud.cells, true);
+    const film = paintFilm(g, this.rng, plan.mud);
     this.film = new Layer(g, 'film');
-    this.film.init(paintFilm(g, this.rng, plan.mud), true);
+    this.film.init(film.cells, true);
     skipFoam(g, this.rng);
     this.foam = new Layer(g, 'foam');
     const ones = new Float32Array(g.cols * g.rows);
     for (const i of g.cells) ones[i] = 1;
     this.foam.init(ones, false);
     this.dull = null;
+    let dull: Uint8Array | null = null;
     if (plan.dull) {
-      const amounts = paintDull(g, this.rng);
+      const painted = paintDull(g, this.rng);
       this.dull = new Layer(g, 'dull');
-      this.dull.init(amounts, true);
+      this.dull.init(painted.cells, true);
+      dull = painted.samples;
     }
+    this.art = { mud: mud.samples, film: film.samples, dull };
     this.spawnObjects(plan);
     let objWork = 0;
     for (const o of this.objects) {

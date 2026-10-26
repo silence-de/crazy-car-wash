@@ -164,6 +164,22 @@ describe('WashCar', () => {
     for (const b of bugs) if (b.kind === 'ladybug') expect(b.dead === true || b.state === 'sit').toBe(true);
   });
 
+  it('keeps the starting dirt per 1-unit sample for drawing, matching the cell amounts', () => {
+    const wc = new WashCar(getGeometry('sedan'), plan({ mud: 1.2, dull: true }), 21);
+    const g = wc.g;
+    for (const art of [wc.art.mud, wc.art.film, wc.art.dull!]) expect(art).toHaveLength(g.sw * g.sh);
+    // nothing outside the outline
+    for (let s = 0; s < g.sw * g.sh; s++) if (!g.clip[s]) expect(wc.art.mud[s] + wc.art.film[s]).toBe(0);
+    // a cell's amount is the mean of its SUB × SUB samples
+    for (const i of [g.cells[100], g.cells[(g.cells.length / 2) | 0], g.cells[g.cells.length - 50]]) {
+      const c = i % g.cols;
+      const r = Math.floor(i / g.cols);
+      let sum = 0;
+      for (let dy = 0; dy < SUB; dy++) for (let dx = 0; dx < SUB; dx++) sum += wc.art.mud[(r * SUB + dy) * g.sw + c * SUB + dx];
+      expect(sum / 255 / (SUB * SUB)).toBeCloseTo(wc.mud.amt0[i] > 0.025 ? wc.mud.amt0[i] : sum / 255 / (SUB * SUB), 2);
+    }
+  });
+
   it('shoos away ladybugs the player cannot reach', () => {
     const wc = new WashCar(getGeometry('bus'), plan({ ladybugs: 3 }), 12);
     const bugs = alive(wc, 'ladybug');

@@ -105,6 +105,14 @@ export class Coverage {
     for (let i = 0; i < this.T.length; i++) if (mask[i]) this.T[i] *= 1 - a;
   }
 
+  /** Opacity per sample (0–255), clipped to the car: what the presentation draws the dirt from. */
+  samples(erase?: Uint8Array): Uint8Array {
+    const { clip } = this.g;
+    const out = new Uint8Array(this.T.length);
+    for (let s = 0; s < out.length; s++) if (clip[s] && !(erase && erase[s])) out[s] = Math.round((1 - this.T[s]) * 255);
+    return out;
+  }
+
   /** Average opacity per cell, clipped to the car; `erase` marks samples painted over with destination-out. */
   cellAmounts(erase?: Uint8Array): Float32Array {
     const { cols, rows, sw, clip, inCar } = this.g;
