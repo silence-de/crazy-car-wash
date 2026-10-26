@@ -102,7 +102,7 @@ export function startProbe(env: ProbeEnv): Probe {
       true,
     ],
     ['激励视频', async () => show('激励视频', await p.showRewardedAd('timeUp')), true],
-    ['分享', async () => show('分享', await p.share({ title: '疯狂洗车行 · 平台层探针', query: 'from=probe' }))],
+    ['分享', async () => show('分享', await p.share({ title: '泡泡车行 · 平台层探针', query: 'from=probe' }))],
     [
       '侧边栏（抖音）',
       async () => {
@@ -138,7 +138,7 @@ export function startProbe(env: ProbeEnv): Probe {
       '分享录屏（抖音）',
       async () => {
         if (!lastVideo) return write('分享录屏: 先录一段');
-        show('分享录屏', await p.shareVideo({ title: '看我洗车！', videoPath: lastVideo, topics: ['疯狂洗车行'] }));
+        show('分享录屏', await p.shareVideo({ title: '看我洗车！', videoPath: lastVideo, topics: ['泡泡车行'] }));
       },
     ],
     [
@@ -173,7 +173,7 @@ export function startProbe(env: ProbeEnv): Probe {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.font = 'bold 18px sans-serif';
-    ctx.fillText('疯狂洗车行 · 平台层探针', 16, top - 34);
+    ctx.fillText('泡泡车行 · 平台层探针', 16, top - 34);
     ctx.font = '13px sans-serif';
     ctx.fillText(`平台：${p.kind}`, 16, top - 12);
     for (const b of buttons) {
@@ -216,7 +216,7 @@ export function startProbe(env: ProbeEnv): Probe {
   env.onTap(tap);
   p.onShow((info) => show('回到前台', info));
   p.onHide(() => write('切到后台'));
-  p.setMenuShare(() => ({ title: '疯狂洗车行 · 平台层探针', query: 'from=menu' }));
+  p.setMenuShare(() => ({ title: '泡泡车行 · 平台层探针', query: 'from=menu' }));
   draw();
   write(`就绪：${p.kind}`);
   return { log, buttons: buttons.map(({ label, x, y, w, h }) => ({ label, x, y, w, h })), tap, runAuto };

@@ -1,7 +1,7 @@
 {
-  "description": "疯狂洗车行 · 平台层探针（微信小游戏）",
+  "description": "泡泡车行 · 平台层探针（微信小游戏）",
   "compileType": "game",
-  "appid": "touristappid",
+  "appid": "wxafa46aa8202319ab",
   "projectname": "ccw-platform-probe",
   "setting": {
     "urlCheck": false,

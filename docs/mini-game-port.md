@@ -166,4 +166,4 @@ v0.3 那一列是当时浏览器里每种玩家各跑一次的数字（不用道
 
 - **安装 Cocos Creator**：从 <https://www.cocos.com/creator-download> 装 Cocos Dashboard，登录 Cocos 账号，在 Dashboard 里安装 Creator 3.8.8。然后在 Dashboard 里用“Empty (2D)”模板，把工程建在 `packages/game`。
 - **抖音开发者工具和真机**：抖音开发者工具我来测时，需要你在我请求接管屏幕时点允许（或者自己按 [`packages/minigame-probe/README.md`](../packages/minigame-probe/README.md) 的“自动测一遍”打开工程，结果会自动存下来）。真机：在开发者工具里点“预览”，用手机扫码，看屏幕上的日志。
-- **小游戏 AppID**：登录、激励视频要用正式 AppID 才能测，按 `publishing/` 的清单注册两端账号后告诉我。
+- **小游戏 AppID**：微信的已经拿到（泡泡车行，`wxafa46aa8202319ab`），写进了探针的微信工程；抖音的注册后告诉我。激励视频还要在广告后台建广告位，把广告位 id 告诉我。

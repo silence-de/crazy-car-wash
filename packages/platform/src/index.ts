@@ -1,4 +1,4 @@
-// @ccw/platform: the platform services layer for 疯狂洗车行 (WeChat, Douyin, web).
+// @ccw/platform: the platform services layer for 泡泡车行 (WeChat, Douyin, web).
 import type { MiniGameApi } from './minigame-api';
 import { createMiniGamePlatform } from './minigame';
 import type { AdUnits, Platform, PlatformKind } from './types';

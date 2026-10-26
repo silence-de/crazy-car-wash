@@ -1,4 +1,4 @@
-// @ccw/core: game rules and data for 疯狂洗车行, with no engine or platform dependency.
+// @ccw/core: game rules and data for 泡泡车行, with no engine or platform dependency.
 
 export * from './content';
 

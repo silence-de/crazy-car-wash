@@ -1,7 +1,7 @@
 {
   "name": "crazy-car-wash",
   "private": true,
-  "description": "疯狂洗车行：微信 / 抖音小游戏",
+  "description": "泡泡车行：微信 / 抖音小游戏",
   "type": "module",
   "workspaces": [
     "packages/core",

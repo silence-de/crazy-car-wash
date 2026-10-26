@@ -134,7 +134,7 @@ describe('platform probe', () => {
     const wx = { ...host.api, createCanvas: () => canvas, onTouchStart: (cb: typeof touch) => (touch = cb) };
     runInNewContext(out.outputFiles[0].text, { wx, console, setTimeout, Date, JSON, Math, Promise, URLSearchParams });
     expect(canvas.width).toBe(390 * 3); // drawn at device resolution
-    expect(texts).toContain('疯狂洗车行 · 平台层探针');
+    expect(texts).toContain('泡泡车行 · 平台层探针');
     expect(texts).toContain('平台：wechat');
     // First button: below the capsule (83) + header; tap it.
     touch?.({ touches: [{ clientX: 40, clientY: 150 }] });

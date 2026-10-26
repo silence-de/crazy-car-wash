@@ -106,9 +106,9 @@ describe('mini-game platform (shared WeChat / Douyin implementation)', () => {
 
   it('sets the menu share for both hosts', () => {
     const wx = fakeHost('wechat');
-    createMiniGamePlatform(wx.api, 'wechat').setMenuShare(() => ({ title: '疯狂洗车行' }));
+    createMiniGamePlatform(wx.api, 'wechat').setMenuShare(() => ({ title: '泡泡车行' }));
     expect(wx.calls.showShareMenu?.[0]).toEqual({ menus: ['shareAppMessage', 'shareTimeline'] });
-    expect(wx.calls.onShareAppMessage?.[0]).toMatchObject({ title: '疯狂洗车行' });
+    expect(wx.calls.onShareAppMessage?.[0]).toMatchObject({ title: '泡泡车行' });
   });
 
   it('records and shares a clip on Douyin', async () => {
@@ -121,8 +121,8 @@ describe('mini-game platform (shared WeChat / Douyin implementation)', () => {
     expect(p.recorder?.recording).toBe(true);
     const path = await p.recorder?.stop();
     expect(path).toBe('ttfile://temp/clip.mp4');
-    expect(await p.shareVideo({ title: '看我洗车', videoPath: path ?? '', topics: ['疯狂洗车行'] })).toBe(true);
-    expect(tt.calls.shareAppMessage?.[0]).toMatchObject({ channel: 'video', extra: { videoPath: 'ttfile://temp/clip.mp4', videoTopics: ['疯狂洗车行'] } });
+    expect(await p.shareVideo({ title: '看我洗车', videoPath: path ?? '', topics: ['泡泡车行'] })).toBe(true);
+    expect(tt.calls.shareAppMessage?.[0]).toMatchObject({ channel: 'video', extra: { videoPath: 'ttfile://temp/clip.mp4', videoTopics: ['泡泡车行'] } });
   });
 
   it('has no recorder or sidebar on WeChat', async () => {
