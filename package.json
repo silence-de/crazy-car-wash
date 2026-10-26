@@ -17,7 +17,8 @@
     "bake": "npm run bake -w @ccw/tools",
     "calibrate": "npm run calibrate -w @ccw/tools --",
     "balance": "npm run calibrate -- --players strong,human --seeds 5 --check",
-    "probe:report": "npm run report -w @ccw/minigame-probe --"
+    "probe:report": "npm run report -w @ccw/minigame-probe --",
+    "game:sync": "node packages/tools/sync-game-lib.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

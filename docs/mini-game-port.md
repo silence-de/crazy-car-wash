@@ -37,7 +37,7 @@ crazy-car-wash/
 
 依赖方向：`game` → `core`、`platform`；`core` 和 `platform` 互不依赖；`minigame-probe` 只用 `platform`。
 
-`game`（Cocos 工程）怎么用 `core` 和 `platform`：先用同步脚本把两个包的源码复制到 `game/assets/scripts/lib/`（只读、由脚本生成），由 Cocos 自己编译；如果验证下来 Cocos 能直接用 npm workspaces 的软链接包，再改成依赖引用。
+`game`（Cocos 工程）怎么用 `core` 和 `platform`：`npm run game:sync` 把两个包的源码复制到 `game/assets/scripts/lib/`（由脚本生成、不进 git，改包里的源码再同步），由 Cocos 自己编译。Cocos 不认识目录导入（`'../content'`），脚本会改写成 `'../content/index'`；只在内容变了时才写文件，已有脚本的 `.meta` 保留。如果以后验证 Cocos 能直接用 npm workspaces 的软链接包，再改成依赖引用。
 
 ## 网页原型的代码搬到哪里
 
