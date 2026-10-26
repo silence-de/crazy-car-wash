@@ -1,0 +1,103 @@
+// The dirt on a car, drawn like the web prototype: each layer's starting artwork (artTex, 1 texel per car
+// unit) shows wherever the share left in the cell (sprite texture, 1 texel per 4-unit cell, filtered)
+// beats a noise threshold, so dirt breaks up into flecks as it washes off.
+//   artTex:  R mud, G grime film, B oxidised paint, A inside the outline
+//   sprite:  R mud left, G film left, B foam, A oxidised paint left (shares of the start, 0–1)
+// The sprite colour is the car's paint (oxidised paint is a dull mix of it).
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: sprite-vs:vert
+      frag: dirt-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: one
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: one
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        artTex: { value: black }
+        noiseTex: { value: grey }
+        noiseScale: { value: [1, 1, 0, 0] }
+}%
+
+CCProgram sprite-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+
+  out vec4 color;
+  out vec2 uv0;
+
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram dirt-fs %{
+  precision highp float;
+
+  in vec4 color;
+  in vec2 uv0;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  uniform sampler2D artTex;
+  uniform sampler2D noiseTex;
+  uniform Dirt {
+    vec4 noiseScale;
+  };
+
+  const float EDGE = 0.13;
+
+  // the prototype's threshold: visible where the share left beats the noise
+  float reveal (float left, float n) {
+    float x = left * (1.0 + 2.0 * EDGE) - EDGE;
+    return smoothstep(n - EDGE, n + EDGE, x);
+  }
+
+  vec4 over (vec4 dst, vec3 rgb, float a) {
+    return vec4(rgb * a + dst.rgb * (1.0 - a), a + dst.a * (1.0 - a));
+  }
+
+  vec4 frag () {
+    vec4 art = texture(artTex, uv0);
+    vec4 left = texture(cc_spriteTexture, uv0);
+    vec2 nuv = uv0 * noiseScale.xy;
+    vec4 n = texture(noiseTex, nuv);
+    vec4 n2 = texture(noiseTex, nuv.yx * 0.73 + vec2(0.37, 0.61));
+
+    vec3 mudDark = vec3(0.369, 0.255, 0.165);
+    vec3 mudMid = vec3(0.478, 0.337, 0.204);
+    vec3 mudLight = vec3(0.580, 0.439, 0.290);
+    vec3 mud = mix(mix(mudDark, mudMid, smoothstep(0.2, 0.55, n.g)), mudLight, smoothstep(0.6, 0.9, n.g));
+    vec3 film = mix(vec3(0.42, 0.353, 0.278), vec3(0.604, 0.486, 0.369), n2.b * 0.6);
+    vec3 dull = mix(color.rgb, vec3(0.659, 0.635, 0.580), 0.62);
+
+    vec4 c = vec4(0.0);
+    c = over(c, dull, art.b * reveal(left.a, n2.r));
+    c = over(c, film, art.g * reveal(left.g, n2.g));
+    c = over(c, mud, art.r * reveal(left.r, n.r));
+    float foam = smoothstep(0.25, 0.7, left.b * (0.55 + 0.9 * n2.r));
+    c = over(c, mix(vec3(1.0), vec3(0.93, 0.97, 0.99), n.b), foam * 0.92);
+    return c * art.a;
+  }
+}%

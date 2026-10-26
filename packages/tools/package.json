@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "bake": "node bake-geometry.mjs",
-    "calibrate": "node run-ts.mjs src/calibrate.ts"
+    "calibrate": "node run-ts.mjs src/calibrate.ts",
+    "bake:art": "node bake-art.mjs"
   },
   "dependencies": {
     "@ccw/core": "0.1.0"

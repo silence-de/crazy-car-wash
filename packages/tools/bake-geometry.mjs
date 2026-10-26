@@ -5,12 +5,11 @@
 //
 // Needs a Chromium headless shell for playwright-core 1.58.2 (`npx playwright install chromium-headless-shell`),
 // or set CCW_CHROME to a Chrome / Chromium executable.
-import { createServer } from 'node:http';
-import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, extname, join, normalize } from 'node:path';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { findChrome, serve } from './lib/prototype.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -27,39 +26,6 @@ const SCENES = [
   { car: 'scooter', seed: 505, plan: { mud: 0.8, leaves: 2, stickers: 1, caked: 1, poop: 1, oil: 0, ladybugs: 1, dull: true, treasures: [] } },
   { car: 'tractor', seed: 606, plan: { mud: 1.6, leaves: 0, stickers: 0, caked: 7, poop: 0, oil: 2, ladybugs: 0, dull: false, treasures: [] } },
 ];
-
-function findChrome() {
-  if (process.env.CCW_CHROME) return process.env.CCW_CHROME;
-  const cache = process.platform === 'darwin' ? join(homedir(), 'Library', 'Caches', 'ms-playwright') : join(homedir(), '.cache', 'ms-playwright');
-  if (!existsSync(cache)) return undefined;
-  const dirs = readdirSync(cache).filter((d) => d.startsWith('chromium_headless_shell-')).sort().reverse();
-  for (const d of dirs) {
-    for (const sub of readdirSync(join(cache, d))) {
-      const exe = join(cache, d, sub, 'chrome-headless-shell');
-      if (existsSync(exe)) return exe;
-    }
-  }
-  return undefined;
-}
-
-function serve(dir) {
-  const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css' };
-  const server = createServer((req, res) => {
-    const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
-    if (path === '/' || path === '/index.html') {
-      res.writeHead(200, { 'content-type': 'text/html' });
-      return res.end('<!doctype html><meta charset="utf-8"><body></body>');
-    }
-    const file = join(dir, path);
-    if (!file.startsWith(dir) || !existsSync(file)) {
-      res.writeHead(404);
-      return res.end();
-    }
-    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
-    res.end(readFileSync(file));
-  });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
-}
 
 // Unsigned LEB128 varints, base64 encoded.
 function packInts(ints) {

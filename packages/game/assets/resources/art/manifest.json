@@ -1,0 +1,310 @@
+{
+ "scale": 2,
+ "headR": 24,
+ "headSize": 144,
+ "cars": {
+  "mini": {
+   "cw": 284,
+   "ch": 414,
+   "w": 568,
+   "h": 828,
+   "driver": [
+    -30,
+    -52,
+    22
+   ],
+   "open": false,
+   "rider": false
+  },
+  "sedan": {
+   "cw": 292,
+   "ch": 512,
+   "w": 584,
+   "h": 1024,
+   "driver": [
+    -34,
+    -48,
+    22
+   ],
+   "open": false,
+   "rider": false
+  },
+  "taxi": {
+   "cw": 292,
+   "ch": 512,
+   "w": 584,
+   "h": 1024,
+   "driver": [
+    -34,
+    -48,
+    22
+   ],
+   "open": false,
+   "rider": false
+  },
+  "pickup": {
+   "cw": 302,
+   "ch": 562,
+   "w": 604,
+   "h": 1124,
+   "driver": [
+    -36,
+    -76,
+    22
+   ],
+   "open": false,
+   "rider": false
+  },
+  "scooter": {
+   "cw": 216,
+   "ch": 408,
+   "w": 432,
+   "h": 816,
+   "driver": [
+    0,
+    -6,
+    21
+   ],
+   "open": true,
+   "rider": true
+  },
+  "suv": {
+   "cw": 308,
+   "ch": 532,
+   "w": 616,
+   "h": 1064,
+   "driver": [
+    -38,
+    -64,
+    23
+   ],
+   "open": false,
+   "rider": false
+  },
+  "van": {
+   "cw": 304,
+   "ch": 572,
+   "w": 608,
+   "h": 1144,
+   "driver": [
+    -40,
+    -170,
+    22
+   ],
+   "open": false,
+   "rider": false
+  },
+  "icecream": {
+   "cw": 304,
+   "ch": 572,
+   "w": 608,
+   "h": 1144,
+   "driver": [
+    -40,
+    -170,
+    22
+   ],
+   "open": false,
+   "rider": false
+  },
+  "convertible": {
+   "cw": 304,
+   "ch": 532,
+   "w": 608,
+   "h": 1064,
+   "driver": [
+    -40,
+    -2,
+    22
+   ],
+   "open": true,
+   "rider": false
+  },
+  "bus": {
+   "cw": 324,
+   "ch": 814,
+   "w": 648,
+   "h": 1628,
+   "driver": [
+    -48,
+    -292,
+    24
+   ],
+   "open": false,
+   "rider": false
+  },
+  "vintage": {
+   "cw": 306,
+   "ch": 562,
+   "w": 612,
+   "h": 1124,
+   "driver": [
+    -32,
+    -48,
+    21
+   ],
+   "open": false,
+   "rider": false
+  },
+  "firetruck": {
+   "cw": 324,
+   "ch": 794,
+   "w": 648,
+   "h": 1588,
+   "driver": [
+    -46,
+    -292,
+    24
+   ],
+   "open": false,
+   "rider": false
+  },
+  "limo": {
+   "cw": 304,
+   "ch": 732,
+   "w": 608,
+   "h": 1464,
+   "driver": [
+    -36,
+    -160,
+    22
+   ],
+   "open": false,
+   "rider": false
+  },
+  "tractor": {
+   "cw": 336,
+   "ch": 522,
+   "w": 672,
+   "h": 1044,
+   "driver": [
+    0,
+    104,
+    22
+   ],
+   "open": true,
+   "rider": false
+  }
+ },
+ "heads": {
+  "cat": [
+   {
+    "color": "#F4A259",
+    "glass": "heads/cat-0-glass",
+    "open": "heads/cat-0-open"
+   },
+   {
+    "color": "#8D8D99",
+    "glass": "heads/cat-1-glass",
+    "open": "heads/cat-1-open"
+   },
+   {
+    "color": "#454552",
+    "glass": "heads/cat-2-glass",
+    "open": "heads/cat-2-open"
+   },
+   {
+    "color": "#F2E8DC",
+    "glass": "heads/cat-3-glass",
+    "open": "heads/cat-3-open"
+   }
+  ],
+  "dog": [
+   {
+    "color": "#E3A35F",
+    "glass": "heads/dog-0-glass",
+    "open": "heads/dog-0-open"
+   },
+   {
+    "color": "#C98B5A",
+    "glass": "heads/dog-1-glass",
+    "open": "heads/dog-1-open"
+   },
+   {
+    "color": "#F3E3CC",
+    "glass": "heads/dog-2-glass",
+    "open": "heads/dog-2-open"
+   }
+  ],
+  "bear": [
+   {
+    "color": "#A9744F",
+    "glass": "heads/bear-0-glass",
+    "open": "heads/bear-0-open"
+   },
+   {
+    "color": "#C08A5B",
+    "glass": "heads/bear-1-glass",
+    "open": "heads/bear-1-open"
+   }
+  ],
+  "rabbit": [
+   {
+    "color": "#F7F2EC",
+    "glass": "heads/rabbit-0-glass",
+    "open": "heads/rabbit-0-open"
+   },
+   {
+    "color": "#E8D5C4",
+    "glass": "heads/rabbit-1-glass",
+    "open": "heads/rabbit-1-open"
+   }
+  ],
+  "panda": [
+   {
+    "color": "#F7F5F0",
+    "glass": "heads/panda-0-glass",
+    "open": "heads/panda-0-open"
+   }
+  ],
+  "fox": [
+   {
+    "color": "#F08A3C",
+    "glass": "heads/fox-0-glass",
+    "open": "heads/fox-0-open"
+   }
+  ],
+  "penguin": [
+   {
+    "color": "#2F3A4A",
+    "glass": "heads/penguin-0-glass",
+    "open": "heads/penguin-0-open"
+   }
+  ],
+  "frog": [
+   {
+    "color": "#7BC67E",
+    "glass": "heads/frog-0-glass",
+    "open": "heads/frog-0-open"
+   }
+  ],
+  "pig": [
+   {
+    "color": "#F7B6C2",
+    "glass": "heads/pig-0-glass",
+    "open": "heads/pig-0-open"
+   }
+  ],
+  "koala": [
+   {
+    "color": "#A7ADB8",
+    "glass": "heads/koala-0-glass",
+    "open": "heads/koala-0-open"
+   }
+  ],
+  "hamster": [
+   {
+    "color": "#F1C27D",
+    "glass": "heads/hamster-0-glass",
+    "open": "heads/hamster-0-open"
+   }
+  ],
+  "duck": [
+   {
+    "color": "#FFD95A",
+    "glass": "heads/duck-0-glass",
+    "open": "heads/duck-0-open"
+   }
+  ]
+ }
+}

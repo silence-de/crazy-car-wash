@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "4145b17c-214a-46f4-a85e-d935850c4f95",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleConfigID": "minigame_subpackage",
+    "bundleName": "resources",
+    "priority": 8
+  }
+}

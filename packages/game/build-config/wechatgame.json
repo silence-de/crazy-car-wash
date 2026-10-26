@@ -1,0 +1,29 @@
+{
+  "platform": "wechatgame",
+  "taskName": "wechatgame",
+  "outputName": "wechatgame",
+  "name": "泡泡车行",
+  "buildPath": "project://build",
+  "debug": false,
+  "sourceMaps": false,
+  "md5Cache": false,
+  "startScene": "22faf3ae-3b32-4a82-865b-642cc2d29033",
+  "scenes": [
+    {
+      "url": "db://assets/scenes/main.scene",
+      "uuid": "22faf3ae-3b32-4a82-865b-642cc2d29033"
+    }
+  ],
+  "mainBundleCompressionType": "merge_dep",
+  "mainBundleIsRemote": false,
+  "packages": {
+    "wechatgame": {
+      "appid": "wxafa46aa8202319ab",
+      "orientation": "portrait",
+      "separateEngine": false,
+      "highPerformanceMode": false,
+      "buildOpenDataContextTemplate": false,
+      "wasmSubpackage": false
+    }
+  }
+}
