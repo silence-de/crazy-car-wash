@@ -332,7 +332,7 @@ export function drawHome(ctx, game) {
   ctx.font = `900 ${25 * k}px "PingFang SC","Microsoft YaHei",sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('疯狂洗车行', cx, sgy + sh / 2 + 1);
+  ctx.fillText('泡泡车行', cx, sgy + sh / 2 + 1);
   if (lvl >= 9) {
     ctx.save();
     ctx.translate(cx + sw / 2 - 4 * k, sgy + 4 * k);

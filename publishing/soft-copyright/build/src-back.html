@@ -30,7 +30,7 @@ pre {
   color: #23374D;
 }
 .ln { color: #8a94a6; }
-</style></head><body><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">    1  </span>      for (const s of [1, -1]) {
+</style></head><body><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">    1  </span>      for (const s of [1, -1]) {
 <span class="ln">    2  </span>        ctx.fillRect(s &gt; 0 ? 7 : -19, -222, 12, 160);
 <span class="ln">    3  </span>        ctx.fillRect(s &gt; 0 ? 7 : -19, 114, 12, 110);
 <span class="ln">    4  </span>      }
@@ -83,7 +83,7 @@ pre {
 <span class="ln">   51  </span>        { id: &#x27;cockpit&#x27;, name: &#x27;座舱&#x27;, test: (x, y) =&gt; inPath(m.cockpit, x, y) }
 <span class="ln">   52  </span>  ,
 <span class="ln">   53  </span>        { id: &#x27;hood&#x27;, name: &#x27;引擎盖&#x27;, test: (x, y) =&gt; y &lt; -50 },
-<span class="ln">   54  </span>        { id: &#x27;trunk&#x27;, name: &#x27;后备箱&#x27;, test: (x, y) =&gt; y &gt; 112 },</pre><div class="ftr">第 1 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">   55  </span>        { id: &#x27;sides&#x27;, name: &#x27;车身&#x27;, test: () =&gt; true },
+<span class="ln">   54  </span>        { id: &#x27;trunk&#x27;, name: &#x27;后备箱&#x27;, test: (x, y) =&gt; y &gt; 112 },</pre><div class="ftr">第 1 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">   55  </span>        { id: &#x27;sides&#x27;, name: &#x27;车身&#x27;, test: () =&gt; true },
 <span class="ln">   56  </span>      ];
 <span class="ln">   57  </span>    },
 <span class="ln">   58  </span>  },
@@ -136,7 +136,7 @@ pre {
 <span class="ln">  105  </span>        wheelPart(m),
 <span class="ln">  106  </span>        glassPart(m),
 <span class="ln">  107  </span>        { id: &#x27;roofF&#x27;, name: &#x27;前车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) &amp;&amp; y
-<span class="ln">  108  </span>   &lt; -90 },</pre><div class="ftr">第 2 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  109  </span>        { id: &#x27;roofM&#x27;, name: &#x27;中车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) &amp;&amp; y
+<span class="ln">  108  </span>   &lt; -90 },</pre><div class="ftr">第 2 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  109  </span>        { id: &#x27;roofM&#x27;, name: &#x27;中车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) &amp;&amp; y
 <span class="ln">  110  </span>   &lt; 130 },
 <span class="ln">  111  </span>        { id: &#x27;roofB&#x27;, name: &#x27;后车顶&#x27;, test: (x, y) =&gt; inPath(m.roof, x, y) },
 <span class="ln">  112  </span>        { id: &#x27;hood&#x27;, name: &#x27;车头&#x27;, test: (x, y) =&gt; y &lt; 0 },
@@ -189,7 +189,7 @@ pre {
 <span class="ln">  159  </span>      const grille = roundRectPath(-22, -240, 44, 12, 4);
 <span class="ln">  160  </span>      sf(ctx, grille, CHROME, 2.2);
 <span class="ln">  161  </span>      ctx.strokeStyle = rgba(INK, 0.5);
-<span class="ln">  162  </span>      ctx.lineWidth = 1.5;</pre><div class="ftr">第 3 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  163  </span>      for (let x = -16; x &lt;= 16; x += 6) {
+<span class="ln">  162  </span>      ctx.lineWidth = 1.5;</pre><div class="ftr">第 3 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  163  </span>      for (let x = -16; x &lt;= 16; x += 6) {
 <span class="ln">  164  </span>        ctx.beginPath();
 <span class="ln">  165  </span>        ctx.moveTo(x, -239);
 <span class="ln">  166  </span>        ctx.lineTo(x, -229);
@@ -242,7 +242,7 @@ pre {
 <span class="ln">  213  </span>  ]],
 <span class="ln">  214  </span>    driver: [-46, -292, 24],
 <span class="ln">  215  </span>    detail(ctx, m) {
-<span class="ln">  216  </span>      bumper(ctx, m, -354, -340, CHROME);</pre><div class="ftr">第 4 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  217  </span>      ctx.save();
+<span class="ln">  216  </span>      bumper(ctx, m, -354, -340, CHROME);</pre><div class="ftr">第 4 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  217  </span>      ctx.save();
 <span class="ln">  218  </span>      ctx.clip(m.body);
 <span class="ln">  219  </span>      ctx.strokeStyle = rgba(INK, 0.35);
 <span class="ln">  220  </span>      ctx.lineWidth = 2.2;
@@ -295,7 +295,7 @@ pre {
 <span class="ln">  267  </span>        ctx.stroke();
 <span class="ln">  268  </span>      }
 <span class="ln">  269  </span>      const reel = new Path2D();
-<span class="ln">  270  </span>      reel.arc(84, 302, 22, 0, Math.PI * 2);</pre><div class="ftr">第 5 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  271  </span>      sf(ctx, reel, &#x27;#F5F2EA&#x27;, 2.4);
+<span class="ln">  270  </span>      reel.arc(84, 302, 22, 0, Math.PI * 2);</pre><div class="ftr">第 5 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  271  </span>      sf(ctx, reel, &#x27;#F5F2EA&#x27;, 2.4);
 <span class="ln">  272  </span>      ctx.strokeStyle = &#x27;#C9B48E&#x27;;
 <span class="ln">  273  </span>      ctx.lineWidth = 3;
 <span class="ln">  274  </span>      for (const r of [6, 11, 16]) {
@@ -348,7 +348,7 @@ pre {
 <span class="ln">  321  </span>      for (const s of [1, -1]) {
 <span class="ln">  322  </span>        lamp(ctx, s * 66, -302, 22, 8, HEAD, s * 0.18);
 <span class="ln">  323  </span>        lamp(ctx, s * 70, 306, 20, 6, TAIL, -s * 0.12);
-<span class="ln">  324  </span>      }</pre><div class="ftr">第 6 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  325  </span>    },
+<span class="ln">  324  </span>      }</pre><div class="ftr">第 6 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  325  </span>    },
 <span class="ln">  326  </span>    top(ctx, m) {
 <span class="ln">  327  </span>      ctx.save();
 <span class="ln">  328  </span>      ctx.clip(m.glass);
@@ -401,7 +401,7 @@ pre {
 <span class="ln">  375  </span>      ctx.beginPath();
 <span class="ln">  376  </span>      ctx.arc(24, -128, 4, 0, Math.PI * 2);
 <span class="ln">  377  </span>      ctx.fillStyle = &#x27;#111&#x27;;
-<span class="ln">  378  </span>      ctx.fill();</pre><div class="ftr">第 7 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  379  </span>      const deck = roundRectPath(-60, -10, 120, 180, 14);
+<span class="ln">  378  </span>      ctx.fill();</pre><div class="ftr">第 7 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  379  </span>      const deck = roundRectPath(-60, -10, 120, 180, 14);
 <span class="ln">  380  </span>      sf(ctx, deck, &#x27;#4D5563&#x27;, 2.4);
 <span class="ln">  381  </span>      ctx.save();
 <span class="ln">  382  </span>      ctx.clip(deck);
@@ -454,7 +454,7 @@ pre {
 <span class="ln">  429  </span>  return smoothClosedPath(s);
 <span class="ln">  430  </span>}
 <span class="ln">  431  </span>
-<span class="ln">  432  </span>function wheelPart(m, name = &#x27;轮胎&#x27;) {</pre><div class="ftr">第 8 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  433  </span>  return {
+<span class="ln">  432  </span>function wheelPart(m, name = &#x27;轮胎&#x27;) {</pre><div class="ftr">第 8 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  433  </span>  return {
 <span class="ln">  434  </span>    id: &#x27;wheels&#x27;,
 <span class="ln">  435  </span>    name,
 <span class="ln">  436  </span>    test: (x, y) =&gt; m.wheelRects.some((r) =&gt; inRect(r, x, y)) &amp;&amp; !inPath(m.body,
@@ -507,7 +507,7 @@ pre {
 <span class="ln">  483  </span>  for (const pts of spec.extraMirror || []) for (const half of mirrorShape(pts))
 <span class="ln">  484  </span>   extras.push(half);
 <span class="ln">  485  </span>  m.extraPaths = [...extras.map((p) =&gt; smoothClosedPath(p)), ...(spec.extra || [
-<span class="ln">  486  </span>  ]).map(shapeToPath)];</pre><div class="ftr">第 9 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  487  </span>  m.wheelRects = wheelRects(spec.wheels || []);
+<span class="ln">  486  </span>  ]).map(shapeToPath)];</pre><div class="ftr">第 9 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  487  </span>  m.wheelRects = wheelRects(spec.wheels || []);
 <span class="ln">  488  </span>  // Vertical extent of everything that can get dirty: spare wheels, ladders and
 <span class="ln">  489  </span>   bumpers stick out past the body.
 <span class="ln">  490  </span>  const ys = spec.body.map((p) =&gt; p[1]);
@@ -560,7 +560,7 @@ pre {
 <span class="ln">  537  </span>
 <span class="ln">  538  </span>function drawBase(ctx, m) {
 <span class="ln">  539  </span>  const s = m.spec;
-<span class="ln">  540  </span>  ctx.lineJoin = &#x27;round&#x27;;</pre><div class="ftr">第 10 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  541  </span>  ctx.lineCap = &#x27;round&#x27;;
+<span class="ln">  540  </span>  ctx.lineJoin = &#x27;round&#x27;;</pre><div class="ftr">第 10 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  541  </span>  ctx.lineCap = &#x27;round&#x27;;
 <span class="ln">  542  </span>  s.under?.(ctx, m);
 <span class="ln">  543  </span>  for (const r of m.wheelRects) drawTire(ctx, r);
 <span class="ln">  544  </span>  for (const p of m.extraPaths) {
@@ -613,7 +613,7 @@ pre {
 <span class="ln">  591  </span>  if (s.mirrorsY !== undefined) mirrors(ctx, m, s.mirrorsY, s.mirrorOut || 16);
 <span class="ln">  592  </span>  s.top?.(ctx, m);
 <span class="ln">  593  </span>
-<span class="ln">  594  </span>  // glossy highlights</pre><div class="ftr">第 11 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  595  </span>  const half = m.W / 2;
+<span class="ln">  594  </span>  // glossy highlights</pre><div class="ftr">第 11 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  595  </span>  const half = m.W / 2;
 <span class="ln">  596  </span>  const [g0, g1] = m.glass ? m.glassRange : [-m.L * 0.14, m.L * 0.24];
 <span class="ln">  597  </span>  specular(ctx, m, m.body, -half * 0.42, (-m.L / 2 + g0) / 2, half * 0.16, Math.
 <span class="ln">  598  </span>  max(24, (g0 + m.L / 2) * 0.32), 0.34);
@@ -666,7 +666,7 @@ pre {
 <span class="ln">  645  </span>}
 <span class="ln">  646  </span>// ==================== src/avatar.js (503 行) ====================
 <span class="ln">  647  </span>// Animal customers: front-facing portraits for the UI and top-down heads for op
-<span class="ln">  648  </span>  en vehicles.</pre><div class="ftr">第 12 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  649  </span>import { shade, rgba, mixHex } from &#x27;./util.js&#x27;;
+<span class="ln">  648  </span>  en vehicles.</pre><div class="ftr">第 12 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  649  </span>import { shade, rgba, mixHex } from &#x27;./util.js&#x27;;
 <span class="ln">  650  </span>
 <span class="ln">  651  </span>const INK = &#x27;#23374D&#x27;;
 <span class="ln">  652  </span>const BLUSH = &#x27;rgba(255,120,130,0.45)&#x27;;
@@ -719,7 +719,7 @@ pre {
 <span class="ln">  699  </span>
 <span class="ln">  700  </span>// ---------------------------------------------------------------- portraits
 <span class="ln">  701  </span>
-<span class="ln">  702  </span>function eyes(ctx, cx, cy, R, expr, gap = 0.36, eyeY = 0.02, dark = INK, light =</pre><div class="ftr">第 13 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  703  </span>   &#x27;#fff&#x27;) {
+<span class="ln">  702  </span>function eyes(ctx, cx, cy, R, expr, gap = 0.36, eyeY = 0.02, dark = INK, light =</pre><div class="ftr">第 13 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  703  </span>   &#x27;#fff&#x27;) {
 <span class="ln">  704  </span>  const ex = R * gap;
 <span class="ln">  705  </span>  const ey = cy + R * eyeY;
 <span class="ln">  706  </span>  const er = R * 0.11;
@@ -772,7 +772,7 @@ pre {
 <span class="ln">  753  </span>  ctx.lineCap = &#x27;round&#x27;;
 <span class="ln">  754  </span>  ctx.lineJoin = &#x27;round&#x27;;
 <span class="ln">  755  </span>  ctx.lineWidth = R * 0.06;
-<span class="ln">  756  </span>  ctx.strokeStyle = color;</pre><div class="ftr">第 14 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  757  </span>  ctx.beginPath();
+<span class="ln">  756  </span>  ctx.strokeStyle = color;</pre><div class="ftr">第 14 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  757  </span>  ctx.beginPath();
 <span class="ln">  758  </span>  if (expr === &#x27;happy&#x27; || expr === &#x27;wow&#x27;) {
 <span class="ln">  759  </span>    ctx.moveTo(cx - R * 0.16, cy);
 <span class="ln">  760  </span>    ctx.quadraticCurveTo(cx, cy + R * 0.26, cx + R * 0.16, cy);
@@ -825,7 +825,7 @@ pre {
 <span class="ln">  807  </span>  if (expr === &#x27;angry&#x27;) {
 <span class="ln">  808  </span>    ctx.strokeStyle = &#x27;#E5484D&#x27;;
 <span class="ln">  809  </span>    ctx.lineWidth = R * 0.08;
-<span class="ln">  810  </span>    ctx.lineCap = &#x27;round&#x27;;</pre><div class="ftr">第 15 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  811  </span>    const x = cx + R * 0.72;
+<span class="ln">  810  </span>    ctx.lineCap = &#x27;round&#x27;;</pre><div class="ftr">第 15 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  811  </span>    const x = cx + R * 0.72;
 <span class="ln">  812  </span>    const y = cy - R * 0.78;
 <span class="ln">  813  </span>    const k = R * 0.12;
 <span class="ln">  814  </span>    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
@@ -878,7 +878,7 @@ pre {
 <span class="ln">  861  </span>      if (color === &#x27;#F4A259&#x27;) {
 <span class="ln">  862  </span>        ctx.save();
 <span class="ln">  863  </span>        ctx.beginPath();
-<span class="ln">  864  </span>        ctx.arc(cx, cy, R, 0, Math.PI * 2);</pre><div class="ftr">第 16 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  865  </span>        ctx.clip();
+<span class="ln">  864  </span>        ctx.arc(cx, cy, R, 0, Math.PI * 2);</pre><div class="ftr">第 16 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  865  </span>        ctx.clip();
 <span class="ln">  866  </span>        ctx.fillStyle = dark;
 <span class="ln">  867  </span>        for (const s of [-0.3, 0, 0.3]) {
 <span class="ln">  868  </span>          ctx.beginPath();
@@ -931,7 +931,7 @@ pre {
 <span class="ln">  915  </span>      blush(ctx, cx, cy, R, expr);
 <span class="ln">  916  </span>      break;
 <span class="ln">  917  </span>    }
-<span class="ln">  918  </span>    case &#x27;bear&#x27;: {</pre><div class="ftr">第 17 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  919  </span>      for (const s of [-1, 1]) {
+<span class="ln">  918  </span>    case &#x27;bear&#x27;: {</pre><div class="ftr">第 17 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  919  </span>      for (const s of [-1, 1]) {
 <span class="ln">  920  </span>        circle(ctx, cx + s * R * 0.74, cy - R * 0.74, R * 0.3, color, lw);
 <span class="ln">  921  </span>        circle(ctx, cx + s * R * 0.74, cy - R * 0.74, R * 0.16, light);
 <span class="ln">  922  </span>      }
@@ -984,7 +984,7 @@ pre {
 <span class="ln">  969  </span>      ctx.save();
 <span class="ln">  970  </span>      ctx.beginPath();
 <span class="ln">  971  </span>      ctx.arc(cx, cy, R - lw / 2, 0, Math.PI * 2);
-<span class="ln">  972  </span>      ctx.clip();</pre><div class="ftr">第 18 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  973  </span>      ellipse(ctx, cx - R * 0.5, cy + R * 0.45, R * 0.62, R * 0.5, 0.4, &#x27;#FFF4E8
+<span class="ln">  972  </span>      ctx.clip();</pre><div class="ftr">第 18 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln">  973  </span>      ellipse(ctx, cx - R * 0.5, cy + R * 0.45, R * 0.62, R * 0.5, 0.4, &#x27;#FFF4E8
 <span class="ln">  974  </span>  &#x27;);
 <span class="ln">  975  </span>      ellipse(ctx, cx + R * 0.5, cy + R * 0.45, R * 0.62, R * 0.5, -0.4, &#x27;#FFF4E
 <span class="ln">  976  </span>  8&#x27;);
@@ -1037,7 +1037,7 @@ pre {
 <span class="ln"> 1023  </span>      break;
 <span class="ln"> 1024  </span>    }
 <span class="ln"> 1025  </span>    case &#x27;pig&#x27;: {
-<span class="ln"> 1026  </span>      for (const s of [-1, 1]) tri(ctx, [cx + s * R * 0.88, cy - R * 0.32, cx + </pre><div class="ftr">第 19 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1027  </span>  s * R * 0.95, cy - R * 1.05, cx + s * R * 0.3, cy - R * 0.86], shade(color, -0
+<span class="ln"> 1026  </span>      for (const s of [-1, 1]) tri(ctx, [cx + s * R * 0.88, cy - R * 0.32, cx + </pre><div class="ftr">第 19 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1027  </span>  s * R * 0.95, cy - R * 1.05, cx + s * R * 0.3, cy - R * 0.86], shade(color, -0
 <span class="ln"> 1028  </span>  .06), lw);
 <span class="ln"> 1029  </span>      circle(ctx, cx, cy, R, color, lw);
 <span class="ln"> 1030  </span>      eyes(ctx, cx, cy, R, expr, 0.42, -0.14);
@@ -1090,7 +1090,7 @@ pre {
 <span class="ln"> 1077  </span>      ctx.quadraticCurveTo(cx - R * 0.02, cy - R * 1.12, cx + R * 0.08, cy - R *
 <span class="ln"> 1078  </span>   0.96);
 <span class="ln"> 1079  </span>      ctx.fill();
-<span class="ln"> 1080  </span>      ctx.stroke();</pre><div class="ftr">第 20 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1081  </span>      eyes(ctx, cx, cy, R, expr, 0.38, -0.12);
+<span class="ln"> 1080  </span>      ctx.stroke();</pre><div class="ftr">第 20 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1081  </span>      eyes(ctx, cx, cy, R, expr, 0.38, -0.12);
 <span class="ln"> 1082  </span>      ellipse(ctx, cx, cy + R * 0.26, R * 0.34, R * 0.15, 0, &#x27;#FFA94D&#x27;, lw * 0.8
 <span class="ln"> 1083  </span>  );
 <span class="ln"> 1084  </span>      ctx.strokeStyle = rgba(INK, 0.5);
@@ -1143,7 +1143,7 @@ pre {
 <span class="ln"> 1131  </span>      break;
 <span class="ln"> 1132  </span>    case &#x27;dog&#x27;:
 <span class="ln"> 1133  </span>      for (const s of [-1, 1]) ellipse(ctx, s * r * 0.92, r * 0.05, r * 0.28, r 
-<span class="ln"> 1134  </span>  * 0.55, s * -0.3, dark, lw);</pre><div class="ftr">第 21 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1135  </span>      break;
+<span class="ln"> 1134  </span>  * 0.55, s * -0.3, dark, lw);</pre><div class="ftr">第 21 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1135  </span>      break;
 <span class="ln"> 1136  </span>    case &#x27;bear&#x27;:
 <span class="ln"> 1137  </span>    case &#x27;hamster&#x27;:
 <span class="ln"> 1138  </span>      for (const s of [-1, 1]) circle(ctx, s * r * 0.74, -r * 0.7, r * 0.3, spec
@@ -1196,7 +1196,7 @@ pre {
 <span class="ln"> 1185  </span>        ctx.arc(s * r * 0.36, -r * 0.48, r * 0.12, Math.PI * 1.1, Math.PI * 1.9)
 <span class="ln"> 1186  </span>  ;
 <span class="ln"> 1187  </span>        ctx.stroke();
-<span class="ln"> 1188  </span>      } else {</pre><div class="ftr">第 22 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1189  </span>        circle(ctx, s * r * 0.36, -r * 0.52, r * 0.11, INK);
+<span class="ln"> 1188  </span>      } else {</pre><div class="ftr">第 22 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1189  </span>        circle(ctx, s * r * 0.36, -r * 0.52, r * 0.11, INK);
 <span class="ln"> 1190  </span>      }
 <span class="ln"> 1191  </span>    }
 <span class="ln"> 1192  </span>  }
@@ -1249,7 +1249,7 @@ pre {
 <span class="ln"> 1239  </span>    p.y = o.y;
 <span class="ln"> 1240  </span>    p.vx = o.vx || 0;
 <span class="ln"> 1241  </span>    p.vy = o.vy || 0;
-<span class="ln"> 1242  </span>    p.life = p.max = o.life || 0.6;</pre><div class="ftr">第 23 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1243  </span>    p.size = o.size || 4;
+<span class="ln"> 1242  </span>    p.life = p.max = o.life || 0.6;</pre><div class="ftr">第 23 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1243  </span>    p.size = o.size || 4;
 <span class="ln"> 1244  </span>    p.color = o.color || &#x27;#fff&#x27;;
 <span class="ln"> 1245  </span>    p.kind = o.kind || &#x27;drop&#x27;;
 <span class="ln"> 1246  </span>    p.rot = o.rot || 0;
@@ -1302,7 +1302,7 @@ pre {
 <span class="ln"> 1293  </span>          ctx.arc(p.x - p.size * 0.25, p.y - p.size * 0.25, p.size * 0.28, 0, TA
 <span class="ln"> 1294  </span>  U);
 <span class="ln"> 1295  </span>          ctx.fill();
-<span class="ln"> 1296  </span>          break;</pre><div class="ftr">第 24 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1297  </span>        }
+<span class="ln"> 1296  </span>          break;</pre><div class="ftr">第 24 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1297  </span>        }
 <span class="ln"> 1298  </span>        case &#x27;mud&#x27;: {
 <span class="ln"> 1299  </span>          ctx.fillStyle = p.color;
 <span class="ln"> 1300  </span>          ctx.beginPath();
@@ -1355,7 +1355,7 @@ pre {
 <span class="ln"> 1347  </span>          ctx.translate(p.x, p.y);
 <span class="ln"> 1348  </span>          ctx.rotate(p.rot);
 <span class="ln"> 1349  </span>          ctx.scale(Math.cos(p.rot * 3), 1);
-<span class="ln"> 1350  </span>          ctx.fillStyle = p.color;</pre><div class="ftr">第 25 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1351  </span>          ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+<span class="ln"> 1350  </span>          ctx.fillStyle = p.color;</pre><div class="ftr">第 25 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1351  </span>          ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
 <span class="ln"> 1352  </span>          break;
 <span class="ln"> 1353  </span>        }
 <span class="ln"> 1354  </span>        case &#x27;leaf&#x27;: {
@@ -1408,7 +1408,7 @@ pre {
 <span class="ln"> 1401  </span>          ctx.beginPath();
 <span class="ln"> 1402  </span>          ctx.arc(p.x, p.y, p.size, 0, TAU);
 <span class="ln"> 1403  </span>          ctx.fill();
-<span class="ln"> 1404  </span>          break;</pre><div class="ftr">第 26 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1405  </span>        }
+<span class="ln"> 1404  </span>          break;</pre><div class="ftr">第 26 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1405  </span>        }
 <span class="ln"> 1406  </span>        case &#x27;heart&#x27;: {
 <span class="ln"> 1407  </span>          ctx.translate(p.x, p.y);
 <span class="ln"> 1408  </span>          const s = p.size;
@@ -1461,7 +1461,7 @@ pre {
 <span class="ln"> 1455  </span>      ctx.globalAlpha = clamp(f.life / 0.35);
 <span class="ln"> 1456  </span>      ctx.translate(f.x, f.y);
 <span class="ln"> 1457  </span>      ctx.scale(s, s);
-<span class="ln"> 1458  </span>      ctx.font = `900 ${f.size}px ui-rounded,&quot;SF Pro Rounded&quot;,&quot;PingFang SC&quot;,&quot;Mic</pre><div class="ftr">第 27 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1459  </span>  rosoft YaHei&quot;,sans-serif`;
+<span class="ln"> 1458  </span>      ctx.font = `900 ${f.size}px ui-rounded,&quot;SF Pro Rounded&quot;,&quot;PingFang SC&quot;,&quot;Mic</pre><div class="ftr">第 27 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1459  </span>  rosoft YaHei&quot;,sans-serif`;
 <span class="ln"> 1460  </span>      ctx.textAlign = &#x27;center&#x27;;
 <span class="ln"> 1461  </span>      ctx.textBaseline = &#x27;middle&#x27;;
 <span class="ln"> 1462  </span>      ctx.lineJoin = &#x27;round&#x27;;
@@ -1514,7 +1514,7 @@ pre {
 <span class="ln"> 1509  </span>  }
 <span class="ln"> 1510  </span>  get busy() {
 <span class="ln"> 1511  </span>    return this.list.length &gt; 0;
-<span class="ln"> 1512  </span>  }</pre><div class="ftr">第 28 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1513  </span>  flush() {
+<span class="ln"> 1512  </span>  }</pre><div class="ftr">第 28 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1513  </span>  flush() {
 <span class="ln"> 1514  </span>    for (const c of this.list) if (!c.done) c.onArrive?.(c.value);
 <span class="ln"> 1515  </span>    this.list = [];
 <span class="ln"> 1516  </span>  }
@@ -1567,7 +1567,7 @@ pre {
 <span class="ln"> 1563  </span>          if (c.bounces &gt;= 2 || c.vz &lt; 50) {
 <span class="ln"> 1564  </span>            c.state = &#x27;rest&#x27;;
 <span class="ln"> 1565  </span>            c.t = 0;
-<span class="ln"> 1566  </span>          }</pre><div class="ftr">第 29 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>疯狂洗车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1567  </span>        }
+<span class="ln"> 1566  </span>          }</pre><div class="ftr">第 29 页 · 共 30 页</div></div><div class="page"><div class="hdr"><span>泡泡车行 V1.0</span><span>源程序(后 30 页)</span></div><pre><span class="ln"> 1567  </span>        }
 <span class="ln"> 1568  </span>      } else if (c.state === &#x27;rest&#x27;) {
 <span class="ln"> 1569  </span>        if (c.t &gt;= c.rest) {
 <span class="ln"> 1570  </span>          const [tx, ty] = target();

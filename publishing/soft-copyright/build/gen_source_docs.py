@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成《疯狂洗车行》软著源程序文档(前30页/后30页)的 HTML,随后用 CDP 打印成 PDF。"""
+"""生成《泡泡车行》软著源程序文档(前30页/后30页)的 HTML,随后用 CDP 打印成 PDF。"""
 import html
 import unicodedata
 from pathlib import Path
@@ -92,7 +92,7 @@ def render(lines, subtitle, path):
             rows.append(f'<span class="ln">{n:>5}  </span>{html.escape(text)}')
         parts.append(
             f'<div class="page">'
-            f'<div class="hdr"><span>疯狂洗车行 V1.0</span><span>{subtitle}</span></div>'
+            f'<div class="hdr"><span>泡泡车行 V1.0</span><span>{subtitle}</span></div>'
             f'<pre>{chr(10).join(rows)}</pre>'
             f'<div class="ftr">第 {pi + 1} 页 · 共 {total} 页</div>'
             f'</div>')
