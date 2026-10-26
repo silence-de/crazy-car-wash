@@ -30,7 +30,7 @@ crazy-car-wash/
     │       ├── web.ts          浏览器实现（广告是模拟的）
     │       └── index.ts        运行环境检测，createPlatform()
     ├── minigame-probe/     平台层探针：一个很小的小游戏，在微信 / 抖音开发者工具里逐项测试平台层
-    ├── game/               （待建）Cocos Creator 3.8.8 工程，表现层
+    ├── game/               Cocos Creator 3.8.8 工程（Empty 2D 模板），表现层；assets/scripts/lib/ 由 game:sync 生成
     ├── tools/              @ccw/tools：从原型烘焙车型几何数据和对照测试数据；数值校准机器人（Node 版）；之后加贴图烘焙
     └── server/             （M3）云函数：登录、存档、远程配置、埋点
 ```
@@ -65,7 +65,7 @@ crazy-car-wash/
 2. ✅ `tools/bake-geometry.mjs`：在无头浏览器里运行原型的车型代码，导出每种车的格子、部位、轮子和 1 单位精度的遮罩，以及 6 个对照场景。重新烘焙：`npm run bake`（需要 Chromium headless shell，或用环境变量 `CCW_CHROME` 指定浏览器）。
 3. ✅ `core/sim`：移植清洗模拟。初始污渍用同一串随机数重放原型的绘制，单测覆盖笔刷、部位完成、自动扫尾和各种污渍物体。长车分段属于营业日的工位逻辑，放在下一步。
 4. ✅ `core/day` + Node 版机器人：移植营业日；`tools` 里的机器人用和原型相同的策略重跑 v0.3 的校准，结果见下面“数值校准（Node 版）”。
-5. 安装 Cocos Creator 3.8.8，在 `packages/game` 新建 2D 空工程（需要你操作，见下）。
+5. ✅ 安装 Cocos Creator 3.8.8（Cocos Dashboard 2.2.2），用 Empty(2D) 模板在 `packages/game` 建工程；`npm run game:sync` 同步进去的 `core` 和 `platform` 在编辑器里编译通过，模块全部解析成功（2026-10-26）。
 6. `game`：代码搭建场景；污渍视图先做“数据纹理”方案；一辆车从开进来到洗完；在微信和抖音开发者工具、真机上看帧率和手感。
 7. 量出两端的包体基线。
 
@@ -164,6 +164,5 @@ v0.3 那一列是当时浏览器里每种玩家各跑一次的数字（不用道
 
 ## 需要你做的
 
-- **安装 Cocos Creator**：从 <https://www.cocos.com/creator-download> 装 Cocos Dashboard，登录 Cocos 账号，在 Dashboard 里安装 Creator 3.8.8。然后在 Dashboard 里用“Empty (2D)”模板，把工程建在 `packages/game`。
 - **抖音开发者工具和真机**：抖音开发者工具我来测时，需要你在我请求接管屏幕时点允许（或者自己按 [`packages/minigame-probe/README.md`](../packages/minigame-probe/README.md) 的“自动测一遍”打开工程，结果会自动存下来）。真机：在开发者工具里点“预览”，用手机扫码，看屏幕上的日志。
 - **小游戏 AppID**：微信的已经拿到（泡泡车行，`wxafa46aa8202319ab`），写进了探针的微信工程；抖音的注册后告诉我。激励视频还要在广告后台建广告位，把广告位 id 告诉我。
