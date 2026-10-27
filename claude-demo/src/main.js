@@ -18,8 +18,10 @@ import {
   addProps,
   adsLeft,
   noteAd,
+  playVersion,
 } from './save.js';
-import { UI, ICON, TOOL_ICON, carThumb, resultsHTML, levelUpHTML, upgradesHTML, albumHTML, tasksHTML, settingsHTML, offlineHTML, dayIntroHTML, pauseHTML, confirmHTML, adHTML, shareHTML, timeUpHTML, failHTML, propGiftHTML, propText } from './ui.js';
+import { UI, ICON, TOOL_ICON, carThumb, resultsHTML, levelUpHTML, upgradesHTML, albumHTML, tasksHTML, settingsHTML, offlineHTML, dayIntroHTML, pauseHTML, confirmHTML, adHTML, shareHTML, timeUpHTML, failHTML, propGiftHTML, propText, perkPickHTML, runIntroHTML, runResultHTML } from './ui.js';
+import { rogueMeta, PERKS } from './rogue.js';
 import { sound } from './audio.js';
 import { Particles, Floaters, CoinFlyers, CoinBurst, rainbow } from './particles.js';
 import { WashScene } from './wash.js';
@@ -80,6 +82,8 @@ const game = {
   },
   onDayEnd: (sum) => onDayEnd(sum),
   onTimeUp: (info) => onTimeUp(info),
+  onPerkOffer: (offer, onPick) => offerPerks(offer, onPick),
+  onRunEnd: (r) => onRunEnd(r),
 };
 const wash = new WashScene(game);
 game.wash = wash;
@@ -88,7 +92,7 @@ store.load();
 if (!store.s.seed) store.s.seed = (Math.random() * 1e9) | 0;
 // ?v=1, ?v=2 or ?v=3 picks the way to play, so each version has its own link for comparing them
 // (?control=drag / ?control=nozzle from the first comparison links still work)
-if (['1', '2', '3'].includes(params.get('v'))) store.s.settings.version = `v${params.get('v')}`;
+if (['1', '2', '3', '4'].includes(params.get('v'))) store.s.settings.version = `v${params.get('v')}`;
 else if (params.has('control')) store.s.settings.version = params.get('control') === 'drag' ? 'v1' : 'v2';
 sound.setSfx(store.s.settings.sfx);
 sound.setMusic(store.s.settings.music);
@@ -162,10 +166,15 @@ function refreshHome() {
   const shopTitle = s.level >= 9 ? '全城最闪亮的洗车铺' : s.level >= 6 ? '人气洗车铺' : s.level >= 3 ? '街角小有名气' : '刚开张的小店';
   const plan = dayPlan(s.day);
   const goalTxt = plan.timed ? ` · 目标 ¥${fmtMoney(plan.goal)}` : '';
+  const rogue = playVersion() === 'v4' ? rogueMeta() : null;
   ui.refreshHome({
     shopTitle,
-    retry: s.lastFail && s.lastFail.day === s.day ? `再战第 ${s.day} 天` : '',
-    forecast: plan.challenge ? `${plan.challenge.icon} 挑战日：${plan.challenge.name}${goalTxt}` : `${ev.icon} 今日预报：${ev.name} · ${ev.desc}${goalTxt}`,
+    retry: rogue ? `开始第 ${rogue.runs + 1} 局` : s.lastFail && s.lastFail.day === s.day ? `再战第 ${s.day} 天` : '',
+    forecast: rogue
+      ? `🧼 洗车肉鸽 · 最高纪录 ¥${fmtMoney(rogue.best)} · 强化 ${rogue.unlocked.length}/${PERKS.filter((p) => p.tier === 'white' || p.tier === 'blue').length}`
+      : plan.challenge
+        ? `${plan.challenge.icon} 挑战日：${plan.challenge.name}${goalTxt}`
+        : `${ev.icon} 今日预报：${ev.name} · ${ev.desc}${goalTxt}`,
     next: nextUnlockHTML(),
     upgradeBadge: affordableUpgrades(),
     albumBadge: albumReady(),
@@ -232,7 +241,73 @@ function goHome() {
   if (nudge) setTimeout(() => ui.toast('赚到钱啦！点【升级】让水枪更给力 💪', 'gold', 3200), 900);
 }
 
+// ---------------------------------------------------------------- v4: a run of the car-wash roguelite
+
+function beginRun() {
+  game.screen = 'wash';
+  ui.show('wash');
+  sound.startMusic('shift');
+  resize();
+  wash.startDay();
+  ui.setLevel();
+  syncCoins();
+  const meta = rogueMeta();
+  game.act = {
+    runGo: () => {
+      sound.click();
+      ui.closeModal(true);
+      wash.run.offerStart();
+    },
+  };
+  ui.modal(runIntroHTML(meta.runs + 1, meta.best), { dismiss: false });
+}
+
+/** Pick one of three; the run waits (the scene does not update while a panel is open). */
+function offerPerks(offer, onPick) {
+  wash.pointerUp();
+  // one pick per panel: a second tap, or a tap on a panel that is still fading out, does nothing
+  const ids = offer.cards.map((c) => c.id);
+  let picked = false;
+  game.act = {
+    perk: (id) => {
+      if (picked || !ids.includes(id)) return;
+      picked = true;
+      ui.closeModal(true);
+      onPick(id);
+    },
+  };
+  sound.pop();
+  ui.modal(perkPickHTML(offer), { dismiss: false, cls: 'perk-modal' });
+}
+
+function onRunEnd(r) {
+  game.flyers.flush();
+  game.burst.flush();
+  syncCoins();
+  if (r.record) {
+    sound.fanfare();
+    confetti(60);
+  } else sound.grumble();
+  game.act = {
+    runAgain: () => {
+      sound.click();
+      ui.closeModal(true);
+      beginRun();
+    },
+    runHome: () => {
+      sound.click();
+      ui.closeModal(true);
+      goHome();
+    },
+  };
+  setTimeout(() => ui.modal(runResultHTML(r), { dismiss: false }), 600);
+}
+
 function beginDay() {
+  if (playVersion() === 'v4') {
+    beginRun();
+    return;
+  }
   const s = store.s;
   const ev = forecast();
   game.screen = 'wash';
@@ -424,7 +499,7 @@ function showLevelUps(levels, then) {
 // ---------------------------------------------------------------- modal handlers
 
 const act = (name) => (arg, el, e) => game.act[name]?.(arg, el, e);
-for (const name of ['claim', 'claim2', 'offline1', 'offline2', 'share', 'tuAd', 'tuProp', 'tuEnd', 'failHome', 'failRetry']) ui.on(name, act(name));
+for (const name of ['claim', 'claim2', 'offline1', 'offline2', 'share', 'tuAd', 'tuProp', 'tuEnd', 'failHome', 'failRetry', 'perk', 'runGo', 'runAgain', 'runHome']) ui.on(name, act(name));
 ui.on('closeModal', () => {
   sound.click();
   ui.closeModal();

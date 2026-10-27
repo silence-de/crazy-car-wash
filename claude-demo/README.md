@@ -2,7 +2,7 @@
 
 竖屏、单手、触控的「解压洗车 + 轻经营」可玩 Demo（曾用名「泡泡湾洗车铺」「疯狂洗车行」，2026-10-26 定名「泡泡车行」，微信平台注册名已通过）。和 `kimi-demo/`、`codex-demo/` 完全独立，不依赖任何图片、音频或字体文件：车辆、顾客、店面全部用 Canvas 程序化绘制，音效和背景音乐用 Web Audio 实时合成。
 
-设计依据和对原规划的复核见 [`../docs/game-design-review-v0.2.md`](../docs/game-design-review-v0.2.md)；v0.3 的爽感、卡点、激励广告和多工位设计见 [`../docs/game-design-v0.3-juice-gates-bays.md`](../docs/game-design-v0.3-juice-gates-bays.md)；正式版（微信 / 抖音小游戏）的技术架构与路线见 [`../docs/tech-architecture-v1.md`](../docs/tech-architecture-v1.md)。
+设计依据和对原规划的复核见 [`../docs/game-design-review-v0.2.md`](../docs/game-design-review-v0.2.md)；v0.3 的爽感、卡点、激励广告和多工位设计见 [`../docs/game-design-v0.3-juice-gates-bays.md`](../docs/game-design-v0.3-juice-gates-bays.md)；v0.4 经营 · 老板出手见 [`../docs/game-design-v0.4-shop-boss.md`](../docs/game-design-v0.4-shop-boss.md)；v0.5 洗车肉鸽见 [`../docs/game-design-v0.5-wash-roguelite.md`](../docs/game-design-v0.5-wash-roguelite.md)；正式版（微信 / 抖音小游戏）的技术架构与路线见 [`../docs/tech-architecture-v1.md`](../docs/tech-architecture-v1.md)。
 
 ## 运行
 
@@ -23,13 +23,16 @@ npm run build:single   # 额外生成 dist/bubble-bay.html，单文件 200 KB，
 npm run build:artifact # 生成 claude.ai 分享页用的版本 dist-artifact/bubble-bay.html（去掉下载按钮，不带 html/head 外壳）
 ```
 
-在线试玩（GitHub Pages，公开可直接打开）：<https://silence-de.github.io/crazy-car-wash-demo/>。首页是三种玩法的介绍页，三个版本各有自己的链接和存档：
+在线试玩（GitHub Pages，公开可直接打开）：<https://silence-de.github.io/crazy-car-wash-demo/>。首页是四种玩法的介绍页，四个版本各有自己的链接和存档：
 
 | 版本 | 链接 | 玩法 |
 |---|---|---|
 | v1 | [`play.html?v=1`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=1) | 按住车身拖动洗车（v0.3） |
 | v2 | [`play.html?v=2`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=2) | 泡泡喷头：喷头自己走，点一下或拖动转向 |
 | v3 | [`play.html?v=3`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=3) | 经营 · 老板出手（设计见 [`../docs/game-design-v0.4-shop-boss.md`](../docs/game-design-v0.4-shop-boss.md)） |
+| v4 | [`play.html?v=4`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=4) | 洗车肉鸽：一局 4 分半，三选一强化叠组合，3 分钟来 BOSS（设计见 [`../docs/game-design-v0.5-wash-roguelite.md`](../docs/game-design-v0.5-wash-roguelite.md)） |
+
+不带 `?v` 打开时用原来的存档；新存档默认进 v4，暂停菜单里可以切换玩法。
 
 `npm run build:pages` 生成整个站点到 `dist-pages/`（介绍页 `pages/index.html` + 单文件游戏 `play.html`），再推到 [silence-de/crazy-car-wash-demo](https://github.com/silence-de/crazy-car-wash-demo) 的 `gh-pages` 分支。
 
@@ -57,13 +60,15 @@ npm run build:artifact # 生成 claude.ai 分享页用的版本 dist-artifact/bu
 - 打烊后结算：收入构成、今日最脏车的前后对比（可生成分享图）、下一级解锁预告。
 - 店铺主页：升级工具和店铺（沙发、咖啡角、霓虹招牌、鸭鸭学徒会真的出现在店门口）、图鉴、每日任务。雇了学徒后离线也有收益。
 
+**v4 洗车肉鸽**（`?v=4`）：一局是 4 分半的一个班次，只有一个洗车位，工具按手指下的污渍自动切换。开局先选一个强化，之后洗完车就三选一（前 5 辆每辆都选，越往后隔得越久）；同一个强化能升到 5 级，两个指定强化都到 3 级会出现进化卡。1:30、2:30、3:45 各来一个车队；3 分钟时大泥车 BOSS 插队，泥又厚又会甩，60 秒内洗完换金色强化（BOSS 在洗车位时别的车不来、排队的人也不扣耐心）。3 个差评关门，撑到时间就算通关；分数是这局赚的钱，钱照样进钱包，可以回店铺买永久升级。每打完一局解锁一个新强化。
+
 Esc 暂停。切到后台会自动暂停。进度存在浏览器 localStorage（键 `bubblebay.claude.v1`）。
 
 ## 调试
 
 在地址后加 `?debug`：左下角出现调试按钮（加钱、加经验、直接洗完、结束当天、模拟离线 2 小时、重置）。`?debug&speed=3` 让游戏时间加速 3 倍，方便快速看后期内容。
 
-每天的营业时长、目标、挑战日在 `src/config.js` 的 `GOAL` / `dayPlan` / `CHALLENGES` 里调；道具和升级礼包在 `PROPS` / `LEVEL_GIFTS`；工位在 `UPGRADES` 的 `bay2` / `bay3` 和 `TUNING.helper*`。
+每天的营业时长、目标、挑战日在 `src/config.js` 的 `GOAL` / `dayPlan` / `CHALLENGES` 里调；v4 的班次长度、BOSS、强化出现的时机（`PICK_AT`）、车队（`CONVOYS`）和强化数值在 `src/rogue.js` 顶部；道具和升级礼包在 `PROPS` / `LEVEL_GIFTS`；工位在 `UPGRADES` 的 `bay2` / `bay3` 和 `TUNING.helper*`。
 
 浏览器控制台里的 `window.__bb` 可以读取状态，例如 `__bb.store.s`（存档）、`__bb.wash.car.progress()`（当前车清洁度）。
 
@@ -76,6 +81,9 @@ Esc 暂停。切到后台会自动暂停。进度存在浏览器 localStorage（
 | `src/avatar.js` | 12 种动物顾客：UI 头像（6 种表情）和车内俯视头像 |
 | `src/dirt.js` | 清洁核心：格子化污渍量 + 噪声阈值遮罩、泡沫 / 氧化层、离散污渍对象（小广告、鸟屎、油污、干泥块、落叶、瓢虫、宝物）、部位完成判定 |
 | `src/wash.js` | 一个营业日：限时与目标、顾客到达与排队、多工位、工具作用、爆金币与连洗、道具、星级 / 小费 / 连击、超压、长车分段、结算 |
+| `src/nozzle.js` | v2 泡泡喷头：自己走的喷头、点击 / 拖动转向 |
+| `src/staff.js` | v3 员工：在工位上自动洗车的动物员工 |
+| `src/rogue.js` | v4 洗车肉鸽：一局的节奏（来车、车队、BOSS）、强化与进化、三选一、结算和局外解锁 |
 | `src/home.js` | 店铺主页插画（随等级和升级变化） |
 | `src/ui.js` | DOM 界面：HUD、工具栏、顾客卡、排队、提示、所有弹窗 |
 | `src/save.js` | 存档、派生数值（工具强度、经济倍率）、每日任务、离线收益 |

@@ -40,6 +40,8 @@ export class Worker {
     this.tool = 'water';
     /** The tool this bay is waiting for, when only dirt this employee cannot handle is left. */
     this.need = null;
+    /** Share of the boss's tool power, when it is not the staff's (the v4 robots set their own). */
+    this.power = null;
   }
 
   can(tool) {
@@ -86,7 +88,7 @@ export class Worker {
   // Staff share the shop's tools (so tool upgrades help them too) at a fraction of the boss's power.
   wash(car, s, dt) {
     const st = toolStats();
-    const k = staffPower();
+    const k = this.power ?? staffPower();
     const r = st.waterR / s;
     this.tool = this.toolHere(car, r);
     switch (this.tool) {

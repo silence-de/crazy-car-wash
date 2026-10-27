@@ -8,6 +8,7 @@ import { Rng, clamp, lerp, easeInCubic, TAU, makeCanvas, roundRect, blobPoints, 
 import { rainbow } from './particles.js';
 import { Nozzle, STICK_R } from './nozzle.js';
 import { STAFF, staffUnlocked, Worker, NEED_TEXT } from './staff.js';
+import { Run } from './rogue.js';
 import { drawAvatar } from './avatar.js';
 
 const BASE_STATS = { waterR: 28, waterRate: 7.5, polishR: 34, polishRate: 3.4 };
@@ -75,6 +76,11 @@ export class WashScene {
   /** v3: staff wash every bay on their own; the player runs the shop and steps in as the boss. */
   get shopMode() {
     return playVersion() === 'v3';
+  }
+
+  /** v4: a run of the car-wash roguelite (rogue.js) instead of a business day. */
+  get rogueMode() {
+    return playVersion() === 'v4';
   }
 
   // ---------------------------------------------------------------- day setup
@@ -155,6 +161,10 @@ export class WashScene {
     this.selStaff = null;
     this.setupCrew();
     this.ui.setShopMode(this.shopMode, this.shopView);
+    // v4: the shift's own clock, customers and boosts take over
+    this.run = this.rogueMode ? new Run(this) : null;
+    this.ui.setRogueMode(!!this.run);
+    if (this.run) this.run.setup();
     this.refreshTools();
     this.updateBayTabs(true);
     this.refreshProps();
@@ -344,6 +354,7 @@ export class WashScene {
   }
 
   makeCustomer(k) {
+    if (this.run) return this.run.makeCustomer(k);
     const s = store.s;
     const lvl = s.level;
     const rng = this.rng;
@@ -907,6 +918,7 @@ export class WashScene {
     }
     this.updateSplats(dt);
     this.updateFlow(dt);
+    if (this.run) this.run.update(dt);
     this.stateT += dt;
     if (this.shopView) this.updateShop();
     else switch (this.state) {
@@ -997,7 +1009,7 @@ export class WashScene {
     if (sec !== this.lastTick) {
       this.lastTick = sec;
       this.ui.setTimer(true, this.timeLeft, this.day);
-      if (sec === 15 && this.earned < this.plan.goal) this.ui.toast(`还差 ¥${Math.ceil(this.plan.goal - this.earned)} 达标，加油！`, 'warn', 2200);
+      if (sec === 15 && this.earned < this.plan.goal) this.ui.toast(this.run ? `离最高纪录还差 ¥${Math.ceil(this.plan.goal - this.earned)}，冲！` : `还差 ¥${Math.ceil(this.plan.goal - this.earned)} 达标，加油！`, 'warn', 2200);
       if (sec <= 10 && sec > 0) {
         sound.clockTick(sec <= 5);
         if (sec === 10) this.ui.toast('最后 10 秒！', 'warn', 1500);
@@ -1007,6 +1019,10 @@ export class WashScene {
   }
 
   updateArrivals(dt) {
+    if (this.run) {
+      this.run.arrivals(dt);
+      return;
+    }
     if (this.timed) {
       const allIdle = this.state === 'idle' && this.queue.length === 0 && this.bays.every((b, i) => i === this.bi || b.state === 'idle');
       this.nextArrival -= dt;
@@ -1038,9 +1054,10 @@ export class WashScene {
 
   updateQueue(dt) {
     let changed = false;
+    const drain = this.run ? this.run.queueDrain() : 1;
     for (let i = this.queue.length - 1; i >= 0; i--) {
       const c = this.queue[i];
-      c.patience -= dt;
+      c.patience -= dt * drain;
       if (c.patience <= 0) {
         this.queue.splice(i, 1);
         this.lost++;
@@ -1050,13 +1067,15 @@ export class WashScene {
         sound.grumble();
         this.ui.toast(`${c.name}：${this.rng.pick(LINES.angry)}`, 'warn', 2600);
         changed = true;
+        if (this.run) this.run.onLost();
       }
     }
     this.queueUiT = (this.queueUiT || 0) - dt;
     if (changed || this.queueUiT <= 0) {
       this.queueUiT = 0.25;
       this.ui.setQueue(this.queue, this.nextPick);
-      this.ui.setDay(this.day, this.served, this.timed ? 0 : this.total, this.lost);
+      if (this.run) this.run.hud();
+      else this.ui.setDay(this.day, this.served, this.timed ? 0 : this.total, this.lost);
       this.refreshProps();
     }
   }
@@ -1065,12 +1084,15 @@ export class WashScene {
     const s = store.s;
     const c = this.cur;
     const counts = this.car.counts;
+    if (this.run) this.run.onCarReady();
     if (s.stats.cars === 0 && !s.seen.tutorial) {
       this.coachKey = 'first';
       this.ui.coach(this.nozzleMode ? '<b>点一下车上的泥巴</b>，泡泡会自己冲过去；<b>拖动屏幕</b>可以转向' : '<b>按住车身来回拖动</b>，用水枪冲掉泥巴！', { pos: 'mid' });
       this.coachHand = true;
       return;
     }
+    // v4 switches tools by itself, so the new-dirt lessons about tools do not apply
+    if (this.run) return;
     for (const k of Object.keys(NEW_DIRT)) {
       const has = k === 'dull' ? !!this.car.dull : counts[k];
       if (has && !s.seen[`d_${k}`]) {
@@ -1177,6 +1199,7 @@ export class WashScene {
     for (let i = 0; i < Math.min(due, 12); i++) {
       this.game.burst.add(x + this.rng.range(-12, 12), y + this.rng.range(-12, 12), per * (due / Math.min(due, 12)), { vz: this.rng.range(150, 260), speed: this.rng.range(60, 170), size: 7, onArrive: (v) => this.game.coinArrive(v) });
     }
+    if (this.run) this.run.onCoins(due * per, x, y);
   }
 
   burstCoins(x, y, value, n, opt = {}) {
@@ -1251,6 +1274,7 @@ export class WashScene {
     const speed = Math.hypot(p.x - p.px, p.y - p.py) / Math.max(dt, 1e-3);
     const fx = this.game.particles;
     let work = 0;
+    if (this.run) this.run.autoTool(p.x, p.y, dt);
     switch (this.tool) {
       case 'water': {
         const r = (st.waterR * (rush ? TUNING.rushBoost.radius : 1) * this.sprayRMul) / s;
@@ -1269,6 +1293,8 @@ export class WashScene {
           hint = res.hint || hint;
           if (res.hit) dirty = true;
         }
+        // v4 boosts ride on the main spray: side jets, droplets, blasts
+        if (this.run) this.run.onWater(x0, y0, x1, y1, r, rate, removed, dt);
         work = removed + rinsed * 0.25;
         if (removed > 0.05) dirty = true;
         this.sprayFx(p.x, p.y, r * s, removed, rinsed, rush, dt);
@@ -1457,8 +1483,9 @@ export class WashScene {
   }
 
   hint(kind) {
-    // the self-driving nozzle switches to the right tool by itself once the tool is unlocked
+    // the self-driving nozzle (v2) and a v4 run switch to the right tool by themselves
     if (this.nozzleMode && (kind === 'scraper' || (kind === 'foam' && toolUnlocked('foam')))) return;
+    if (this.run && (kind === 'scraper' || kind === 'foam')) return;
     const now = this.time;
     if (this.hintT[kind] && now - this.hintT[kind] < 5) return;
     this.hintT[kind] = now;
@@ -1808,7 +1835,8 @@ export class WashScene {
     this.ui.setProgress(1);
     this.ui.setParts(car.parts.filter((p) => p.list.length).map((p) => ({ name: p.name, done: true })));
     this.ui.setCombo(this.combo);
-    this.ui.setDay(this.day, this.served, this.timed ? 0 : this.total, this.lost);
+    if (this.run) this.run.hud();
+    else this.ui.setDay(this.day, this.served, this.timed ? 0 : this.total, this.lost);
     this.ui.coach(null);
     this.coachHand = false;
     sound.boom();
@@ -1864,6 +1892,8 @@ export class WashScene {
       this.state = 'leaving';
       this.stateT = 0;
       sound.engine(false);
+      // v4: the next pick of three, while the car drives off
+      if (this.run) this.run.afterCar(this.cur);
     }
   }
 
@@ -1888,6 +1918,10 @@ export class WashScene {
   timeUp() {
     this.timeLeft = 0;
     this.ui.setTimer(true, 0, this.day);
+    if (this.run) {
+      this.run.end(true);
+      return;
+    }
     if (this.earned >= this.plan.goal) {
       this.endDay(true);
       return;
@@ -2097,6 +2131,7 @@ export class WashScene {
       }
       ctx.restore();
     }
+    if (this.run) this.run.draw(ctx);
     if (this.state === 'washing' && this.slideT <= 0) {
       if (this.nozzleMode) this.drawNozzle(ctx);
       else this.drawTool(ctx);
@@ -2499,7 +2534,8 @@ export class WashScene {
     }
     if (this.tool === 'water' || this.tool === 'foam') {
       const water = this.tool === 'water';
-      const r = (water ? st.waterR : st.foamR) * (rush ? TUNING.rushBoost.radius : 1);
+      // sprayRMul is 1 except when v4 boosts widen the spray
+      const r = (water ? st.waterR : st.foamR) * (rush ? TUNING.rushBoost.radius : 1) * this.sprayRMul;
       const nx = x + 34;
       const ny = y + 56;
       const a = Math.atan2(y - ny, x - nx);

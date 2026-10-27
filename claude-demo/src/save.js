@@ -7,7 +7,7 @@ import { todayKey, hashStr, Rng } from './util.js';
 const VERSION_LINK = (() => {
   try {
     const v = new URLSearchParams(location.search).get('v');
-    return ['1', '2', '3'].includes(v) ? v : null;
+    return ['1', '2', '3', '4'].includes(v) ? v : null;
   } catch {
     return null;
   }
@@ -32,7 +32,7 @@ export function freshSave() {
     claimed: {},
     stats: { cars: 0, perfect: 0, stickers: 0, poops: 0, treasures: 0, rush: 0, leaves: 0, waxed: 0, earned: 0, bestCombo: 0, days: 0, lost: 0 },
     daily: { key: '', tasks: [], progress: {}, claimed: [], bonus: false },
-    settings: { music: true, sfx: true, vibrate: true, version: 'v3' },
+    settings: { music: true, sfx: true, vibrate: true, version: 'v4' },
     props: { time: 0, bomb: 0, rush: 0, calm: 0 },
     ads: { key: '', n: 0 },
     lastFail: null,
@@ -113,11 +113,13 @@ export const PLAY_VERSIONS = [
   { id: 'v1', name: '拖动洗车', short: 'v1 拖动' },
   { id: 'v2', name: '泡泡喷头', short: 'v2 喷头' },
   { id: 'v3', name: '经营 · 老板出手', short: 'v3 经营' },
+  { id: 'v4', name: '洗车肉鸽', short: 'v4 肉鸽' },
 ];
-export const playVersion = () => (PLAY_VERSIONS.some((v) => v.id === store.s.settings.version) ? store.s.settings.version : 'v3');
+export const playVersion = () => (PLAY_VERSIONS.some((v) => v.id === store.s.settings.version) ? store.s.settings.version : 'v4');
 
 // v3 opens with two bays (the boss plus one employee); the two bay upgrades add the third and fourth.
-export const bayCount = () => (playVersion() === 'v3' ? 2 : 1) + upg('bay2') + upg('bay3');
+// v4 runs always have one bay: the build is the point, not juggling cars.
+export const bayCount = () => (playVersion() === 'v4' ? 1 : (playVersion() === 'v3' ? 2 : 1) + upg('bay2') + upg('bay3'));
 export function helperRate() {
   return upg('bay2') ? TUNING.helperBase + TUNING.helperPerApprentice * upg('apprentice') : 0;
 }

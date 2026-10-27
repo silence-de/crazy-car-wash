@@ -83,6 +83,7 @@ export class UI {
       <footer class="dock">
         <div class="rushbar" data-rushbar><span class="ic">${ICON.bolt}</span><div class="rushtrack"><i data-rush></i></div><b data-rushlabel>超压</b></div>
         <div class="tools" data-tools></div>
+        <div class="perks" data-perks></div>
       </footer>
     </div>`);
     this.home = el(`<div class="layer home-ui hidden">
@@ -140,6 +141,22 @@ export class UI {
     this.wash.classList.toggle('shop-view', v3 && shop);
   }
 
+  /** v4: the run's boosts take the tool bar's place (tools switch by themselves in a run). */
+  setRogueMode(on) {
+    this.wash.classList.toggle('v4', on);
+    if (!on) this.setPerks([]);
+  }
+
+  /** The boosts picked this run, as chips with their level, and how far it is to the next pick. */
+  setPerks(list, next = '') {
+    const chips = list.map((p) => `<span class="pk ${p.tier}">${p.icon}${p.tier === 'white' || p.tier === 'blue' ? `<b>${p.lv}</b>` : ''}</span>`).join('');
+    const html = `${chips}${next ? `<small>${next}</small>` : ''}` || '<small>洗完车就能选强化</small>';
+    const box = $('[data-perks]', this.wash);
+    if (box.dataset.html === html) return;
+    box.dataset.html = html;
+    box.innerHTML = html;
+  }
+
   /** Top of the bay lanes in the whole-shop view: just under the row of waiting customers (style.css). */
   shopTop() {
     return 136;
@@ -173,8 +190,8 @@ export class UI {
     for (const n of this.stage.querySelectorAll('[data-xp]')) n.style.width = `${Math.round(xp.frac * 100)}%`;
   }
 
-  setDay(day, served, total, lost) {
-    $('[data-day]', this.wash).textContent = `第 ${day} 天`;
+  setDay(day, served, total, lost, unit = '天') {
+    $('[data-day]', this.wash).textContent = `第 ${day} ${unit}`;
     const dots = $('[data-dots]', this.wash);
     let html = '';
     for (let i = 0; i < total; i++) html += `<i class="${i < served ? 'ok' : i < served + lost ? 'lost' : ''}"></i>`;
@@ -704,7 +721,49 @@ export function propGiftHTML(title, gift, note = '') {
     <button class="btn primary wide" data-act="closeModal">收下</button></div>`;
 }
 
-// The three ways to play side by side; the current one is highlighted.
+// ---------------------------------------------------------------- v4: the car-wash roguelite
+
+const TIER_NAME = { white: '普通', blue: '稀有', gold: '金色', evo: '进化' };
+
+/** Pick one of three boosts. Cards carry their current level and, for evolution halves, a hint. */
+export function perkPickHTML({ title, sub, cards }) {
+  const card = (c) => {
+    const lv = c.lv || 0;
+    const tag = c.max > 1 && c.id !== 'cash' ? (lv ? `Lv.${lv} → ${lv + 1}` : '新') : TIER_NAME[c.tier];
+    return `<button class="perk-card ${c.tier}" data-act="perk" data-arg="${c.id}">
+      <span class="pk-ic">${c.icon}</span>
+      <span class="pk-main"><b>${c.name}</b><small class="pk-lv">${tag}</small><span class="pk-desc">${c.desc(lv + 1)}</span>${c.hint ? `<em>${c.hint}</em>` : ''}</span>
+    </button>`;
+  };
+  return `<div class="perk-pick"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}<div class="perk-cards">${cards.map(card).join('')}</div></div>`;
+}
+
+export function runIntroHTML(n, best) {
+  return `<div class="run-intro"><span class="kicker">洗车肉鸽 · 第 ${n} 局</span><h2>撑到打烊！</h2>
+    <ul>
+      <li>车会越来越多、越来越脏，3 分钟时来 <b>BOSS</b></li>
+      <li>洗完车就能<b>三选一</b>强化，越往后隔得越久；强化能升级，凑齐还能进化</li>
+      <li>排队的客人等太久会走，<b>3 个差评</b>就关门</li>
+      <li>工具会自动切换，专心洗就好</li>
+    </ul>
+    <p class="best">${best ? `最高纪录 ¥${fmtMoney(best)}` : '第一局，随便洗！'}</p>
+    <button class="btn primary wide" data-act="runGo">开始营业</button></div>`;
+}
+
+export function runResultHTML(r) {
+  const chips = r.perks.map((p) => `<span class="pk ${p.tier}" title="${p.name}">${p.icon}${p.tier === 'white' || p.tier === 'blue' ? `<b>${p.lv}</b>` : ''}</span>`).join('');
+  return `<div class="run-result">
+    <span class="kicker">第 ${r.run} 局</span>
+    <h2>${r.cleared ? '撑到打烊！' : '3 个差评，今天关门了'}</h2>
+    <div class="run-score">¥${fmtMoney(r.score)}</div>
+    ${r.record ? '<div class="run-record">新纪录！</div>' : `<p class="best">最高纪录 ¥${fmtMoney(r.best)}${r.best > r.score ? ` · 差 ¥${fmtMoney(r.best - r.score)}` : ''}</p>`}
+    <p class="run-stats">洗了 ${r.cars} 辆 · 最高连洗 ${r.bestFlow} · 差评 ${r.lost}/3</p>
+    ${chips ? `<div class="perk-row">${chips}</div>` : ''}
+    ${r.unlock ? `<p class="run-unlock">解锁新强化：${r.unlock.icon} <b>${r.unlock.name}</b>，下一局能抽到</p>` : ''}
+    <div class="btn-row"><button class="btn ghost" data-act="runHome">回到店铺</button><button class="btn primary" data-act="runAgain">再来一局</button></div></div>`;
+}
+
+// The ways to play side by side; the current one is highlighted.
 function versionButtons() {
   const cur = playVersion();
   return `<div class="btn-row ver-row">${PLAY_VERSIONS.map((v) => `<button class="btn ${v.id === cur ? 'primary' : 'ghost'}" data-act="setVersion" data-arg="${v.id}">${v.short}</button>`).join('')}</div>`;
@@ -714,7 +773,7 @@ export function pauseHTML() {
   return `<div class="pause"><h2>暂停中</h2><p>洗到一半的车会乖乖等你。</p>
     <div class="btn-col"><button class="btn primary wide" data-act="closeModal">继续洗车</button></div>
     <p class="ver-note">${versionLink() ? '玩法版本（每种有自己的存档，切换会打开那一版，今天的进度不保存）' : '玩法版本（工位数从下一天开始变）'}</p>${versionButtons()}
-    <div class="btn-col"><button class="btn ghost wide" data-act="settings">设置</button><button class="btn ghost wide" data-act="quitDay">回到店铺（本日进度不保存）</button></div></div>`;
+    <div class="btn-col"><button class="btn ghost wide" data-act="settings">设置</button><button class="btn ghost wide" data-act="quitDay">回到店铺（${playVersion() === 'v4' ? '这局不算' : '本日进度不保存'}）</button></div></div>`;
 }
 
 export function confirmHTML(text, yesAct, yes = '确定') {
