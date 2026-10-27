@@ -191,7 +191,8 @@ export function roundRectPath(x, y, w, h, r, path = new Path2D()) {
 }
 
 export function roundRect(ctx, x, y, w, h, r) {
-  const rr = Math.min(r, w / 2, h / 2);
+  // never negative: a page laid out while hidden can ask for a zero-size shape
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
   ctx.moveTo(x + rr, y);
   ctx.lineTo(x + w - rr, y);

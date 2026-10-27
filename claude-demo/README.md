@@ -23,7 +23,15 @@ npm run build:single   # 额外生成 dist/bubble-bay.html，单文件 200 KB，
 npm run build:artifact # 生成 claude.ai 分享页用的版本 dist-artifact/bubble-bay.html（去掉下载按钮，不带 html/head 外壳）
 ```
 
-在线试玩（GitHub Pages，公开可直接打开）：<https://silence-de.github.io/crazy-car-wash-demo/>。单文件构建，内容与 `npm run build:single` 产物一致。
+在线试玩（GitHub Pages，公开可直接打开）：<https://silence-de.github.io/crazy-car-wash-demo/>。首页是三种玩法的介绍页，三个版本各有自己的链接和存档：
+
+| 版本 | 链接 | 玩法 |
+|---|---|---|
+| v1 | [`play.html?v=1`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=1) | 按住车身拖动洗车（v0.3） |
+| v2 | [`play.html?v=2`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=2) | 泡泡喷头：喷头自己走，点一下或拖动转向 |
+| v3 | [`play.html?v=3`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=3) | 经营 · 老板出手（设计见 [`../docs/game-design-v0.4-shop-boss.md`](../docs/game-design-v0.4-shop-boss.md)） |
+
+`npm run build:pages` 生成整个站点到 `dist-pages/`（介绍页 `pages/index.html` + 单文件游戏 `play.html`），再推到 [silence-de/crazy-car-wash-demo](https://github.com/silence-de/crazy-car-wash-demo) 的 `gh-pages` 分支。
 
 另有一份 claude.ai 分享页：<https://claude.ai/artifact/9K1Zw2ZRzEh3UJe6fpFsaz>（旧名「泡泡湾洗车铺」版本，需在作者账号里更新）。默认只有你能打开，要在页面的分享菜单里开放后朋友才能访问。
 

@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4175 --strictPort",
     "build:single": "vite build && node scripts/inline.mjs",
+    "build:pages": "vite build && node scripts/inline.mjs && node scripts/pages.mjs",
     "build:artifact": "vite build --mode artifact --outDir dist-artifact && node scripts/artifact.mjs"
   },
   "devDependencies": {

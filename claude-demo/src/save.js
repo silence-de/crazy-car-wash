@@ -2,7 +2,19 @@
 import { UPGRADES, TOOLS, CARS, TASK_POOL, TUNING, xpForLevel, apprenticeRate } from './config.js';
 import { todayKey, hashStr, Rng } from './util.js';
 
-const KEY = 'bubblebay.claude.v1';
+// A version opened from its own link (?v=1, ?v=2, ?v=3) keeps its own save, so comparing them starts
+// each one from day 1; without the parameter the original save is used.
+const VERSION_LINK = (() => {
+  try {
+    const v = new URLSearchParams(location.search).get('v');
+    return ['1', '2', '3'].includes(v) ? v : null;
+  } catch {
+    return null;
+  }
+})();
+const KEY = VERSION_LINK ? `bubblebay.claude.v1.play${VERSION_LINK}` : 'bubblebay.claude.v1';
+/** True when the page was opened from a version's own link (and so plays that version's own save). */
+export const versionLink = () => VERSION_LINK !== null;
 
 export const DIRT_UNLOCK = { mud: 1, leaf: 1, sticker: 2, caked: 2, poop: 3, ladybug: 3, oil: 4, dull: 5 };
 export const FEATURE_UNLOCK = { requests: 4, lost: 5, golden: 7, vip: 9, events: 3 };
@@ -20,7 +32,7 @@ export function freshSave() {
     claimed: {},
     stats: { cars: 0, perfect: 0, stickers: 0, poops: 0, treasures: 0, rush: 0, leaves: 0, waxed: 0, earned: 0, bestCombo: 0, days: 0, lost: 0 },
     daily: { key: '', tasks: [], progress: {}, claimed: [], bonus: false },
-    settings: { music: true, sfx: true, vibrate: true },
+    settings: { music: true, sfx: true, vibrate: true, version: 'v3' },
     props: { time: 0, bomb: 0, rush: 0, calm: 0 },
     ads: { key: '', n: 0 },
     lastFail: null,
@@ -96,7 +108,16 @@ export function toolStats() {
   };
 }
 
-export const bayCount = () => 1 + upg('bay2') + upg('bay3');
+/** The three ways to play, kept side by side for comparison (docs/game-design-v0.4-shop-boss.md). */
+export const PLAY_VERSIONS = [
+  { id: 'v1', name: '拖动洗车', short: 'v1 拖动' },
+  { id: 'v2', name: '泡泡喷头', short: 'v2 喷头' },
+  { id: 'v3', name: '经营 · 老板出手', short: 'v3 经营' },
+];
+export const playVersion = () => (PLAY_VERSIONS.some((v) => v.id === store.s.settings.version) ? store.s.settings.version : 'v3');
+
+// v3 opens with two bays (the boss plus one employee); the two bay upgrades add the third and fourth.
+export const bayCount = () => (playVersion() === 'v3' ? 2 : 1) + upg('bay2') + upg('bay3');
 export function helperRate() {
   return upg('bay2') ? TUNING.helperBase + TUNING.helperPerApprentice * upg('apprentice') : 0;
 }

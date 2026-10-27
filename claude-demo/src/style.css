@@ -2043,3 +2043,62 @@ a.btn {
   color: var(--ink-soft);
   font-weight: 700;
 }
+
+/* ---------------------------------------------------------------- v3: whole-shop view and the boss */
+
+/* the boss's way back from a bay to the whole shop; the props column moves down to make room */
+.shop-back {
+  display: none;
+  position: absolute;
+  top: 166px;
+  left: 10px;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-weight: 900;
+  font-size: 13px;
+  pointer-events: auto;
+}
+.wash-ui.v3 .shop-back {
+  display: block;
+}
+.wash-ui.v3 .props {
+  top: 214px;
+}
+/* in the whole-shop view the single-car panels stay in the layout (the bay keeps its size) but are invisible */
+.wash-ui.shop-view .cust,
+.wash-ui.shop-view .bays,
+.wash-ui.shop-view .combo,
+.wash-ui.shop-view .partrow,
+.wash-ui.shop-view .dock,
+.wash-ui.shop-view .props {
+  visibility: hidden;
+  pointer-events: none;
+}
+.wash-ui.shop-view .shop-back {
+  display: none;
+}
+/* waiting customers line up in a row under the goal */
+.wash-ui.shop-view .queue {
+  top: 80px;
+  left: 12px;
+  right: 12px;
+  flex-direction: row;
+}
+.ver-row .btn {
+  padding-left: 4px;
+  padding-right: 4px;
+  font-size: 14px;
+}
+.ver-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.ver-head small {
+  font-weight: 800;
+  color: var(--ink-soft);
+}

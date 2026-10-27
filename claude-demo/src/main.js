@@ -86,6 +86,10 @@ game.wash = wash;
 
 store.load();
 if (!store.s.seed) store.s.seed = (Math.random() * 1e9) | 0;
+// ?v=1, ?v=2 or ?v=3 picks the way to play, so each version has its own link for comparing them
+// (?control=drag / ?control=nozzle from the first comparison links still work)
+if (['1', '2', '3'].includes(params.get('v'))) store.s.settings.version = `v${params.get('v')}`;
+else if (params.has('control')) store.s.settings.version = params.get('control') === 'drag' ? 'v1' : 'v2';
 sound.setSfx(store.s.settings.sfx);
 sound.setMusic(store.s.settings.music);
 game.displayCoins = store.s.coins;
@@ -593,6 +597,26 @@ function openPause() {
   game.act = {};
   ui.modal(pauseHTML());
 }
+ui.on('shopView', () => {
+  if (game.screen === 'wash' && wash.active && !ui.modalOpen) wash.requestShop();
+});
+ui.on('setVersion', (v) => {
+  // opened from a version's own link: switching opens the other version's link, with its own save
+  if (params.has('v')) {
+    if (v === store.s.settings.version) return;
+    store.save();
+    params.set('v', v.slice(1));
+    location.search = params.toString();
+    return;
+  }
+  store.s.settings.version = v;
+  store.save();
+  sound.click();
+  refreshHome();
+  // redraw whichever panel the choice was made in
+  if (game.screen === 'wash' && wash.active && document.querySelector('.modal .pause')) ui.modal(pauseHTML());
+  else openSettings();
+});
 ui.on('quitDay', () => {
   ui.closeModal(true);
   wash.quit();
@@ -641,12 +665,9 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   if (game.screen !== 'wash') return;
   const [x, y] = local(e);
-  if (wash.pointer.down && e.pointerId !== wash.pointer.id) return;
-  wash.pointerMove(x, y);
+  wash.pointerMove(x, y, e.pointerId);
 });
-const up = (e) => {
-  if (wash.pointer.down && e.pointerId === wash.pointer.id) wash.pointerUp();
-};
+const up = (e) => wash.pointerUp(e.pointerId);
 canvas.addEventListener('pointerup', up);
 canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('pointerleave', () => {

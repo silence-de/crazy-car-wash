@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF4DD" />
+  <meta name="description" content="泡泡车行：同一个洗车小游戏的三种玩法，打开试玩、对比哪种最想继续玩" />
+  <title>泡泡车行 · 三种玩法</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFD35C'/%3E%3Ccircle cx='24' cy='26' r='12' fill='%23fff' stroke='%2323374D' stroke-width='4'/%3E%3Ccircle cx='42' cy='40' r='9' fill='%23fff' stroke='%2323374D' stroke-width='4'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --ink: #23374d;
+      --ink-soft: #3a4e63;
+      --paper: #fffdf4;
+      --cream: #fff4dd;
+      --lemon: #ffd35c;
+      --sky: #67c2ee;
+      --mint: #6ed3a3;
+      --coral: #ff7f66;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: ui-rounded, 'SF Pro Rounded', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      font-weight: 900;
+    }
+    .lead {
+      margin: 0 0 20px;
+      line-height: 1.65;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .card {
+      display: block;
+      margin-bottom: 16px;
+      padding: 16px;
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 0 4px 0 var(--ink);
+      color: inherit;
+      text-decoration: none;
+    }
+    .card:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .v1 .tag {
+      background: var(--sky);
+    }
+    .v2 .tag {
+      background: var(--mint);
+    }
+    .v3 .tag {
+      background: var(--lemon);
+    }
+    .new {
+      margin-left: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--coral);
+    }
+    .card h2 {
+      margin: 10px 0 6px;
+      font-size: 21px;
+      font-weight: 900;
+    }
+    .card p {
+      margin: 0;
+      line-height: 1.65;
+      font-weight: 600;
+    }
+    .go {
+      display: block;
+      margin-top: 14px;
+      padding: 12px;
+      text-align: center;
+      background: var(--lemon);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 3px 0 var(--ink);
+      font-weight: 900;
+    }
+    .notes {
+      margin-top: 24px;
+      padding: 16px;
+      border: 2px dashed rgba(35, 55, 77, 0.35);
+      border-radius: 18px;
+    }
+    .notes h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+    .notes ul {
+      margin: 0 0 10px;
+      padding-left: 20px;
+      line-height: 1.8;
+      font-weight: 700;
+    }
+    .notes p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>泡泡车行 · 三种玩法</h1>
+    <p class="lead">同一个洗车小游戏，做了三种玩法。每种玩几分钟（大概玩到第 3 天），再说说哪一种最想接着玩、为什么。</p>
+
+    <a class="card v1" href="play.html?v=1">
+      <span class="tag">v1</span>
+      <h2>拖动洗车</h2>
+      <p>按住车身来回拖动，亲手把泥巴冲掉、把小广告撕下来。手感最直接，但手指要一直按着屏幕。</p>
+      <span class="go">开始玩 v1</span>
+    </a>
+
+    <a class="card v2" href="play.html?v=2">
+      <span class="tag">v2</span>
+      <h2>泡泡喷头</h2>
+      <p>喷头自己在车上走。点一下车身它就冲过去，拖动屏幕可以转向，松手后它会自己慢慢洗。</p>
+      <span class="go">开始玩 v2</span>
+    </a>
+
+    <a class="card v3" href="play.html?v=3">
+      <span class="tag">v3</span><span class="new">最新</span>
+      <h2>经营 · 老板出手</h2>
+      <p>员工在各个工位自动洗车，你来安排谁洗哪辆。遇到 VIP、稀有车或者员工搞不定的车，点进工位亲自洗，洗得最快、小费最多。</p>
+      <span class="go">开始玩 v3</span>
+    </a>
+
+    <section class="notes">
+      <h3>试玩时可以想想</h3>
+      <ul>
+        <li>哪一种最想继续玩？</li>
+        <li>哪一种适合摸鱼时玩几分钟？</li>
+        <li>哪里让你觉得累、烦或者看不懂？</li>
+      </ul>
+      <p>每种玩法有自己的存档，互不影响。用手机竖屏打开效果最好；游戏里的暂停菜单也能切换玩法。</p>
+    </section>
+  </main>
+</body>
+</html>

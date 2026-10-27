@@ -1,13 +1,18 @@
 // One business day: arrivals and queue, one or more wash bays, tools, props, scoring and juice.
 import { CARS, CAR_ORDER, SPECIES, SPECIES_ORDER, LINES, TREASURES, EVENTS, TUNING, PAINTS, TOOLS, LEVEL_UNLOCKS, DIRT_INFO, customersForDay, dayPlan, arrivalGap } from './config.js';
-import { store, toolStats, econ, addCoins, addXP, track, dirtUnlocked, featureUnlocked, carUnlocked, toolUnlocked, bayCount, helperRate, useProp } from './save.js';
+import { store, toolStats, econ, addCoins, addXP, track, dirtUnlocked, featureUnlocked, carUnlocked, toolUnlocked, bayCount, helperRate, useProp, playVersion } from './save.js';
 import { buildCar } from './carArt.js';
 import { WashCar, FILM_W } from './dirt.js';
 import { sound } from './audio.js';
 import { Rng, clamp, lerp, easeInCubic, TAU, makeCanvas, roundRect, blobPoints, smoothClosedPath } from './util.js';
 import { rainbow } from './particles.js';
+import { Nozzle, STICK_R } from './nozzle.js';
+import { STAFF, staffUnlocked, Worker, NEED_TEXT } from './staff.js';
+import { drawAvatar } from './avatar.js';
 
 const BASE_STATS = { waterR: 28, waterRate: 7.5, polishR: 34, polishRate: 3.4 };
+/** v3: seconds a car waits on a stuck employee before its owner gives up and pays half. */
+const STUCK_LIMIT = 20;
 const COLLECTIBLES = TREASURES.filter((t) => t.kind === 'collect');
 const LOST = TREASURES.filter((t) => t.kind === 'lost');
 const FLOW_MILESTONES = [
@@ -27,6 +32,15 @@ const NEW_DIRT = {
   dull: { tool: 'polisher', title: '打蜡订单', text: '先冲干净，再用【抛光】来回擦，让车漆闪闪发亮。' },
 };
 
+// With the self-driving nozzle the tools switch by themselves, so the coaching says so.
+const NEW_DIRT_NOZZLE = {
+  sticker: '点一下小广告，泡泡碰到会自动换【刮刀】撕下来！',
+  caked: '泡泡碰到干泥块会自动换【刮刀】刮碎。',
+  poop: '泡泡会先喷【泡沫】软化，再用水冲掉。点它就行！',
+  oil: '和鸟屎一样：泡泡会自动先软化，再冲走。',
+  dull: '泥巴冲干净后，泡泡会自动【抛光】，让车漆闪闪发亮。',
+};
+
 // Everything that belongs to one wash bay. The active bay's values live directly on the scene
 // (so the per-frame code reads this.car, this.cur…); the others wait in this.bays[i].
 const BAY_KEYS = ['car', 'cur', 'state', 'stateT', 'carPos', 'carHome', 'carScale', 'segs', 'segIdx', 'segCheckT', 'shiftFrom', 'washT', 'squash', 'mood', 'idleT', 'lastProgress', 'payout', 'spots', 'spotT', 'spritesPaid', 'helpAt', 'helpT', 'tailT', 'segLeft'];
@@ -37,6 +51,11 @@ export class WashScene {
     this.game = game;
     this.tool = 'water';
     this.pointer = { down: false, x: 0, y: 0, px: 0, py: 0, id: null, hover: false };
+    this.nozzle = new Nozzle(this);
+    this.wasNozzle = this.nozzleMode;
+    // the nozzle's spray strength and width relative to the player's tool stats
+    this.sprayMul = 1;
+    this.sprayRMul = 1;
     this.time = 0;
     this.active = false;
     this.bays = [emptyBay()];
@@ -46,6 +65,16 @@ export class WashScene {
 
   get ui() {
     return this.game.ui;
+  }
+
+  /** v2: tap-and-steer controls with the self-driving nozzle. v1 and v3 scrub by dragging. */
+  get nozzleMode() {
+    return playVersion() === 'v2';
+  }
+
+  /** v3: staff wash every bay on their own; the player runs the shop and steps in as the boss. */
+  get shopMode() {
+    return playVersion() === 'v3';
   }
 
   // ---------------------------------------------------------------- day setup
@@ -119,10 +148,199 @@ export class WashScene {
     this.ui.setTimer(this.timed, this.timeLeft, this.day);
     this.ui.setGoal(this.timed ? this.plan : null, 0);
     this.ui.setDay(this.day, 0, this.timed ? 0 : this.total, 0);
+    // v3: staff take their bays and the day opens on the whole-shop view
+    this.wasShop = this.shopMode;
+    this.shopView = this.shopMode;
+    this.wantShop = false;
+    this.selStaff = null;
+    this.setupCrew();
+    this.ui.setShopMode(this.shopMode, this.shopView);
     this.refreshTools();
     this.updateBayTabs(true);
     this.refreshProps();
     this.makeBackground();
+    if (this.shopMode && this.tutorial) this.ui.coach('员工会自己洗车。<b>点一个工位</b>，老板亲自上手，洗得更快、小费更多！', { pos: 'mid' });
+  }
+
+  // ---------------------------------------------------------------- v3: staff and the whole-shop view
+
+  /** Who works in which bay: kept from the last day where possible; newly unlocked staff fill empty bays. */
+  setupCrew() {
+    const s = store.s;
+    const ids = staffUnlocked().map((d) => d.id);
+    const crew = new Array(this.bays.length).fill(null);
+    (s.crew || []).forEach((id, i) => {
+      if (i < crew.length && ids.includes(id) && !crew.includes(id)) crew[i] = id;
+    });
+    for (const id of ids) {
+      const free = crew.indexOf(null);
+      if (!crew.includes(id) && free >= 0) crew[free] = id;
+    }
+    s.crew = crew;
+    this.workers = crew.map((id) => (id ? new Worker(STAFF.find((d) => d.id === id)) : null));
+  }
+
+  /** Unlocked staff without a bay, resting on the bench under the lanes. */
+  bench() {
+    const crew = store.s.crew || [];
+    return staffUnlocked().filter((d) => !crew.includes(d.id));
+  }
+
+  /** Puts an employee in bay i; whoever worked there swaps to the employee's old place (or the bench). */
+  assignStaff(id, i) {
+    const crew = store.s.crew;
+    const from = crew.indexOf(id);
+    const other = crew[i];
+    crew[i] = id;
+    if (from >= 0) crew[from] = other;
+    this.workers = crew.map((sid, k) => {
+      const w = this.workers[k];
+      return sid ? (w && w.def.id === sid ? w : new Worker(STAFF.find((d) => d.id === sid))) : null;
+    });
+    store.save();
+    sound.pop();
+  }
+
+  /** The boss steps into bay i and washes by hand; its employee waits until the boss leaves. */
+  enterBay(i) {
+    if (!this.shopView || this.closing || i < 0 || i >= this.bays.length) return;
+    const b = this.bays[i];
+    if (b.state === 'idle' && !this.queue.length) {
+      this.ui.toast(`工位${i + 1} 还空着，等客人来`, '', 1200);
+      return;
+    }
+    b.stuckT = 0;
+    this.shopView = false;
+    this.wantShop = false;
+    this.selStaff = null;
+    this.loadBay(i);
+    this.slideT = 0.26;
+    this.slideDir = 1;
+    this.helpAt = null;
+    this.needTool = null;
+    this.ui.setShopMode(true, false);
+    this.ui.coach(null);
+    this.showBay();
+    sound.click();
+    if (!store.s.seen.boss) {
+      store.s.seen.boss = true;
+      this.ui.coach('<b>按住车身来回拖动</b>：老板亲手洗更快，洗完小费 +30%！左上角“全店”随时回去。', { pos: 'mid' });
+      setTimeout(() => this.ui.coach(null), 3800);
+    }
+  }
+
+  /** Back to the whole shop; the employee in the boss's bay carries on where the boss left off. */
+  enterShop() {
+    if (this.shopView) return;
+    this.pointerUp();
+    this.saveBay();
+    this.shopView = true;
+    this.wantShop = false;
+    this.coachHand = false;
+    this.ui.coach(null);
+    this.ui.setShopMode(true, true);
+    this.ui.setCustomer(null);
+    sound.stopLoops();
+    this.updateBayTabs(true);
+  }
+
+  /** The way back asked for from the boss's bay: right away unless a car is driving in or out. */
+  requestShop() {
+    if (this.state === 'washing' || this.state === 'idle') this.enterShop();
+    else this.wantShop = true;
+  }
+
+  updateShop() {
+    // the tutorial day (no clock) closes once every customer has been served
+    if (!this.timed && !this.pending.length && !this.queue.length && !this.ended && this.bays.every((b) => b.state === 'idle')) this.endDay(true);
+    // the first time a resting employee could unstick a bay, say how to send them there
+    this.workers.forEach((w, i) => {
+      if (!w || !w.need || this.coachKey) return;
+      const key = `swap_${w.need}`;
+      if (store.s.seen[key]) return;
+      const fit = this.bench().find((d) => d.tools.includes(w.need));
+      if (!fit) return;
+      store.s.seen[key] = true;
+      this.ui.coach(`${w.def.name}${NEED_TEXT[w.need].replace('要', '不会用')}！点下面的<b>${fit.name}</b>，再点<b>工位 ${i + 1}</b>，换${fit.name}来`, { pos: 'mid' });
+      setTimeout(() => this.ui.coach(null), 5000);
+    });
+  }
+
+  /** Lanes of the whole-shop view, top to bottom, in screen pixels. */
+  laneRects() {
+    const { W, H } = this.game;
+    const top = this.ui.shopTop();
+    const bench = this.bench().length ? 64 : 0;
+    const bottom = H - 16 - bench;
+    const n = this.bays.length;
+    const gap = 10;
+    const h = Math.min(190, (bottom - top - gap * (n - 1)) / n);
+    return this.bays.map((_, i) => ({ x: 12, y: top + i * (h + gap), w: W - 24, h }));
+  }
+
+  /** What a bay is asking for, if anything: [text, kind] with kind stuck / boss / empty. */
+  bayPrompt(i) {
+    const b = this.bays[i];
+    const w = this.workers[i];
+    // a bay without staff takes no cars by itself: the boss can fetch the next customer
+    if (b.state === 'idle') return !w && this.queue.length ? ['点我接客', 'boss'] : null;
+    if (b.state !== 'washing' || !b.car || !b.cur) return null;
+    // the last seconds before a waiting owner gives up are counted down
+    const clock = b.stuckT > STUCK_LIMIT / 2 ? ` ${Math.ceil(STUCK_LIMIT - b.stuckT)}s` : '';
+    if (w && w.need) return [`${NEED_TEXT[w.need] || '要帮忙'}${clock}`, 'stuck'];
+    if (!w) return [`没人洗${clock}`, 'empty'];
+    const c = b.cur;
+    if (c.request?.id === 'vip') return ['VIP', 'boss'];
+    if (c.golden) return ['稀有车', 'boss'];
+    if (c.request?.id === 'rush') return ['赶时间', 'boss'];
+    if (c.request?.id === 'lost') return ['找失物', 'boss'];
+    return null;
+  }
+
+  /** Taps in the whole-shop view: an employee to move, or a bay to step into. */
+  shopTap(x, y) {
+    const hit = (this.staffHits || []).find((h) => Math.hypot(h.x - x, h.y - y) <= h.r + 6);
+    if (hit) {
+      if (this.selStaff === hit.id) this.selStaff = null;
+      else if (this.selStaff && hit.lane >= 0) {
+        this.assignStaff(this.selStaff, hit.lane);
+        this.selStaff = null;
+      } else {
+        this.selStaff = hit.id;
+        this.ui.toast(`点一个工位，把${STAFF.find((d) => d.id === hit.id).name}调过去`, '', 1600);
+        sound.click();
+      }
+      return;
+    }
+    const lanes = this.laneRects();
+    const i = lanes.findIndex((L) => x >= L.x && x <= L.x + L.w && y >= L.y && y <= L.y + L.h);
+    if (i < 0) {
+      this.selStaff = null;
+      return;
+    }
+    if (this.selStaff) {
+      this.assignStaff(this.selStaff, i);
+      this.selStaff = null;
+      return;
+    }
+    this.enterBay(i);
+  }
+
+  /** v3 was switched on or off in the middle of a day. */
+  switchShopMode() {
+    this.wasShop = this.shopMode;
+    if (this.shopMode) {
+      if (!this.workers || this.workers.length !== this.bays.length) this.setupCrew();
+      if (this.state === 'washing' || this.state === 'idle') {
+        this.saveBay();
+        this.shopView = true;
+      }
+    } else if (this.shopView) {
+      this.loadBay(this.bi);
+      this.shopView = false;
+      this.showBay();
+    }
+    this.ui.setShopMode(this.shopMode, this.shopView);
   }
 
   makeCustomer(k) {
@@ -513,12 +731,13 @@ export class WashScene {
     this.updateBayTabs(true);
   }
 
-  // Background bay: the car is simply there next time you look.
+  // Background bay: the car is simply there next time you look. In v3 every bay fills itself, the
+  // customer you tapped in the queue first, and the whole-shop view shows the car arriving.
   seatInBay(i) {
-    const c = this.takeFromQueue(false);
+    const c = this.takeFromQueue(this.shopMode);
     Object.assign(this.bays[i], this.prepareCar(c));
     this.ui.setQueue(this.queue, this.nextPick);
-    this.ui.toast(`工位${i + 1} 开进来一辆${CARS[c.type].name}`, '', 1600);
+    if (!this.shopView) this.ui.toast(`工位${i + 1} 开进来一辆${CARS[c.type].name}`, '', 1600);
     this.updateBayTabs(true);
   }
 
@@ -526,14 +745,25 @@ export class WashScene {
   updateBackgroundBay(i, dt) {
     const b = this.bays[i];
     if (b.state === 'idle') {
-      if (this.queue.length && !this.closing) this.seatInBay(i);
+      // v3: only bays with an employee take cars by themselves; an empty one waits for the boss
+      if (this.queue.length && !this.closing && (!this.shopMode || this.workers[i])) this.seatInBay(i);
       return;
     }
     if (b.state !== 'washing' || !b.car) return;
     const car = b.car;
+    // the clock of an unattended car runs at half speed: staff are rated against twice the boss's par
     b.washT += dt * 0.5;
     const help = helperRate();
-    if (help > 0) {
+    if (this.shopMode) {
+      const w = this.workers[i];
+      if (w) w.update(b, dt, this.time);
+      // left stuck (or left by the boss with nobody to finish it), the owner drives off and pays half
+      b.stuckT = !w || w.need ? (b.stuckT || 0) + dt : 0;
+      if (b.stuckT > STUCK_LIMIT) {
+        this.finishBackground(i, true);
+        return;
+      }
+    } else if (help > 0) {
       b.helpT -= dt;
       if (b.helpT <= 0 || !b.helpAt) {
         b.helpT = 0.7;
@@ -561,21 +791,29 @@ export class WashScene {
     if (car.isComplete()) this.finishBackground(i);
   }
 
-  finishBackground(i) {
+  // `rough`: v3, the owner gave up waiting on a stuck employee: one star, half the fare, no tip.
+  finishBackground(i, rough = false) {
     const b = this.bays[i];
     const c = b.cur;
     const car = b.car;
     car.finishAll();
     car.update(0, this.time);
-    c.after = car.snapshot(110, 190, 'happy');
-    const pay = this.computePay(c, this.starsFor(b.washT, c.par), b.washT, false);
+    c.after = car.snapshot(110, 190, rough ? 'wait' : 'happy');
+    const pay = rough ? { stars: 1, tip: 0, comboBonus: 0, total: Math.round(c.price * 0.5), rushOk: false } : this.computePay(c, this.starsFor(b.washT, c.par), b.washT, false);
     this.res.tips += pay.tip;
-    this.res.treasure += c.bonus;
+    if (!rough) this.res.treasure += c.bonus;
     this.recordCar(c, car, pay.stars, b.washT);
     this.gain(pay.total);
-    const [tx, ty] = this.ui.bayTabCenter(i);
-    this.burstCoins(tx, ty + 30, pay.total, Math.min(14, 4 + Math.floor(pay.total / 10)), { vz: 120 });
-    this.ui.toast(`工位${i + 1}：${c.name} 的车洗好了 +¥${pay.total}`, 'good', 2200);
+    if (this.shopView) {
+      // coins burst out of the lane itself
+      const L = this.laneRects()[i];
+      this.burstCoins(L.x + L.w / 2, L.y + L.h / 2, pay.total, Math.min(14, 4 + Math.floor(pay.total / 10)), { vz: 160 });
+      this.game.floaters.add(rough ? `等不及了 · 只付一半 ¥${pay.total}` : `+¥${pay.total}`, L.x + L.w / 2, L.y + L.h / 2 - 10, { size: rough ? 17 : 24, color: rough ? '#FFFFFF' : '#FFD35C', vy: -50, life: 1.6 });
+    } else {
+      const [tx, ty] = this.ui.bayTabCenter(i);
+      this.burstCoins(tx, ty + 30, pay.total, Math.min(14, 4 + Math.floor(pay.total / 10)), { vz: 120 });
+      this.ui.toast(rough ? `工位${i + 1}：${c.name} 等不及了，只付一半 ¥${pay.total}` : `工位${i + 1}：${c.name} 的车洗好了 +¥${pay.total}`, rough ? '' : 'good', 2200);
+    }
     sound.cash();
     car.dispose();
     this.bays[i] = emptyBay();
@@ -639,6 +877,21 @@ export class WashScene {
   update(dt) {
     if (!this.active || this.closing) return;
     this.time += dt;
+    if (this.nozzleMode !== this.wasNozzle) {
+      // the controls were switched in the settings: start clean with the new ones
+      this.wasNozzle = this.nozzleMode;
+      this.nozzle.cancel();
+      this.nozzle.reset();
+      this.pointer.down = false;
+      this.sprayMul = 1;
+      this.sprayRMul = 1;
+      this.setTool('water');
+    }
+    // the nozzle only sprays while a car is being washed
+    if (this.nozzleMode && this.state !== 'washing') this.pointer.down = false;
+    if (this.shopMode !== this.wasShop) this.switchShopMode();
+    // v3: the boss's car has gone (or the boss asked to leave): back to the whole shop
+    if (this.shopMode && this.wantShop && !this.shopView && (this.state === 'washing' || this.state === 'idle')) this.enterShop();
     if (this.slideT > 0) this.slideT = Math.max(0, this.slideT - dt);
     this.updateClock(dt);
     if (this.closing) return;
@@ -655,9 +908,12 @@ export class WashScene {
     this.updateSplats(dt);
     this.updateFlow(dt);
     this.stateT += dt;
-    switch (this.state) {
+    if (this.shopView) this.updateShop();
+    else switch (this.state) {
       case 'idle': {
-        if (this.queue.length) this.callNext();
+        // v3: the boss washes one car per visit; with nobody waiting the boss goes back to the shop
+        if (this.shopMode && !this.queue.length) this.wantShop = true;
+        else if (this.queue.length) this.callNext();
         else {
           const other = this.bayIndexWithCar();
           if (other >= 0) this.switchBay(other, true);
@@ -714,6 +970,8 @@ export class WashScene {
           this.ui.setProgress(0);
           this.ui.coach(null);
           this.updateBayTabs(true);
+          // v3: one car per visit, then the boss is back at the whole shop
+          if (this.shopMode) this.wantShop = true;
         }
         break;
       }
@@ -722,7 +980,8 @@ export class WashScene {
     }
     if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 3);
     // the bay you are looking at gets the next customer first; the others fill up afterwards
-    for (let i = 0; i < this.bays.length; i++) if (i !== this.bi) this.updateBackgroundBay(i, dt);
+    // in the whole-shop view every bay is in the staff's hands, including the one the boss last visited
+    for (let i = 0; i < this.bays.length; i++) if (i !== this.bi || this.shopView) this.updateBackgroundBay(i, dt);
     this.updateBayTabs();
     this.goalT = (this.goalT || 0) - dt;
     if (this.goalT <= 0) {
@@ -808,7 +1067,7 @@ export class WashScene {
     const counts = this.car.counts;
     if (s.stats.cars === 0 && !s.seen.tutorial) {
       this.coachKey = 'first';
-      this.ui.coach('<b>按住车身来回拖动</b>，用水枪冲掉泥巴！', { pos: 'mid' });
+      this.ui.coach(this.nozzleMode ? '<b>点一下车上的泥巴</b>，泡泡会自己冲过去；<b>拖动屏幕</b>可以转向' : '<b>按住车身来回拖动</b>，用水枪冲掉泥巴！', { pos: 'mid' });
       this.coachHand = true;
       return;
     }
@@ -816,9 +1075,10 @@ export class WashScene {
       const has = k === 'dull' ? !!this.car.dull : counts[k];
       if (has && !s.seen[`d_${k}`]) {
         const info = NEW_DIRT[k];
+        const nozzleText = this.nozzleMode && NEW_DIRT_NOZZLE[k];
         this.coachKey = k;
-        this.ui.coach(`<b>${info.title}</b><br/>${info.text}`, { pos: 'mid' });
-        if (info.tool) this.needTool = info.tool;
+        this.ui.coach(`<b>${info.title}</b><br/>${nozzleText || info.text}`, { pos: 'mid' });
+        if (info.tool && !nozzleText) this.needTool = info.tool;
         sound.pop();
         break;
       }
@@ -845,6 +1105,10 @@ export class WashScene {
     const car = this.car;
     this.washT += dt;
     const p = this.pointer;
+    if (this.nozzleMode) {
+      if (this.slideT <= 0) this.nozzle.update(dt);
+      else p.down = false;
+    }
     if (p.down && this.slideT <= 0) this.applyTool(dt);
     else sound.stopLoops();
     car.update(dt, this.time);
@@ -989,8 +1253,8 @@ export class WashScene {
     let work = 0;
     switch (this.tool) {
       case 'water': {
-        const r = (st.waterR * (rush ? TUNING.rushBoost.radius : 1)) / s;
-        const rate = st.waterRate * (rush ? TUNING.rushBoost.rate : 1);
+        const r = (st.waterR * (rush ? TUNING.rushBoost.radius : 1) * this.sprayRMul) / s;
+        const rate = st.waterRate * (rush ? TUNING.rushBoost.rate : 1) * this.sprayMul;
         const d = Math.hypot(x1 - x0, y1 - y0);
         const steps = Math.max(1, Math.min(48, Math.ceil(d / (r * 0.35))));
         let removed = 0;
@@ -1013,8 +1277,8 @@ export class WashScene {
         break;
       }
       case 'foam': {
-        const r = (st.foamR * (rush ? TUNING.rushBoost.radius : 1)) / s;
-        const rate = st.foamRate * (rush ? TUNING.rushBoost.rate : 1);
+        const r = (st.foamR * (rush ? TUNING.rushBoost.radius : 1) * this.sprayRMul) / s;
+        const rate = st.foamRate * (rush ? TUNING.rushBoost.rate : 1) * this.sprayMul;
         const d = Math.hypot(x1 - x0, y1 - y0);
         const steps = Math.max(1, Math.min(48, Math.ceil(d / (r * 0.4))));
         let added = 0;
@@ -1030,7 +1294,7 @@ export class WashScene {
       }
       case 'polisher': {
         const r = st.polishR / s;
-        const rate = st.polishRate * (rush ? TUNING.rushBoost.rate : 1);
+        const rate = st.polishRate * (rush ? TUNING.rushBoost.rate : 1) * this.sprayMul;
         const d = Math.hypot(x1 - x0, y1 - y0);
         const steps = Math.max(1, Math.min(48, Math.ceil(d / (r * 0.4))));
         let removed = 0;
@@ -1075,6 +1339,8 @@ export class WashScene {
   // "连洗": uninterrupted cleaning builds a counter with rising ticks and coin milestones.
   addFlow(work) {
     const f = this.flow;
+    // the streak rewards pointing the nozzle yourself; the autopilot washes but builds no 连洗
+    if (this.nozzleMode && this.nozzle.mode === 'auto') return;
     if (work > 0.12) {
       f.t = 0.55;
       f.acc += work;
@@ -1191,6 +1457,8 @@ export class WashScene {
   }
 
   hint(kind) {
+    // the self-driving nozzle switches to the right tool by itself once the tool is unlocked
+    if (this.nozzleMode && (kind === 'scraper' || (kind === 'foam' && toolUnlocked('foam')))) return;
     const now = this.time;
     if (this.hintT[kind] && now - this.hintT[kind] < 5) return;
     this.hintT[kind] = now;
@@ -1373,7 +1641,8 @@ export class WashScene {
       badges.scraper = r.sticker + r.caked;
       badges.foam = unsoft;
       badges.polisher = car.dull && r.dull > 0.02 ? 1 : 0;
-      if (!need) {
+      if (this.nozzleMode) need = null;
+      else if (!need) {
         const waterWork = r.mud > 0.035 || r.foam > 2 || car.objects.some((o) => !o.dead && (o.kind === 'poop' || o.kind === 'oil') && o.softened);
         const toolDone =
           (this.tool === 'water' && !waterWork) ||
@@ -1400,6 +1669,12 @@ export class WashScene {
       return;
     }
     if (this.tool !== id) sound.click();
+    // a tool picked by hand wins over the nozzle's own choice for a few seconds
+    if (this.nozzleMode) this.nozzle.manualT = 4;
+    this.setTool(id);
+  }
+
+  setTool(id) {
     this.tool = id;
     if (this.needTool === id) this.needTool = null;
     sound.stopLoops();
@@ -1518,6 +1793,10 @@ export class WashScene {
     car.burstGlints(car.g.cells, 42);
     const stars = this.starsFor(this.washT, c.par);
     const pay = this.computePay(c, stars, this.washT, true);
+    // v3: customers tip 30% more when the boss washed their car personally
+    const bossTip = this.shopMode ? Math.max(1, Math.round(pay.tip * 0.3)) : 0;
+    pay.tip += bossTip;
+    pay.total += bossTip;
     this.res.tips += pay.tip;
     this.res.combo += pay.comboBonus;
     this.res.treasure += c.bonus;
@@ -1535,7 +1814,7 @@ export class WashScene {
     sound.boom();
     sound.cash();
     sound.happy();
-    this.ui.banner(stars === 3 ? '完美！' : stars === 2 ? '干净！' : '洗好啦', pay.rushOk ? '⏱ 准时完成 · 小费翻倍' : pay.comboBonus ? `连击 ×${this.combo}` : '', stars === 3 ? 'gold' : '');
+    this.ui.banner(stars === 3 ? '完美！' : stars === 2 ? '干净！' : '洗好啦', pay.rushOk ? '⏱ 准时完成 · 小费翻倍' : pay.comboBonus ? `连击 ×${this.combo}` : bossTip ? `老板亲洗 小费 +¥${bossTip}` : '', stars === 3 ? 'gold' : '');
     this.game.vibrate([20, 40, 30]);
     this.game.flash(0.5);
     this.game.shake(7, 0.32);
@@ -1718,7 +1997,17 @@ export class WashScene {
 
   // ---------------------------------------------------------------- input
 
+  // With the nozzle, the finger only points it (see nozzle.js) and the nozzle moves the pointer.
+
   pointerDown(x, y, id) {
+    if (this.shopMode && this.shopView) {
+      this.shopTap(x, y);
+      return;
+    }
+    if (this.nozzleMode) {
+      this.nozzle.down(x, y, id);
+      return;
+    }
     const p = this.pointer;
     p.down = true;
     p.id = id;
@@ -1726,14 +2015,28 @@ export class WashScene {
     p.y = p.py = y;
   }
 
-  pointerMove(x, y) {
+  pointerMove(x, y, id) {
+    if (this.shopMode && this.shopView) return;
+    if (this.nozzleMode) {
+      this.nozzle.move(x, y, id);
+      return;
+    }
     const p = this.pointer;
+    if (p.down && id !== undefined && id !== p.id) return;
     p.x = x;
     p.y = y;
     p.hover = true;
   }
 
-  pointerUp() {
+  /** A finger lifted (with its id), or the game letting go of the screen itself (without one). */
+  pointerUp(id) {
+    if (this.nozzleMode) {
+      if (id !== undefined) {
+        this.nozzle.up(id);
+        return;
+      }
+      this.nozzle.cancel();
+    } else if (id !== undefined && id !== this.pointer.id) return;
     this.pointer.down = false;
     sound.stopLoops();
   }
@@ -1742,6 +2045,10 @@ export class WashScene {
 
   render(ctx) {
     const { W, H } = this.game;
+    if (this.shopMode && this.shopView) {
+      this.renderShop(ctx);
+      return;
+    }
     if (this.bg) ctx.drawImage(this.bg, 0, 0, W, H);
     if (this.floor) ctx.drawImage(this.floor, 0, 0, W, H);
     const car = this.car;
@@ -1790,9 +2097,362 @@ export class WashScene {
       }
       ctx.restore();
     }
-    if (this.state === 'washing' && this.slideT <= 0) this.drawTool(ctx);
+    if (this.state === 'washing' && this.slideT <= 0) {
+      if (this.nozzleMode) this.drawNozzle(ctx);
+      else this.drawTool(ctx);
+    }
     this.drawFlow(ctx);
-    if (this.coachHand && this.car) this.drawHand(ctx);
+    if (this.nozzleMode) this.drawStick(ctx);
+    if (this.coachHand && this.car) {
+      if (this.nozzleMode) this.drawTapHand(ctx);
+      else this.drawHand(ctx);
+    }
+  }
+
+  // The self-driving nozzle: ripples where the player tapped, a ring on the spot it is heading for, the
+  // spray, and the 泡泡 mascot riding just behind the spray, looking where it goes.
+  drawNozzle(ctx) {
+    const n = this.nozzle;
+    if (!n.placed) return;
+    const st = this.stats;
+    const t = this.time;
+    const rush = this.rushT > 0;
+    ctx.save();
+    for (const tp of n.taps) {
+      const k = tp.t / 0.45;
+      ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - k)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(tp.x, tp.y, 8 + k * 26, 0, TAU);
+      ctx.stroke();
+    }
+    const tgt = n.targetOnScreen();
+    if (tgt) {
+      const k = (Math.sin(t * 8) + 1) / 2;
+      ctx.beginPath();
+      ctx.arc(tgt[0], tgt[1], 11 + k * 4, 0, TAU);
+      ctx.strokeStyle = '#23374D';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = '#FFD35C';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const { x, y, heading: h } = n;
+    const tool = this.tool;
+    const spray = tool === 'water' || tool === 'foam';
+    const r = spray ? (tool === 'water' ? st.waterR : st.foamR) * (rush ? TUNING.rushBoost.radius : 1) * this.sprayRMul : 24;
+    const R = 16;
+    const back = r + R - 4;
+    const mx = x - Math.cos(h) * back;
+    const my = y - Math.sin(h) * back;
+    if (!spray) this.drawTool(ctx);
+    ctx.save();
+    if (spray) {
+      const water = tool === 'water';
+      ctx.fillStyle = water ? 'rgba(200,238,255,0.22)' : 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+      // the jet from the mascot's nozzle to the spray, and the splash crown around it
+      const nx = mx + Math.cos(h) * (R + 8);
+      const ny = my + Math.sin(h) * (R + 8);
+      const px = -Math.sin(h);
+      const py = Math.cos(h);
+      const g = ctx.createLinearGradient(nx, ny, x, y);
+      g.addColorStop(0, water ? 'rgba(200,238,255,0.95)' : 'rgba(255,255,255,0.95)');
+      g.addColorStop(1, water ? 'rgba(150,215,245,0.35)' : 'rgba(255,255,255,0.55)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(nx + px * 3, ny + py * 3);
+      ctx.lineTo(x + px * r * 0.62, y + py * r * 0.62);
+      ctx.lineTo(x - px * r * 0.62, y - py * r * 0.62);
+      ctx.lineTo(nx - px * 3, ny - py * 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < 12; i++) {
+        const aa = (i / 12) * TAU + t * 3;
+        const r1 = r * (1.05 + Math.random() * 0.35);
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(aa) * r * 0.82, y + Math.sin(aa) * r * 0.82);
+        ctx.lineTo(x + Math.cos(aa) * r1, y + Math.sin(aa) * r1);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(x, y, r * (0.9 + Math.sin(t * 40) * 0.04), 0, TAU);
+      ctx.stroke();
+    }
+    // a 连洗 streak makes the mascot glow, in the same colours as the counter
+    const f = this.flow.n;
+    const glow = f >= 100 ? rainbow(Math.floor(t * 12)) : f >= 50 ? '#FF7F66' : f >= 20 ? '#FFD35C' : null;
+    if (glow) {
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(mx, my, R + 6 + Math.sin(t * 10) * 1.5, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.rotate(h);
+    ctx.fillStyle = tool === 'foam' ? '#F49AC0' : '#9AA7B4';
+    ctx.strokeStyle = '#23374D';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, R - 5, -4.5, 14, 9, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(25,35,50,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(mx + 3, my + 6, R * 0.95, R * 0.75, 0, 0, TAU);
+    ctx.fill();
+    const body = ctx.createRadialGradient(mx - 5, my - 6, 2, mx, my, R);
+    body.addColorStop(0, '#FFFFFF');
+    body.addColorStop(0.45, '#BFE6FA');
+    body.addColorStop(1, '#5DB6E6');
+    ctx.fillStyle = body;
+    ctx.strokeStyle = '#23374D';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(mx, my, R, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.beginPath();
+    ctx.ellipse(mx - 6, my - 7, 4, 2.6, -0.6, 0, TAU);
+    ctx.fill();
+    const ex = Math.cos(h) * 3.5;
+    const ey = Math.sin(h) * 3.5;
+    const sx = -Math.sin(h) * 5;
+    const sy = Math.cos(h) * 5;
+    ctx.fillStyle = '#23374D';
+    for (const k of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(mx + ex + sx * k, my + ey + sy * k, 2.2, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // The floating joystick while the player steers: a base where the finger landed and the knob under it.
+  drawStick(ctx) {
+    const s = this.nozzle.stick();
+    if (!s) return;
+    ctx.save();
+    ctx.lineWidth = 2.5;
+    ctx.fillStyle = 'rgba(35,55,77,0.1)';
+    ctx.strokeStyle = 'rgba(35,55,77,0.35)';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, STICK_R, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeStyle = 'rgba(35,55,77,0.6)';
+    ctx.beginPath();
+    ctx.arc(s.kx, s.ky, 20, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------- v3: whole-shop view
+
+  // Every bay as a lane with its car parked sideways, the employee at work on it, the customer, what the
+  // bay is asking for, and the staff on the bench below.
+  renderShop(ctx) {
+    const { W, H } = this.game;
+    if (this.bg) ctx.drawImage(this.bg, 0, 0, W, H);
+    this.staffHits = [];
+    this.laneRects().forEach((L, i) => this.drawLane(ctx, L, i));
+    this.drawBench(ctx);
+  }
+
+  drawLane(ctx, L, i) {
+    const b = this.bays[i];
+    const w = this.workers[i];
+    const t = this.time;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.strokeStyle = this.selStaff ? '#E3A008' : 'rgba(35,55,77,0.35)';
+    ctx.lineWidth = this.selStaff ? 3 : 2;
+    roundRect(ctx, L.x, L.y, L.w, L.h, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#23374D';
+    ctx.font = '900 13px ui-rounded,"PingFang SC",sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`工位 ${i + 1}`, L.x + 12, L.y + 16);
+    // who works here and what they can do, so pairing staff with dirt is readable at a glance
+    ctx.fillStyle = 'rgba(35,55,77,0.6)';
+    ctx.font = '800 11px ui-rounded,"PingFang SC",sans-serif';
+    ctx.fillText(w ? `${w.def.name} · ${w.def.skill}` : '没有员工', L.x + 64, L.y + 16);
+    ctx.restore();
+
+    const car = b.state === 'washing' ? b.car : null;
+    if (!car) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(35,55,77,0.35)';
+      ctx.font = '800 15px ui-rounded,"PingFang SC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('空闲 · 等客人', L.x + L.w / 2 + 20, L.y + L.h / 2);
+      ctx.restore();
+      // an idle employee waits at the side of the lane, still tappable to move elsewhere
+      if (w) this.drawStaff(ctx, w.def, L.x + 44, L.y + L.h / 2, 'idle', i);
+    } else {
+      // the car, parked sideways with its front to the left
+      const m = car.m;
+      const k = Math.min((L.w - 120) / m.ch, (L.h - 34) / m.cw);
+      const cx = L.x + 70 + (L.w - 82) / 2;
+      const cy = L.y + L.h / 2 + 4;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI / 2);
+      ctx.scale(k, k);
+      car.render(ctx, t, w?.need ? 'wait' : 'idle');
+      ctx.restore();
+      // progress along the bottom of the lane
+      const prog = car.progress();
+      ctx.save();
+      ctx.fillStyle = 'rgba(35,55,77,0.12)';
+      roundRect(ctx, L.x + 12, L.y + L.h - 11, L.w - 24, 6, 3);
+      ctx.fill();
+      ctx.fillStyle = '#6ED3A3';
+      roundRect(ctx, L.x + 12, L.y + L.h - 11, Math.max(6, (L.w - 24) * prog), 6, 3);
+      ctx.fill();
+      ctx.restore();
+      // the customer waiting at the left
+      const c = b.cur;
+      ctx.save();
+      ctx.translate(L.x + 10, L.y + L.h / 2 - 28);
+      drawAvatar(ctx, c.species, c.color, w?.need ? 'wait' : 'idle', 48);
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#23374D';
+      ctx.font = '800 11px ui-rounded,"PingFang SC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(c.name.split('·')[1] || c.name, L.x + 34, L.y + L.h / 2 + 30);
+      ctx.restore();
+      // the employee at work, with the reach of the spray around them
+      if (w && w.car === car) {
+        const ax = cx + w.y * k;
+        const ay = cy - w.x * k;
+        const r = (toolStats().waterR / b.carScale) * k;
+        ctx.save();
+        ctx.fillStyle = w.need ? 'rgba(255,127,102,0.18)' : 'rgba(200,238,255,0.5)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ax, ay, Math.max(8, r), 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        this.drawStaff(ctx, w.def, ax, ay - 14, w.need ? 'wait' : 'idle', i);
+      }
+    }
+    // what the bay is asking for, bouncing a little at the top right
+    const prompt = this.bayPrompt(i);
+    if (prompt) {
+      const [text, kind] = prompt;
+      const bob = Math.sin(t * 6 + i) * 2.5;
+      ctx.save();
+      ctx.font = '900 13px ui-rounded,"PingFang SC",sans-serif';
+      const tw = ctx.measureText(text).width + 22;
+      const px = L.x + L.w - tw - 10;
+      const py = L.y + 6 + bob;
+      ctx.fillStyle = kind === 'stuck' ? '#FF7F66' : kind === 'boss' ? '#FFD35C' : '#DCE3EA';
+      ctx.strokeStyle = '#23374D';
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, px, py, tw, 24, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = kind === 'stuck' ? '#FFFFFF' : '#23374D';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, px + 11, py + 12.5);
+      ctx.restore();
+    }
+  }
+
+  /** An employee's head; remembered for taps. The selected one gets a ring. */
+  drawStaff(ctx, def, x, y, expr, lane) {
+    const S = 36;
+    if (this.selStaff === def.id) {
+      const k = (Math.sin(this.time * 8) + 1) / 2;
+      ctx.save();
+      ctx.strokeStyle = '#E3A008';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y + 2, S * 0.5 + 3 + k * 2, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(x - S / 2, y - S * 0.56);
+    drawAvatar(ctx, def.species, def.color, expr, S);
+    ctx.restore();
+    this.staffHits.push({ id: def.id, lane, x, y, r: S * 0.45 });
+  }
+
+  // Staff without a bay rest under the lanes; tap one, then a bay, to put them to work.
+  drawBench(ctx) {
+    const bench = this.bench();
+    if (!bench.length) return;
+    const { W, H } = this.game;
+    const y = H - 44;
+    ctx.save();
+    ctx.fillStyle = '#23374D';
+    ctx.font = '900 12px ui-rounded,"PingFang SC",sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('休息中', 16, y);
+    ctx.restore();
+    bench.forEach((def, k) => {
+      const x = 80 + k * 70;
+      if (x > W - 30) return;
+      this.drawStaff(ctx, def, x, y - 6, 'idle', -1);
+      ctx.save();
+      ctx.fillStyle = '#23374D';
+      ctx.font = '800 10px ui-rounded,"PingFang SC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(def.name, x, y + 22);
+      ctx.restore();
+    });
+  }
+
+  // Tutorial hand for the nozzle: it taps the dirtiest spot again and again.
+  drawTapHand(ctx) {
+    const spot = this.car.dirtiestSpot(...this.visibleRange());
+    if (!spot) return;
+    const [x, y] = this.toScreen(spot[0], spot[1]);
+    const k = (this.time * 1.2) % 1;
+    const press = k < 0.25 ? k / 0.25 : k < 0.45 ? 1 - (k - 0.25) / 0.2 : 0;
+    ctx.save();
+    if (k > 0.25 && k < 0.8) {
+      const q = (k - 0.25) / 0.55;
+      ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - q)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, 8 + q * 26, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.92;
+    ctx.translate(x, y + 4 + (1 - press) * 12);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#23374D';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, -6, -4, 12, 30, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(4, 26, 15, 13, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 
   drawFlow(ctx) {

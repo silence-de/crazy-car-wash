@@ -1,6 +1,6 @@
 // DOM overlay: HUD, toolbar, customer card, queue, toasts, coach marks and modal sheets.
 import { CARS, CAR_ORDER, SPECIES, SPECIES_ORDER, TOOLS, UPGRADES, TREASURES, TASK_POOL, PROPS } from './config.js';
-import { store, upgradeInfo, xpProgress, ensureDaily, taskState, toolUnlocked } from './save.js';
+import { store, upgradeInfo, xpProgress, ensureDaily, taskState, toolUnlocked, PLAY_VERSIONS, playVersion, versionLink } from './save.js';
 import { avatarURL } from './avatar.js';
 import { renderThumb } from './carArt.js';
 import { fmtMoney, fmtDuration } from './util.js';
@@ -77,6 +77,7 @@ export class UI {
       <div class="queue" data-queue></div>
       <div class="props" data-props></div>
       <div class="bays hidden" data-bays></div>
+      <button class="shop-back" data-act="shopView">◀ 全店</button>
       <div class="combo hidden" data-combo></div>
       <div class="partrow"><div class="parts" data-parts></div><b class="pct" data-pct>0%</b></div>
       <footer class="dock">
@@ -128,6 +129,20 @@ export class UI {
     this.wash.classList.toggle('hidden', screen !== 'wash');
     this.home.classList.toggle('hidden', screen !== 'home');
     this.fx.classList.toggle('with-bays', screen === 'wash' && !$('[data-bays]', this.wash).classList.contains('hidden'));
+  }
+
+  /**
+   * v3: `v3` shows the boss's way back to the whole shop; `shop` switches the wash screen to the
+   * whole-shop view, where the single-car panels are only made invisible so the bay keeps its size.
+   */
+  setShopMode(v3, shop) {
+    this.wash.classList.toggle('v3', v3);
+    this.wash.classList.toggle('shop-view', v3 && shop);
+  }
+
+  /** Top of the bay lanes in the whole-shop view: just under the row of waiting customers (style.css). */
+  shopTop() {
+    return 136;
   }
 
   // ---------------------------------------------------------------- HUD
@@ -450,7 +465,7 @@ export class UI {
 
   refreshHome(info) {
     const s = store.s;
-    $('[data-hsub]', this.home).textContent = `${info.shopTitle} · 已营业 ${s.stats.days} 天`;
+    $('[data-hsub]', this.home).textContent = `${info.shopTitle} · 已营业 ${s.stats.days} 天 · ${PLAY_VERSIONS.find((v) => v.id === playVersion()).short}`;
     $('[data-start]', this.home).textContent = info.retry || `开始营业 · 第 ${s.day} 天`;
     $('[data-forecast]', this.home).textContent = info.forecast;
     $('[data-next]', this.home).innerHTML = info.next;
@@ -625,6 +640,7 @@ export function settingsHTML() {
   const row = (k, label) => `<label class="set-row"><span>${label}</span><button class="switch ${st[k] ? 'on' : ''}" data-act="toggle" data-arg="${k}" role="switch" aria-checked="${st[k]}"><i></i></button></label>`;
   return `<div class="sheet-head"><h2>设置</h2></div>
     ${row('music', '背景音乐')}${row('sfx', '音效')}${row('vibrate', '震动（安卓）')}
+    <div class="set-row ver-head"><span>玩法版本</span><small>${PLAY_VERSIONS.find((v) => v.id === playVersion()).name}</small></div>${versionButtons()}
     <div class="set-note">进度自动保存在本机浏览器。<br/>这是一个可玩的设计验证 Demo：微信 / 抖音小游戏版本需要在引擎中重做 UI 和平台接口。</div>
     <div class="btn-row"><button class="btn danger" data-act="resetAsk">重置存档</button><button class="btn primary" data-act="closeModal">好的</button></div>`;
 }
@@ -688,9 +704,17 @@ export function propGiftHTML(title, gift, note = '') {
     <button class="btn primary wide" data-act="closeModal">收下</button></div>`;
 }
 
+// The three ways to play side by side; the current one is highlighted.
+function versionButtons() {
+  const cur = playVersion();
+  return `<div class="btn-row ver-row">${PLAY_VERSIONS.map((v) => `<button class="btn ${v.id === cur ? 'primary' : 'ghost'}" data-act="setVersion" data-arg="${v.id}">${v.short}</button>`).join('')}</div>`;
+}
+
 export function pauseHTML() {
   return `<div class="pause"><h2>暂停中</h2><p>洗到一半的车会乖乖等你。</p>
-    <div class="btn-col"><button class="btn primary wide" data-act="closeModal">继续洗车</button><button class="btn ghost wide" data-act="settings">设置</button><button class="btn ghost wide" data-act="quitDay">回到店铺（本日进度不保存）</button></div></div>`;
+    <div class="btn-col"><button class="btn primary wide" data-act="closeModal">继续洗车</button></div>
+    <p class="ver-note">${versionLink() ? '玩法版本（每种有自己的存档，切换会打开那一版，今天的进度不保存）' : '玩法版本（工位数从下一天开始变）'}</p>${versionButtons()}
+    <div class="btn-col"><button class="btn ghost wide" data-act="settings">设置</button><button class="btn ghost wide" data-act="quitDay">回到店铺（本日进度不保存）</button></div></div>`;
 }
 
 export function confirmHTML(text, yesAct, yes = '确定') {
