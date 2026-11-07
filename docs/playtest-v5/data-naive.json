@@ -1,0 +1,229 @@
+{
+  "generated": "2026-11-06T17:39:54.300Z",
+  "url": "http://127.0.0.1:5175/play.html?v=5",
+  "mode": "tuned",
+  "strategy": "naive",
+  "tuned": {
+    "waterR": 70,
+    "foamR": 70,
+    "polishR": 70,
+    "scraperR": 42,
+    "waterRate": 30,
+    "foamRate": 13.5,
+    "polishRate": 13.5,
+    "blade": 2.5
+  },
+  "results": [
+    {
+      "id": 1,
+      "mode": "tuned",
+      "strategy": "naive",
+      "par": 2,
+      "budget": 7,
+      "used": 7,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 2764.4,
+      "verbs": [
+        "straight"
+      ],
+      "toolSet": [
+        "water"
+      ],
+      "leftovers": [],
+      "ms": 10393,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.4581,
+          "prog": 0.4581,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.0532,
+          "prog": 0.5113,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.0709,
+          "prog": 0.5821,
+          "parts": "1/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0805,
+          "prog": 0.6626,
+          "parts": "2/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0609,
+          "prog": 0.7234,
+          "parts": "2/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0121,
+          "prog": 0.7355,
+          "parts": "2/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.2645,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 4,
+      "mode": "tuned",
+      "strategy": "naive",
+      "par": 4,
+      "budget": 9,
+      "used": 9,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 2846,
+      "verbs": [
+        "straight",
+        "scraper"
+      ],
+      "toolSet": [
+        "water"
+      ],
+      "leftovers": [],
+      "ms": 13340,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.4552,
+          "prog": 0.4552,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.0532,
+          "prog": 0.5084,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.0639,
+          "prog": 0.5723,
+          "parts": "1/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0692,
+          "prog": 0.6415,
+          "parts": "1/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.071,
+          "prog": 0.7125,
+          "parts": "2/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0153,
+          "prog": 0.7278,
+          "parts": "2/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0006,
+          "prog": 0.7283,
+          "parts": "2/6"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.0003,
+          "prog": 0.7286,
+          "parts": "2/6"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0.2714,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 14,
+      "mode": "tuned",
+      "strategy": "naive",
+      "par": 6,
+      "budget": 10,
+      "used": 2,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 4532.9,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam"
+      ],
+      "leftovers": [],
+      "ms": 3343,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.9871,
+          "prog": 0.9871,
+          "parts": "5/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.0129,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

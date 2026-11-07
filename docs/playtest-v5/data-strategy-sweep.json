@@ -1,0 +1,158 @@
+[
+  {
+    "id": 1,
+    "strat": "longV",
+    "par": 2,
+    "budget": 7,
+    "used": 7,
+    "prog": 1,
+    "complete": true,
+    "parts": "6/6",
+    "gains": [
+      0.1176,
+      0.0156,
+      0.0088,
+      0.0045,
+      0.0014,
+      0.0011,
+      0.851
+    ],
+    "ms": 9426,
+    "verbs": [
+      "straight"
+    ],
+    "objects": [],
+    "tool": "water",
+    "errs": []
+  },
+  {
+    "id": 1,
+    "strat": "spot",
+    "par": 2,
+    "budget": 7,
+    "used": 7,
+    "prog": 1,
+    "complete": true,
+    "parts": "6/6",
+    "gains": [
+      0.065,
+      0.0902,
+      0.0798,
+      0.0681,
+      0.0638,
+      0.0305,
+      0.6026
+    ],
+    "ms": 6414,
+    "verbs": [
+      "straight"
+    ],
+    "objects": [],
+    "tool": "water",
+    "errs": []
+  },
+  {
+    "id": 1,
+    "strat": "spotShort",
+    "par": 2,
+    "budget": 7,
+    "used": 7,
+    "prog": 1,
+    "complete": true,
+    "parts": "6/6",
+    "gains": [
+      0.0569,
+      0.0645,
+      0.0589,
+      0.062,
+      0.0204,
+      0.0456,
+      0.6917
+    ],
+    "ms": 6432,
+    "verbs": [
+      "straight"
+    ],
+    "objects": [],
+    "tool": "water",
+    "errs": []
+  },
+  {
+    "id": 1,
+    "strat": "crossH",
+    "par": 2,
+    "budget": 7,
+    "used": 7,
+    "prog": 1,
+    "complete": true,
+    "parts": "6/6",
+    "gains": [
+      0.0896,
+      0.0122,
+      0.0054,
+      0.0028,
+      0.0023,
+      0.0013,
+      0.8864
+    ],
+    "ms": 8783,
+    "verbs": [
+      "straight"
+    ],
+    "objects": [],
+    "tool": "water",
+    "errs": []
+  },
+  {
+    "id": 1,
+    "strat": "scan",
+    "par": 2,
+    "budget": 7,
+    "used": 7,
+    "prog": 1,
+    "complete": true,
+    "parts": "6/6",
+    "gains": [
+      0.0069,
+      0.1378,
+      0.1176,
+      0.15,
+      0.0071,
+      0.005,
+      0.5756
+    ],
+    "ms": 9325,
+    "verbs": [
+      "straight"
+    ],
+    "objects": [],
+    "tool": "water",
+    "errs": []
+  },
+  {
+    "id": 1,
+    "strat": "scanH",
+    "par": 2,
+    "budget": 7,
+    "used": 7,
+    "prog": 1,
+    "complete": true,
+    "parts": "6/6",
+    "gains": [
+      0.0202,
+      0.1211,
+      0.0896,
+      0.1144,
+      0.0201,
+      0.0039,
+      0.6306
+    ],
+    "ms": 8799,
+    "verbs": [
+      "straight"
+    ],
+    "objects": [],
+    "tool": "water",
+    "errs": []
+  }
+]

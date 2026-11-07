@@ -1,0 +1,50 @@
+{
+  "generated": "2026-11-07T03:56:49.315Z",
+  "url": "http://127.0.0.1:5175/play.html?v=5",
+  "ttiMs": 242,
+  "enterLevelMs": 441,
+  "sheet": {
+    "cards": 30,
+    "unlocked": 1,
+    "scrollHeight": 1886,
+    "clientHeight": 726,
+    "closeVisible": true,
+    "minCardH": 76,
+    "minCardW": 143,
+    "smallTargets": 0,
+    "hudText": "画一笔，松手，水会自己走完选择关卡 0/ 90 累计星星 × 不超过标准杆 = 3 ★，多 1 笔 = 2 ★，多 2 笔 = 1 ★。先想好起笔和落笔，比洗得快更重要。 A · 小区本区 0 / 18 ★ · 已过的关可重复挑战 01 从车顶往下画一笔，看水自己走完；没洗净就再补一笔圆滚滚 · 标准杆 5 笔★★★ "
+  },
+  "targets": {
+    "count": 8,
+    "small": [],
+    "strokeHUD": "0笔 / 标准杆 5 上限 10 笔 · 最少 — ↶ 撤销 ↺ 重洗",
+    "rule": "从车顶往下画一笔，看水自己走完；没洗净就再补一笔"
+  },
+  "firstStrokeSafeRect": [
+    29.27777777777777,
+    166.5,
+    328.72222222222223,
+    624
+  ],
+  "firstStrokeHitElement": "CANVAS",
+  "feedback": {
+    "firstFloaterMs": 0.5999999940395355,
+    "firstFxMs": 2.2999999970197678,
+    "firstCleanMs": 5.0999999940395355,
+    "firstPlayingMs": 5.0999999940395355,
+    "frames": 82,
+    "avgFrameMs": 22.22,
+    "fps": 45,
+    "longFrames33ms": 0,
+    "p95FrameMs": 24.3,
+    "used": 1,
+    "prog": 0.3156
+  },
+  "v4": {
+    "seconds": 8,
+    "pointerMoves": 69,
+    "heldDownMs": 8000
+  },
+  "v5StrokesPer8s": 4.1,
+  "errors": []
+}

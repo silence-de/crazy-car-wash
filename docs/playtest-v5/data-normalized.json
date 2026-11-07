@@ -1,0 +1,2466 @@
+{
+  "generated": "2026-11-06T19:22:36.018Z",
+  "url": "http://127.0.0.1:5175/play.html?v=5",
+  "mode": "current",
+  "strategy": "reasoned",
+  "statsOverride": null,
+  "results": [
+    {
+      "id": 1,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 2,
+      "budget": 7,
+      "used": 3,
+      "stars": 2,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 2764.4,
+      "verbs": [
+        "straight"
+      ],
+      "toolSet": [
+        "water"
+      ],
+      "leftovers": [],
+      "ms": 4466,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.4715,
+          "prog": 0.4715,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.4308,
+          "prog": 0.9023,
+          "parts": "4/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.0977,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 2,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 3,
+      "budget": 8,
+      "used": 8,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 3384.8,
+      "verbs": [
+        "straight"
+      ],
+      "toolSet": [
+        "water"
+      ],
+      "leftovers": [],
+      "ms": 11843,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.4407,
+          "prog": 0.4407,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.3637,
+          "prog": 0.8044,
+          "parts": "3/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.019,
+          "prog": 0.8234,
+          "parts": "4/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0053,
+          "prog": 0.8287,
+          "parts": "4/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0088,
+          "prog": 0.8375,
+          "parts": "4/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0023,
+          "prog": 0.8398,
+          "parts": "4/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0039,
+          "prog": 0.8437,
+          "parts": "4/6"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.1563,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 3,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 3,
+      "budget": 8,
+      "used": 8,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 3486.4,
+      "verbs": [
+        "straight"
+      ],
+      "toolSet": [
+        "water"
+      ],
+      "leftovers": [],
+      "ms": 11835,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.4253,
+          "prog": 0.4253,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.3773,
+          "prog": 0.8026,
+          "parts": "4/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.007,
+          "prog": 0.8096,
+          "parts": "4/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0164,
+          "prog": 0.826,
+          "parts": "4/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0033,
+          "prog": 0.8293,
+          "parts": "4/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0046,
+          "prog": 0.8339,
+          "parts": "4/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0021,
+          "prog": 0.836,
+          "parts": "4/6"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.164,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 4,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 4,
+      "budget": 9,
+      "used": 3,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 2846,
+      "verbs": [
+        "straight",
+        "scraper",
+        "fold"
+      ],
+      "toolSet": [
+        "water"
+      ],
+      "leftovers": [],
+      "ms": 4463,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.432,
+          "prog": 0.432,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.3556,
+          "prog": 0.7876,
+          "parts": "1/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.2124,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 5,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 4,
+      "budget": 9,
+      "used": 9,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 3609.6,
+      "verbs": [
+        "straight",
+        "scraper",
+        "fold"
+      ],
+      "toolSet": [
+        "water"
+      ],
+      "leftovers": [],
+      "ms": 13324,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.4723,
+          "prog": 0.4723,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.3614,
+          "prog": 0.8338,
+          "parts": "3/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.0222,
+          "prog": 0.8559,
+          "parts": "4/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0088,
+          "prog": 0.8647,
+          "parts": "4/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0026,
+          "prog": 0.8674,
+          "parts": "4/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0014,
+          "prog": 0.8687,
+          "parts": "4/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0009,
+          "prog": 0.8696,
+          "parts": "4/6"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.0032,
+          "prog": 0.8728,
+          "parts": "4/6"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0.1272,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 6,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 4,
+      "budget": 9,
+      "used": 9,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 3752.6,
+      "verbs": [
+        "straight",
+        "scraper",
+        "fold"
+      ],
+      "toolSet": [
+        "water"
+      ],
+      "leftovers": [],
+      "ms": 13338,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.4443,
+          "prog": 0.4443,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.3393,
+          "prog": 0.7837,
+          "parts": "1/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.0703,
+          "prog": 0.854,
+          "parts": "4/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0056,
+          "prog": 0.8596,
+          "parts": "4/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0042,
+          "prog": 0.8638,
+          "parts": "4/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0023,
+          "prog": 0.8661,
+          "parts": "4/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0029,
+          "prog": 0.869,
+          "parts": "4/6"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.0015,
+          "prog": 0.8705,
+          "parts": "4/6"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0.1295,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 7,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 5,
+      "budget": 9,
+      "used": 6,
+      "stars": 2,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 4367.8,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper"
+      ],
+      "leftovers": [],
+      "ms": 7669,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.1067,
+          "prog": 0.1067,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.0894,
+          "prog": 0.1961,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "scraper",
+          "gain": 0.1238,
+          "prog": 0.3199,
+          "parts": "0/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.2686,
+          "prog": 0.5885,
+          "parts": "0/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.2885,
+          "prog": 0.877,
+          "parts": "3/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.123,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 8,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 5,
+      "budget": 9,
+      "used": 6,
+      "stars": 2,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 4704.7,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper"
+      ],
+      "leftovers": [],
+      "ms": 8480,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.1451,
+          "prog": 0.1451,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.3732,
+          "prog": 0.5183,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.3086,
+          "prog": 0.8268,
+          "parts": "2/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0699,
+          "prog": 0.8968,
+          "parts": "5/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0046,
+          "prog": 0.9014,
+          "parts": "5/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0986,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 9,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 6,
+      "budget": 10,
+      "used": 6,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 5330.9,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper"
+      ],
+      "leftovers": [],
+      "ms": 7244,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.089,
+          "prog": 0.089,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.111,
+          "prog": 0.2,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "scraper",
+          "gain": 0.0904,
+          "prog": 0.2903,
+          "parts": "0/6"
+        },
+        {
+          "n": 4,
+          "tool": "scraper",
+          "gain": 0.0806,
+          "prog": 0.3709,
+          "parts": "0/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.2964,
+          "prog": 0.6673,
+          "parts": "0/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.3327,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 10,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 6,
+      "budget": 10,
+      "used": 6,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 5044.2,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper"
+      ],
+      "leftovers": [],
+      "ms": 7232,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.1032,
+          "prog": 0.1032,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.0969,
+          "prog": 0.2001,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "scraper",
+          "gain": 0.0854,
+          "prog": 0.2855,
+          "parts": "0/6"
+        },
+        {
+          "n": 4,
+          "tool": "scraper",
+          "gain": 0.1125,
+          "prog": 0.398,
+          "parts": "0/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.3215,
+          "prog": 0.7195,
+          "parts": "0/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.2805,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 11,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 7,
+      "budget": 11,
+      "used": 6,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 5491.4,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper"
+      ],
+      "leftovers": [],
+      "ms": 7073,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.1935,
+          "prog": 0.1935,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.1384,
+          "prog": 0.3319,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "scraper",
+          "gain": 0.2356,
+          "prog": 0.5675,
+          "parts": "0/6"
+        },
+        {
+          "n": 4,
+          "tool": "scraper",
+          "gain": 0.1166,
+          "prog": 0.6842,
+          "parts": "2/6"
+        },
+        {
+          "n": 5,
+          "tool": "scraper",
+          "gain": 0.0939,
+          "prog": 0.7781,
+          "parts": "2/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.2219,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 12,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 7,
+      "budget": 11,
+      "used": 5,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "4/4",
+      "work0": 4738.2,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper"
+      ],
+      "leftovers": [],
+      "ms": 5963,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.3268,
+          "prog": 0.3268,
+          "parts": "0/4"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.1862,
+          "prog": 0.513,
+          "parts": "0/4"
+        },
+        {
+          "n": 3,
+          "tool": "scraper",
+          "gain": 0.118,
+          "prog": 0.631,
+          "parts": "0/4"
+        },
+        {
+          "n": 4,
+          "tool": "scraper",
+          "gain": 0.2096,
+          "prog": 0.8406,
+          "parts": "0/4"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.1594,
+          "prog": 1,
+          "parts": "4/4"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 13,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 6,
+      "budget": 10,
+      "used": 4,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 4607.5,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam"
+      ],
+      "leftovers": [],
+      "ms": 5529,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.7619,
+          "prog": 0.7619,
+          "parts": "0/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.2381,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 14,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 6,
+      "budget": 10,
+      "used": 3,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 4532.9,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam"
+      ],
+      "leftovers": [],
+      "ms": 4427,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.7829,
+          "prog": 0.7829,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.2171,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 15,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 7,
+      "budget": 11,
+      "used": 3,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "4/4",
+      "work0": 1375.5,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam"
+      ],
+      "leftovers": [],
+      "ms": 3819,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/4"
+        },
+        {
+          "n": 2,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/4"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 1,
+          "prog": 1,
+          "parts": "4/4"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 16,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 7,
+      "budget": 11,
+      "used": 4,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 5250.6,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam"
+      ],
+      "leftovers": [],
+      "ms": 5490,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.8924,
+          "prog": 0.8924,
+          "parts": "2/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.1076,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 17,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 8,
+      "budget": 12,
+      "used": 4,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 5193.2,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam"
+      ],
+      "leftovers": [],
+      "ms": 4940,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.2471,
+          "prog": 0.2471,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.1733,
+          "prog": 0.4203,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "foam",
+          "gain": -0.1011,
+          "prog": 0.3193,
+          "parts": "0/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.6807,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 18,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 8,
+      "budget": 12,
+      "used": 4,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 5564.2,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam"
+      ],
+      "leftovers": [],
+      "ms": 5558,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.1879,
+          "prog": 0.1879,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "foam",
+          "gain": -0.104,
+          "prog": 0.0839,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.8921,
+          "prog": 0.976,
+          "parts": "5/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.024,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 19,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 8,
+      "budget": 12,
+      "used": 2,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "7/7",
+      "work0": 6571.2,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 4275,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.4984,
+          "prog": 0.4984,
+          "parts": "0/7"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.5016,
+          "prog": 1,
+          "parts": "7/7"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 20,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 9,
+      "budget": 13,
+      "used": 13,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 4218,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 21713,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.7549,
+          "prog": 0.7549,
+          "parts": "1/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.0395,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 10,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 11,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 12,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7943,
+          "parts": "1/6"
+        },
+        {
+          "n": 13,
+          "tool": "water",
+          "gain": 0.2057,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 21,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 9,
+      "budget": 13,
+      "used": 4,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 7609.2,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 6365,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.146,
+          "prog": 0.146,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.1339,
+          "prog": 0.2799,
+          "parts": "2/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.2783,
+          "prog": 0.5583,
+          "parts": "2/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.4417,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 22,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 10,
+      "budget": 14,
+      "used": 2,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "7/7",
+      "work0": 7186.4,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 4248,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "water",
+          "gain": 0.5249,
+          "prog": 0.5249,
+          "parts": "0/7"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.4751,
+          "prog": 1,
+          "parts": "7/7"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 23,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 10,
+      "budget": 14,
+      "used": 14,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 4729,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 22670,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.7784,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 10,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 11,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 12,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 13,
+          "tool": "water",
+          "gain": 0,
+          "prog": 0.7784,
+          "parts": "1/6"
+        },
+        {
+          "n": 14,
+          "tool": "water",
+          "gain": 0.2216,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 24,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 11,
+      "budget": 15,
+      "used": 15,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": true,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 9600.8,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 24441,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.0784,
+          "prog": 0.0784,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.3918,
+          "prog": 0.4702,
+          "parts": "1/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.0463,
+          "prog": 0.5165,
+          "parts": "1/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0075,
+          "prog": 0.5241,
+          "parts": "1/6"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0059,
+          "prog": 0.53,
+          "parts": "1/6"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.001,
+          "prog": 0.531,
+          "parts": "1/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0008,
+          "prog": 0.5317,
+          "parts": "1/6"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.0005,
+          "prog": 0.5322,
+          "parts": "1/6"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0.0005,
+          "prog": 0.5327,
+          "parts": "1/6"
+        },
+        {
+          "n": 10,
+          "tool": "water",
+          "gain": 0.0004,
+          "prog": 0.5331,
+          "parts": "1/6"
+        },
+        {
+          "n": 11,
+          "tool": "water",
+          "gain": 0.0003,
+          "prog": 0.5334,
+          "parts": "1/6"
+        },
+        {
+          "n": 12,
+          "tool": "water",
+          "gain": 0.0003,
+          "prog": 0.5337,
+          "parts": "1/6"
+        },
+        {
+          "n": 13,
+          "tool": "water",
+          "gain": 0.0003,
+          "prog": 0.534,
+          "parts": "1/6"
+        },
+        {
+          "n": 14,
+          "tool": "water",
+          "gain": 0.0002,
+          "prog": 0.5342,
+          "parts": "1/6"
+        },
+        {
+          "n": 15,
+          "tool": "water",
+          "gain": 0.4658,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 25,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 10,
+      "budget": 14,
+      "used": 14,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": true,
+      "stalled": false,
+      "parts": "7/7",
+      "work0": 6472.9,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 22736,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "foam",
+          "gain": 0,
+          "prog": 0,
+          "parts": "0/7"
+        },
+        {
+          "n": 2,
+          "tool": "water",
+          "gain": 0.4763,
+          "prog": 0.4763,
+          "parts": "0/7"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.1621,
+          "prog": 0.6383,
+          "parts": "1/7"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.0036,
+          "prog": 0.642,
+          "parts": "1/7"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0016,
+          "prog": 0.6435,
+          "parts": "1/7"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0009,
+          "prog": 0.6444,
+          "parts": "1/7"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0007,
+          "prog": 0.6451,
+          "parts": "1/7"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.0005,
+          "prog": 0.6456,
+          "parts": "1/7"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0.0003,
+          "prog": 0.6459,
+          "parts": "1/7"
+        },
+        {
+          "n": 10,
+          "tool": "water",
+          "gain": 0.0003,
+          "prog": 0.6462,
+          "parts": "1/7"
+        },
+        {
+          "n": 11,
+          "tool": "water",
+          "gain": 0.0002,
+          "prog": 0.6464,
+          "parts": "1/7"
+        },
+        {
+          "n": 12,
+          "tool": "water",
+          "gain": 0.0002,
+          "prog": 0.6466,
+          "parts": "1/7"
+        },
+        {
+          "n": 13,
+          "tool": "water",
+          "gain": 0.0002,
+          "prog": 0.6468,
+          "parts": "1/7"
+        },
+        {
+          "n": 14,
+          "tool": "water",
+          "gain": 0.3532,
+          "prog": 1,
+          "parts": "7/7"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 26,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 11,
+      "budget": 15,
+      "used": 6,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "5/5",
+      "work0": 4711,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 7045,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.2287,
+          "prog": 0.2287,
+          "parts": "0/5"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.1534,
+          "prog": 0.382,
+          "parts": "0/5"
+        },
+        {
+          "n": 3,
+          "tool": "scraper",
+          "gain": 0.1332,
+          "prog": 0.5152,
+          "parts": "0/5"
+        },
+        {
+          "n": 4,
+          "tool": "foam",
+          "gain": -0.0963,
+          "prog": 0.4189,
+          "parts": "0/5"
+        },
+        {
+          "n": 5,
+          "tool": "foam",
+          "gain": -0.0401,
+          "prog": 0.3788,
+          "parts": "0/5"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.6212,
+          "prog": 1,
+          "parts": "5/5"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 27,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 11,
+      "budget": 15,
+      "used": 7,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "4/4",
+      "work0": 4780.7,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 8761,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.2531,
+          "prog": 0.2531,
+          "parts": "0/4"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.2178,
+          "prog": 0.4709,
+          "parts": "0/4"
+        },
+        {
+          "n": 3,
+          "tool": "scraper",
+          "gain": 0.1745,
+          "prog": 0.6454,
+          "parts": "0/4"
+        },
+        {
+          "n": 4,
+          "tool": "foam",
+          "gain": -0.0733,
+          "prog": 0.5721,
+          "parts": "0/4"
+        },
+        {
+          "n": 5,
+          "tool": "foam",
+          "gain": -0.0219,
+          "prog": 0.5502,
+          "parts": "0/4"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.4131,
+          "prog": 0.9633,
+          "parts": "3/4"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0367,
+          "prog": 1,
+          "parts": "4/4"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 28,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 12,
+      "budget": 16,
+      "used": 16,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": true,
+      "stalled": false,
+      "parts": "7/7",
+      "work0": 6894,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 24953,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.1327,
+          "prog": 0.1327,
+          "parts": "0/7"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.1125,
+          "prog": 0.2452,
+          "parts": "0/7"
+        },
+        {
+          "n": 3,
+          "tool": "foam",
+          "gain": -0.0573,
+          "prog": 0.1879,
+          "parts": "0/7"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.393,
+          "prog": 0.5809,
+          "parts": "1/7"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.0715,
+          "prog": 0.6524,
+          "parts": "1/7"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.005,
+          "prog": 0.6574,
+          "parts": "1/7"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0027,
+          "prog": 0.66,
+          "parts": "1/7"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.0019,
+          "prog": 0.6619,
+          "parts": "1/7"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0.0016,
+          "prog": 0.6635,
+          "parts": "1/7"
+        },
+        {
+          "n": 10,
+          "tool": "water",
+          "gain": 0.0014,
+          "prog": 0.6649,
+          "parts": "1/7"
+        },
+        {
+          "n": 11,
+          "tool": "water",
+          "gain": 0.0013,
+          "prog": 0.6662,
+          "parts": "1/7"
+        },
+        {
+          "n": 12,
+          "tool": "water",
+          "gain": 0.0013,
+          "prog": 0.6674,
+          "parts": "1/7"
+        },
+        {
+          "n": 13,
+          "tool": "water",
+          "gain": 0.001,
+          "prog": 0.6684,
+          "parts": "1/7"
+        },
+        {
+          "n": 14,
+          "tool": "water",
+          "gain": 0.0012,
+          "prog": 0.6696,
+          "parts": "1/7"
+        },
+        {
+          "n": 15,
+          "tool": "water",
+          "gain": 0.0009,
+          "prog": 0.6705,
+          "parts": "1/7"
+        },
+        {
+          "n": 16,
+          "tool": "water",
+          "gain": 0.3295,
+          "prog": 1,
+          "parts": "7/7"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 29,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 12,
+      "budget": 16,
+      "used": 7,
+      "stars": 3,
+      "complete": true,
+      "prog": 1,
+      "forced": false,
+      "stalled": false,
+      "parts": "6/6",
+      "work0": 8174,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 10316,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.1318,
+          "prog": 0.1318,
+          "parts": "0/6"
+        },
+        {
+          "n": 2,
+          "tool": "foam",
+          "gain": -0.0702,
+          "prog": 0.0616,
+          "parts": "0/6"
+        },
+        {
+          "n": 3,
+          "tool": "water",
+          "gain": 0.4468,
+          "prog": 0.5084,
+          "parts": "0/6"
+        },
+        {
+          "n": 4,
+          "tool": "water",
+          "gain": 0.3833,
+          "prog": 0.8917,
+          "parts": "5/6"
+        },
+        {
+          "n": 5,
+          "tool": "scraper",
+          "gain": 0.0863,
+          "prog": 0.978,
+          "parts": "5/6"
+        },
+        {
+          "n": 6,
+          "tool": "foam",
+          "gain": -0.0697,
+          "prog": 0.9083,
+          "parts": "5/6"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0917,
+          "prog": 1,
+          "parts": "6/6"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": 30,
+      "mode": "current",
+      "strategy": "reasoned",
+      "par": 13,
+      "budget": 17,
+      "used": 17,
+      "stars": 1,
+      "complete": true,
+      "prog": 1,
+      "forced": true,
+      "stalled": false,
+      "parts": "7/7",
+      "work0": 8626.8,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "polish",
+        "fold",
+        "dryer"
+      ],
+      "toolSet": [
+        "water",
+        "scraper",
+        "foam",
+        "polisher"
+      ],
+      "leftovers": [],
+      "ms": 26078,
+      "strokes": [
+        {
+          "n": 1,
+          "tool": "scraper",
+          "gain": 0.1585,
+          "prog": 0.1585,
+          "parts": "0/7"
+        },
+        {
+          "n": 2,
+          "tool": "scraper",
+          "gain": 0.0842,
+          "prog": 0.2428,
+          "parts": "0/7"
+        },
+        {
+          "n": 3,
+          "tool": "scraper",
+          "gain": 0.1276,
+          "prog": 0.3703,
+          "parts": "0/7"
+        },
+        {
+          "n": 4,
+          "tool": "foam",
+          "gain": -0.0484,
+          "prog": 0.3219,
+          "parts": "0/7"
+        },
+        {
+          "n": 5,
+          "tool": "water",
+          "gain": 0.2926,
+          "prog": 0.6145,
+          "parts": "0/7"
+        },
+        {
+          "n": 6,
+          "tool": "water",
+          "gain": 0.0714,
+          "prog": 0.6858,
+          "parts": "1/7"
+        },
+        {
+          "n": 7,
+          "tool": "water",
+          "gain": 0.0017,
+          "prog": 0.6876,
+          "parts": "1/7"
+        },
+        {
+          "n": 8,
+          "tool": "water",
+          "gain": 0.0012,
+          "prog": 0.6888,
+          "parts": "1/7"
+        },
+        {
+          "n": 9,
+          "tool": "water",
+          "gain": 0.0008,
+          "prog": 0.6896,
+          "parts": "1/7"
+        },
+        {
+          "n": 10,
+          "tool": "water",
+          "gain": 0.0006,
+          "prog": 0.6902,
+          "parts": "1/7"
+        },
+        {
+          "n": 11,
+          "tool": "water",
+          "gain": 0.0005,
+          "prog": 0.6906,
+          "parts": "1/7"
+        },
+        {
+          "n": 12,
+          "tool": "water",
+          "gain": 0.0003,
+          "prog": 0.691,
+          "parts": "1/7"
+        },
+        {
+          "n": 13,
+          "tool": "water",
+          "gain": 0.0003,
+          "prog": 0.6912,
+          "parts": "1/7"
+        },
+        {
+          "n": 14,
+          "tool": "water",
+          "gain": 0.0002,
+          "prog": 0.6915,
+          "parts": "1/7"
+        },
+        {
+          "n": 15,
+          "tool": "water",
+          "gain": 0.0002,
+          "prog": 0.6917,
+          "parts": "1/7"
+        },
+        {
+          "n": 16,
+          "tool": "water",
+          "gain": 0.0002,
+          "prog": 0.6919,
+          "parts": "1/7"
+        },
+        {
+          "n": 17,
+          "tool": "water",
+          "gain": 0.3081,
+          "prog": 1,
+          "parts": "7/7"
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

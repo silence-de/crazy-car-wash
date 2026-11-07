@@ -1,0 +1,254 @@
+{
+  "generated": "2026-11-06T19:06:10.811Z",
+  "replayButton": {
+    "beforeUsed": 1,
+    "afterUsed": 1,
+    "afterProg": 0.4695,
+    "errors": [
+      "wash.level?.replay is not a function"
+    ]
+  },
+  "backgroundInterrupt": {
+    "mid": {
+      "used": 1,
+      "state": "PLAYING",
+      "prog": 0
+    },
+    "end": {
+      "used": 1,
+      "state": "IDLE",
+      "prog": 0
+    },
+    "snapshots": 1,
+    "errors": []
+  },
+  "rapidTaps": {
+    "attempts": 6,
+    "acceptedUsed": 1,
+    "prog": 0.4672,
+    "feedback": {
+      "toasts": [],
+      "floaters": null
+    },
+    "errors": []
+  },
+  "foamRule": {
+    "initial": {
+      "prog": 0,
+      "foam": 0,
+      "mud": 2292.8,
+      "objects": [
+        {
+          "k": "oil",
+          "soft": false,
+          "hp": 1
+        }
+      ]
+    },
+    "afterFoam": {
+      "prog": 0,
+      "foam": 5470.3,
+      "mud": 2292.8,
+      "objects": [
+        {
+          "k": "oil",
+          "soft": true,
+          "hp": 1
+        }
+      ]
+    },
+    "afterWater": {
+      "prog": 0.9124,
+      "foam": 0,
+      "mud": 319.5,
+      "objects": []
+    },
+    "progressDeltaFoam": 0,
+    "errors": []
+  },
+  "polishRule": {
+    "initial": {
+      "prog": 0,
+      "dull": 1928.1,
+      "mud": 1613.4
+    },
+    "polishFirstGains": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "afterPolish": {
+      "prog": 0,
+      "dull": 1928.1
+    },
+    "polishAfterWater": {
+      "before": {
+        "prog": 0.7941,
+        "dull": 1928.1,
+        "mud": 0
+      },
+      "after": {
+        "prog": 1,
+        "dull": 0
+      },
+      "gain": 0.2059
+    },
+    "errors": []
+  },
+  "verbs": {
+    "zero": {
+      "verbs": [
+        "straight"
+      ],
+      "wide": false,
+      "fold": false,
+      "stats": {
+        "waterR": 70,
+        "waterRate": 30,
+        "foamR": 70,
+        "foamRate": 13.5,
+        "scraperR": 42,
+        "blade": 2.5,
+        "polishR": 70,
+        "polishRate": 13.5,
+        "rushTime": 6,
+        "rushFill": 1
+      }
+    },
+    "upgraded": {
+      "verbs": [
+        "straight",
+        "prewash",
+        "slowfoam",
+        "warm"
+      ],
+      "stats": {
+        "waterR": 70,
+        "waterRate": 30,
+        "foamR": 70,
+        "foamRate": 13.5,
+        "scraperR": 42,
+        "blade": 2.5,
+        "polishR": 70,
+        "polishRate": 13.5,
+        "rushTime": 6,
+        "rushFill": 1
+      },
+      "toolSet": [
+        "water"
+      ]
+    },
+    "gate": {
+      "stars": 30,
+      "verbs": [
+        "straight",
+        "scraper",
+        "foam",
+        "wide",
+        "fold"
+      ],
+      "lvl7": true,
+      "lvl13": true
+    },
+    "declaredButUnused": [
+      "prewash",
+      "slowfoam",
+      "warm",
+      "dryer"
+    ],
+    "errors": []
+  },
+  "oldLevelEasier": {
+    "fresh": {
+      "before": {
+        "wide": false,
+        "fold": false,
+        "verbs": 1
+      },
+      "gains": [
+        0.3963,
+        0.0172,
+        0.4396,
+        0.0269,
+        0.12
+      ],
+      "prog": 1,
+      "used": 3,
+      "complete": true
+    },
+    "veteran": {
+      "before": {
+        "wide": false,
+        "fold": false,
+        "verbs": 7
+      },
+      "gains": [
+        0.5917,
+        0.0075,
+        0.4008
+      ],
+      "prog": 1,
+      "used": 2,
+      "complete": true
+    }
+  },
+  "segmentSwitch": {
+    "before": {
+      "used": 0,
+      "state": "IDLE",
+      "parts": "0/7"
+    },
+    "mid": {
+      "used": 1,
+      "state": "PLAYING"
+    },
+    "after": {
+      "used": 1,
+      "state": "IDLE",
+      "parts": "2/7",
+      "prog": 0.5853
+    },
+    "sceneState": "shifting",
+    "errors": []
+  },
+  "offlineOverlap": {
+    "modal": true,
+    "offlineSheet": true,
+    "levelSelect": false,
+    "actKeys": [
+      "offline1",
+      "offline2"
+    ],
+    "levelButtonsAlive": false,
+    "errors": []
+  },
+  "corruptProgress": {
+    "levelSelect": false,
+    "cards": 0,
+    "unlocked": 0,
+    "errors": [
+      "Invalid count value: -4"
+    ]
+  },
+  "levelTargets": [
+    {
+      "act": "pause",
+      "w": 40,
+      "h": 40,
+      "txt": ""
+    },
+    {
+      "act": "levelUndo",
+      "w": 55,
+      "h": 32,
+      "txt": "↶ 撤销"
+    },
+    {
+      "act": "levelWash",
+      "w": 52,
+      "h": 32,
+      "txt": "↺ 重洗"
+    }
+  ]
+}

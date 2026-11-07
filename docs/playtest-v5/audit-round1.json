@@ -1,0 +1,433 @@
+{
+  "generated": "2026-11-06T19:02:23.329Z",
+  "versions": {
+    "v1": {
+      "screen": "wash",
+      "modal": false,
+      "levelSelect": false,
+      "dayText": "第 1 天",
+      "v5Hud": false,
+      "saveKey": [
+        "bubblebay.claude.v1.play1"
+      ],
+      "errors": []
+    },
+    "v2": {
+      "screen": "wash",
+      "modal": false,
+      "levelSelect": false,
+      "dayText": "第 1 天",
+      "v5Hud": false,
+      "saveKey": [
+        "bubblebay.claude.v1.play2"
+      ],
+      "errors": []
+    },
+    "v3": {
+      "screen": "wash",
+      "modal": false,
+      "levelSelect": false,
+      "dayText": "第 1 天",
+      "v5Hud": false,
+      "saveKey": [
+        "bubblebay.claude.v1.play3"
+      ],
+      "errors": []
+    },
+    "v4": {
+      "screen": "wash",
+      "modal": true,
+      "modalCls": "modal",
+      "levelSelect": false,
+      "dayText": "第 1 局",
+      "v5Hud": false,
+      "saveKey": [
+        "bubblebay.claude.v1.play4"
+      ],
+      "errors": []
+    },
+    "v5": {
+      "screen": "home",
+      "modal": true,
+      "modalCls": "modal",
+      "levelSelect": true,
+      "dayText": "第 1 天",
+      "v5Hud": false,
+      "saveKey": [
+        "bubblebay.claude.v1.play5"
+      ],
+      "errors": []
+    }
+  },
+  "v5": {
+    "levelSelect": {
+      "cards": 30,
+      "unlocked": 1,
+      "closeVisibleFirstScreen": false,
+      "closeTop": 1943,
+      "sheetScroll": 1860,
+      "sheetClient": 726,
+      "smallTargets": [
+        {
+          "act": "settings",
+          "w": 40,
+          "h": 40,
+          "txt": ""
+        }
+      ],
+      "zoneHeaders": [
+        "A · 小区",
+        "B · 工地",
+        "C · 菜市场",
+        "D · 公园",
+        "E · 车展"
+      ],
+      "errors": []
+    },
+    "hitGrid": {
+      "samples": 161,
+      "blocked": 51,
+      "byClass": {
+        "circle.[object": 1,
+        "DIV.pill": 2,
+        "B.": 2,
+        "svg.[object": 4,
+        "DIV.": 29,
+        "BUTTON.round-btn": 1,
+        "BUTTON.sh-btn": 2,
+        "DIV.tools": 2,
+        "SPAN.tool-lock": 5,
+        "BUTTON.tool": 1,
+        "SMALL.": 2
+      },
+      "examples": [
+        {
+          "x": 30,
+          "y": 20,
+          "tag": "circle",
+          "cls": "[object",
+          "act": ""
+        },
+        {
+          "x": 90,
+          "y": 20,
+          "tag": "DIV",
+          "cls": "pill",
+          "act": ""
+        },
+        {
+          "x": 195,
+          "y": 20,
+          "tag": "B",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 320,
+          "y": 20,
+          "tag": "svg",
+          "cls": "[object",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 20,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 30,
+          "y": 40,
+          "tag": "svg",
+          "cls": "[object",
+          "act": ""
+        },
+        {
+          "x": 90,
+          "y": 40,
+          "tag": "DIV",
+          "cls": "pill",
+          "act": ""
+        },
+        {
+          "x": 195,
+          "y": 40,
+          "tag": "B",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 320,
+          "y": 40,
+          "tag": "BUTTON",
+          "cls": "round-btn",
+          "act": "pause"
+        },
+        {
+          "x": 370,
+          "y": 40,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 60,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 80,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 100,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 120,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 140,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 160,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 180,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 200,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 240,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 280,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 320,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 380,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 440,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 500,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 560,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        },
+        {
+          "x": 370,
+          "y": 620,
+          "tag": "DIV",
+          "cls": "",
+          "act": ""
+        }
+      ],
+      "errors": []
+    },
+    "cancelLostStroke": {
+      "beforeUsed": 1,
+      "afterUsed": 1,
+      "lost": 0
+    },
+    "backgroundLostStroke": {
+      "beforeUsed": 1,
+      "afterUsed": 2,
+      "snapshotCount": 2
+    },
+    "progressKey": null,
+    "stateMachine": [
+      {
+        "step": "initial",
+        "used": 0,
+        "state": "IDLE",
+        "prog": 0,
+        "complete": false,
+        "work0": 2764.41,
+        "finished": false,
+        "screen": "wash",
+        "active": true,
+        "modal": false,
+        "hud": "0笔 / 标准杆 2 上限 7 笔 · 最少 — ↶ 撤销 ↺ 重洗"
+      },
+      {
+        "step": "one stroke",
+        "used": 1,
+        "state": "IDLE",
+        "prog": 0.4984,
+        "complete": false,
+        "work0": 2764.41,
+        "finished": false,
+        "screen": "wash",
+        "active": true,
+        "modal": false,
+        "hud": "1笔 / 标准杆 2 上限 7 笔 · 最少 — ↶ 撤销 ↺ 重洗"
+      },
+      {
+        "step": "undo",
+        "used": 0,
+        "state": "IDLE",
+        "prog": 0,
+        "complete": false,
+        "work0": 2764.41,
+        "finished": false,
+        "screen": "wash",
+        "active": true,
+        "modal": false,
+        "hud": "0笔 / 标准杆 2 上限 7 笔 · 最少 — ↶ 撤销 ↺ 重洗"
+      },
+      {
+        "step": "replay",
+        "used": 0,
+        "state": "IDLE",
+        "prog": 0,
+        "complete": false,
+        "work0": 2764.41,
+        "finished": false,
+        "screen": "wash",
+        "active": true,
+        "modal": false,
+        "hud": "0笔 / 标准杆 2 上限 7 笔 · 最少 — ↶ 撤销 ↺ 重洗"
+      },
+      {
+        "step": "5 rapid taps",
+        "used": 1,
+        "state": "IDLE",
+        "prog": 0.4274,
+        "complete": false,
+        "work0": 2764.41,
+        "finished": false,
+        "screen": "wash",
+        "active": true,
+        "modal": false,
+        "hud": "1笔 / 标准杆 2 上限 7 笔 · 最少 — ↶ 撤销 ↺ 重洗"
+      },
+      {
+        "step": "pointercancel",
+        "used": 1,
+        "state": "IDLE",
+        "prog": 0.4274,
+        "complete": false,
+        "work0": 2764.41,
+        "finished": false,
+        "screen": "wash",
+        "active": true,
+        "modal": false,
+        "hud": "1笔 / 标准杆 2 上限 7 笔 · 最少 — ↶ 撤销 ↺ 重洗"
+      }
+    ],
+    "stateMachineErrors": [
+      "pageerror: wash.level?.replay is not a function"
+    ],
+    "result": {
+      "open": true,
+      "cls": "modal",
+      "text": "第 1 关 · 标准杆以内 完美规划！★★★ 2本局笔数 2标准杆 2历史最少 3累计星星 本关规则：从车顶往下画一笔，水会自己走完 下一关 → 再挑战一次（同一辆车） 关卡页 · 回旧关补星",
+      "buttons": [
+        {
+          "act": "levelNext",
+          "txt": "下一关 →"
+        },
+        {
+          "act": "levelReplay",
+          "txt": "再挑战一次（同一辆车）"
+        },
+        {
+          "act": "levelSelect",
+          "txt": "关卡页 · 回旧关补星"
+        }
+      ],
+      "progress": "{\"1\":{\"stars\":3,\"bestStrokes\":2,\"plays\":1}}",
+      "nextUnlocked": {
+        "1": {
+          "stars": 3,
+          "bestStrokes": 2,
+          "plays": 1
+        }
+      },
+      "afterNext": {
+        "levelId": 2,
+        "screen": "wash",
+        "modal": false
+      },
+      "afterSelect": {
+        "levelSelect": true,
+        "cards": 30,
+        "unlocked": 3,
+        "acts": [
+          "level",
+          "levelClose"
+        ]
+      },
+      "errors": []
+    },
+    "production": {
+      "bb": "undefined",
+      "debugBar": 1,
+      "levelSelect": true,
+      "errors": []
+    }
+  },
+  "notes": []
+}
