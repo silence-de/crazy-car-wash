@@ -20,8 +20,9 @@ import {
   noteAd,
   playVersion,
 } from './save.js';
-import { UI, ICON, TOOL_ICON, carThumb, resultsHTML, levelUpHTML, upgradesHTML, albumHTML, tasksHTML, settingsHTML, offlineHTML, dayIntroHTML, pauseHTML, confirmHTML, adHTML, shareHTML, timeUpHTML, failHTML, propGiftHTML, propText, perkPickHTML, runIntroHTML, runResultHTML } from './ui.js';
+import { UI, ICON, TOOL_ICON, carThumb, resultsHTML, levelUpHTML, upgradesHTML, albumHTML, tasksHTML, settingsHTML, offlineHTML, dayIntroHTML, pauseHTML, confirmHTML, adHTML, shareHTML, timeUpHTML, failHTML, propGiftHTML, propText, perkPickHTML, runIntroHTML, runResultHTML, levelSelectHTML, levelResultHTML } from './ui.js';
 import { rogueMeta, PERKS } from './rogue.js';
+import { startLevel as v5StartLevel, progressSummary } from './v5.js';
 import { sound } from './audio.js';
 import { Particles, Floaters, CoinFlyers, CoinBurst, rainbow } from './particles.js';
 import { WashScene } from './wash.js';
@@ -84,15 +85,16 @@ const game = {
   onTimeUp: (info) => onTimeUp(info),
   onPerkOffer: (offer, onPick) => offerPerks(offer, onPick),
   onRunEnd: (r) => onRunEnd(r),
+  onLevelEnd: (r) => onLevelEnd(r),
 };
 const wash = new WashScene(game);
 game.wash = wash;
 
 store.load();
 if (!store.s.seed) store.s.seed = (Math.random() * 1e9) | 0;
-// ?v=1, ?v=2 or ?v=3 picks the way to play, so each version has its own link for comparing them
+// ?v=1 ... ?v=5 picks the way to play, so each version has its own link and its own save for comparing them
 // (?control=drag / ?control=nozzle from the first comparison links still work)
-if (['1', '2', '3', '4'].includes(params.get('v'))) store.s.settings.version = `v${params.get('v')}`;
+if (['1', '2', '3', '4', '5'].includes(params.get('v'))) store.s.settings.version = `v${params.get('v')}`;
 else if (params.has('control')) store.s.settings.version = params.get('control') === 'drag' ? 'v1' : 'v2';
 sound.setSfx(store.s.settings.sfx);
 sound.setMusic(store.s.settings.music);
@@ -167,14 +169,17 @@ function refreshHome() {
   const plan = dayPlan(s.day);
   const goalTxt = plan.timed ? ` · 目标 ¥${fmtMoney(plan.goal)}` : '';
   const rogue = playVersion() === 'v4' ? rogueMeta() : null;
+  const v5 = playVersion() === 'v5' ? progressSummary() : null;
   ui.refreshHome({
     shopTitle,
-    retry: rogue ? `开始第 ${rogue.runs + 1} 局` : s.lastFail && s.lastFail.day === s.day ? `再战第 ${s.day} 天` : '',
-    forecast: rogue
-      ? `🧼 洗车肉鸽 · 最高纪录 ¥${fmtMoney(rogue.best)} · 强化 ${rogue.unlocked.length}/${PERKS.filter((p) => p.tier === 'white' || p.tier === 'blue').length}`
-      : plan.challenge
-        ? `${plan.challenge.icon} 挑战日：${plan.challenge.name}${goalTxt}`
-        : `${ev.icon} 今日预报：${ev.name} · ${ev.desc}${goalTxt}`,
+    retry: v5 ? '选择关卡' : rogue ? `开始第 ${rogue.runs + 1} 局` : s.lastFail && s.lastFail.day === s.day ? `再战第 ${s.day} 天` : '',
+    forecast: v5
+      ? `🎯 一笔洗净 · 累计 ${v5.stars} ★ · 30 关可重复挑战`
+      : rogue
+        ? `🧼 洗车肉鸽 · 最高纪录 ¥${fmtMoney(rogue.best)} · 强化 ${rogue.unlocked.length}/${PERKS.filter((p) => p.tier === 'white' || p.tier === 'blue').length}`
+        : plan.challenge
+          ? `${plan.challenge.icon} 挑战日：${plan.challenge.name}${goalTxt}`
+          : `${ev.icon} 今日预报：${ev.name} · ${ev.desc}${goalTxt}`,
     next: nextUnlockHTML(),
     upgradeBadge: affordableUpgrades(),
     albumBadge: albumReady(),
@@ -217,8 +222,11 @@ function confetti(n = 60) {
 
 function simulateAd(then) {
   ui.modal(adHTML(), { dismiss: false });
+  const token = ui.current;
   sound.click();
   setTimeout(() => {
+    // If the ad sheet was dismissed or replaced while "watching", the reward must not be paid.
+    if (ui.current !== token) return;
     ui.closeModal(true);
     then();
   }, 1500);
@@ -229,6 +237,7 @@ function simulateAd(then) {
 function goHome() {
   game.screen = 'home';
   ui.show('home');
+  ui.setV5Mode(false);
   ui.coach(null);
   sound.stopLoops();
   sound.startMusic('home');
@@ -303,7 +312,83 @@ function onRunEnd(r) {
   setTimeout(() => ui.modal(runResultHTML(r), { dismiss: false }), 600);
 }
 
+// ---------------------------------------------------------------- v5: level select & results
+
+function openLevelSelect() {
+  goHome();
+  game.act = {
+    level: (id) => {
+      sound.click();
+      ui.closeModal(true);
+      startLevelById(Number(id));
+    },
+    levelClose: () => {
+      sound.click();
+      ui.closeModal(true);
+      refreshHome();
+    },
+  };
+  ui.modal(levelSelectHTML(progressSummary()), { dismiss: false, cls: 'sheet' });
+}
+
+function startLevelById(id) {
+  const info = progressSummary().levels[id - 1];
+  if (!info || !info.unlocked) {
+    sound.nope();
+    openLevelSelect();
+    return;
+  }
+  game.screen = 'wash';
+  ui.show('wash');
+  sound.startMusic('shift');
+  resize();
+  wash.startDay();
+  v5StartLevel(wash, id);
+  ui.setLevel();
+  syncCoins();
+}
+
+function onLevelEnd(r) {
+  game.flyers.flush();
+  game.burst.flush();
+  syncCoins();
+  if (r.stars === 3) {
+    sound.fanfare();
+    confetti(60);
+  } else sound.pop();
+  game.act = {
+    levelReplay: () => {
+      sound.click();
+      ui.closeModal(true);
+      startLevelById(r.id);
+    },
+    levelNext: () => {
+      sound.click();
+      const nextId = r.id + 1;
+      // Crossing a zone can fail the cumulative-star gate even though the level was cleared.
+      // Send the player back to the list (which explains the gate) instead of replaying level 30.
+      if (nextId > 30 || !r.nextUnlocked) {
+        ui.closeModal(true);
+        openLevelSelect();
+        return;
+      }
+      ui.closeModal(true);
+      startLevelById(nextId);
+    },
+    levelSelect: () => {
+      sound.click();
+      ui.closeModal(true);
+      openLevelSelect();
+    },
+  };
+  ui.modal(levelResultHTML(r), { dismiss: false });
+}
+
 function beginDay() {
+  if (playVersion() === 'v5') {
+    openLevelSelect();
+    return;
+  }
   if (playVersion() === 'v4') {
     beginRun();
     return;
@@ -499,7 +584,15 @@ function showLevelUps(levels, then) {
 // ---------------------------------------------------------------- modal handlers
 
 const act = (name) => (arg, el, e) => game.act[name]?.(arg, el, e);
-for (const name of ['claim', 'claim2', 'offline1', 'offline2', 'share', 'tuAd', 'tuProp', 'tuEnd', 'failHome', 'failRetry', 'perk', 'runGo', 'runAgain', 'runHome']) ui.on(name, act(name));
+for (const name of ['claim', 'claim2', 'offline1', 'offline2', 'share', 'tuAd', 'tuProp', 'tuEnd', 'failHome', 'failRetry', 'perk', 'runGo', 'runAgain', 'runHome', 'level', 'levelClose', 'levelReplay', 'levelNext', 'levelSelect']) ui.on(name, act(name));
+ui.on('levelUndo', () => {
+  sound.unlock();
+  wash.level?.undo();
+});
+ui.on('levelWash', () => {
+  sound.unlock();
+  wash.level?.replay();
+});
 ui.on('closeModal', () => {
   sound.click();
   ui.closeModal();
@@ -695,14 +788,19 @@ ui.on('setVersion', (v) => {
 ui.on('quitDay', () => {
   ui.closeModal(true);
   wash.quit();
-  goHome();
+  // v5 has no "shop day" to go back to -- leaving a level returns to the level list.
+  if (playVersion() === 'v5') openLevelSelect();
+  else goHome();
 });
 
 function checkOffline() {
   const o = offlineEarnings();
   if (!o) return false;
   const rate = apprenticeRate(upg('apprentice'));
+  let claimed = false;
   const finish = (mult) => {
+    if (claimed) return;
+    claimed = true;
     store.s.offlineFrom = Date.now();
     ui.closeModal(true);
     burstCoins(null, o.amount * mult);
@@ -711,6 +809,8 @@ function checkOffline() {
   game.act = {
     offline1: () => finish(1),
     offline2: () => {
+      if (claimed || !adsLeft()) return;
+      noteAd();
       ui.closeModal(true);
       simulateAd(() => finish(2));
     },
@@ -744,7 +844,8 @@ canvas.addEventListener('pointermove', (e) => {
 });
 const up = (e) => wash.pointerUp(e.pointerId);
 canvas.addEventListener('pointerup', up);
-canvas.addEventListener('pointercancel', up);
+// A cancelled pointer is not a decision: in v5 it must NOT consume a stroke.
+canvas.addEventListener('pointercancel', () => wash.pointerUp());
 canvas.addEventListener('pointerleave', () => {
   wash.pointer.hover = false;
 });
@@ -755,7 +856,7 @@ window.addEventListener('keydown', (e) => {
     const map = { Digit1: 'water', Digit2: 'scraper', Digit3: 'foam', Digit4: 'polisher' };
     if (map[e.code]) wash.selectTool(map[e.code]);
     if (e.code === 'Escape') openPause();
-  } else if (e.code === 'Escape' && ui.modalOpen) ui.closeModal();
+  } else if (e.code === 'Escape' && ui.modalDismissible) ui.closeModal();
 });
 
 let hiddenAt = 0;
@@ -843,7 +944,8 @@ else start(hot?.data ?? {});
 
 // ---------------------------------------------------------------- debug (?debug)
 
-if (/debug/.test(location.search)) {
+// Debug tools must never ship in the public Pages build: they can grant unlimited coins.
+if (import.meta.env.DEV && /debug/.test(location.search)) {
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:6px;flex-wrap:wrap;max-width:420px;font:12px sans-serif';
   const btn = (label, fn) => {
@@ -883,4 +985,4 @@ if (/debug/.test(location.search)) {
   document.body.appendChild(bar);
 }
 
-window.__bb = { game, wash, store, sound };
+if (import.meta.env.DEV) window.__bb = { game, wash, store, sound };

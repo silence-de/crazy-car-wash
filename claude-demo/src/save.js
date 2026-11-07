@@ -2,12 +2,12 @@
 import { UPGRADES, TOOLS, CARS, TASK_POOL, TUNING, xpForLevel, apprenticeRate } from './config.js';
 import { todayKey, hashStr, Rng } from './util.js';
 
-// A version opened from its own link (?v=1, ?v=2, ?v=3) keeps its own save, so comparing them starts
+// A version opened from its own link (?v=1 ... ?v=5) keeps its own save, so comparing them starts
 // each one from day 1; without the parameter the original save is used.
 const VERSION_LINK = (() => {
   try {
     const v = new URLSearchParams(location.search).get('v');
-    return ['1', '2', '3', '4'].includes(v) ? v : null;
+    return ['1', '2', '3', '4', '5'].includes(v) ? v : null;
   } catch {
     return null;
   }
@@ -108,12 +108,13 @@ export function toolStats() {
   };
 }
 
-/** The three ways to play, kept side by side for comparison (docs/game-design-v0.4-shop-boss.md). */
+/** The ways to play, kept side by side for comparison (docs/game-design-v0.7-v5-web-demo.md). */
 export const PLAY_VERSIONS = [
   { id: 'v1', name: '拖动洗车', short: 'v1 拖动' },
   { id: 'v2', name: '泡泡喷头', short: 'v2 喷头' },
   { id: 'v3', name: '经营 · 老板出手', short: 'v3 经营' },
   { id: 'v4', name: '洗车肉鸽', short: 'v4 肉鸽' },
+  { id: 'v5', name: '一笔洗净 · 关卡制', short: 'v5 一笔' },
 ];
 export const playVersion = () => (PLAY_VERSIONS.some((v) => v.id === store.s.settings.version) ? store.s.settings.version : 'v4');
 
@@ -252,11 +253,14 @@ export function affordableUpgrades() {
 export function offlineEarnings(now = Date.now()) {
   const s = store.s;
   const lv = upg('apprentice');
-  if (!lv) return null;
-  const from = Math.max(s.offlineFrom || s.lastSeen, s.lastSeen - 1);
-  const ms = Math.min(8 * 3600e3, now - from);
-  if (ms < 3 * 60e3) return null;
+  if (!lv || !Number.isFinite(now)) return null;
+  // A tampered / NaN timestamp used to slip through every guard and write NaN into the wallet.
+  const a = Number.isFinite(s.offlineFrom) ? s.offlineFrom : 0;
+  const b = Number.isFinite(s.lastSeen) ? s.lastSeen : 0;
+  const from = Math.max(a || b, b - 1);
+  const ms = Math.min(8 * 3600e3, Math.max(0, now - from));
+  if (!Number.isFinite(ms) || ms < 3 * 60e3) return null;
   const amount = Math.round((apprenticeRate(lv) * ms) / 3600e3);
-  if (amount < 5) return null;
+  if (!Number.isFinite(amount) || amount < 5) return null;
   return { ms, amount, cars: Math.max(1, Math.round(ms / 60e3 / 9)) };
 }

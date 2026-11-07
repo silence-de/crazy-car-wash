@@ -9,6 +9,7 @@ import { rainbow } from './particles.js';
 import { Nozzle, STICK_R } from './nozzle.js';
 import { STAFF, staffUnlocked, Worker, NEED_TEXT } from './staff.js';
 import { Run } from './rogue.js';
+import { LevelRun } from './v5.js';
 import { drawAvatar } from './avatar.js';
 
 const BASE_STATS = { waterR: 28, waterRate: 7.5, polishR: 34, polishRate: 3.4 };
@@ -81,6 +82,11 @@ export class WashScene {
   /** v4: a run of the car-wash roguelite (rogue.js) instead of a business day. */
   get rogueMode() {
     return playVersion() === 'v4';
+  }
+
+  /** v5: one level, one stroke at a time (v5.js). Not a business day, not a run. */
+  get levelMode() {
+    return playVersion() === 'v5';
   }
 
   // ---------------------------------------------------------------- day setup
@@ -165,6 +171,9 @@ export class WashScene {
     this.run = this.rogueMode ? new Run(this) : null;
     this.ui.setRogueMode(!!this.run);
     if (this.run) this.run.setup();
+    // v5: a level replaces the business day; main.js calls level.setup(id) right after startDay().
+    this.level = this.levelMode ? new LevelRun(this) : null;
+    this.ui.setV5Mode?.(this.levelMode);
     this.refreshTools();
     this.updateBayTabs(true);
     this.refreshProps();
@@ -703,7 +712,8 @@ export class WashScene {
     const L = this.layout(model);
     const res = Math.min(2.6, L.s * this.game.dpr);
     const car = new WashCar(model, c.plan, c.seed, res);
-    c.par = this.estimatePar(car, c, L.s);
+    // v5 uses a hand-authored stroke par, never the "seconds of continuous spraying" estimate.
+    c.par = this.levelMode && this.level ? this.level.par : this.estimatePar(car, c, L.s);
     c.dirtScore = car.work0 * (c.golden ? 1.5 : 1);
     c.before = car.snapshot(110, 190, 'wait');
     c.coinPool = c.price * TUNING.cleanCoins;
@@ -904,10 +914,12 @@ export class WashScene {
     // v3: the boss's car has gone (or the boss asked to leave): back to the whole shop
     if (this.shopMode && this.wantShop && !this.shopView && (this.state === 'washing' || this.state === 'idle')) this.enterShop();
     if (this.slideT > 0) this.slideT = Math.max(0, this.slideT - dt);
-    this.updateClock(dt);
-    if (this.closing) return;
-    this.updateArrivals(dt);
-    this.updateQueue(dt);
+    if (!this.levelMode) {
+      this.updateClock(dt);
+      if (this.closing) return;
+      this.updateArrivals(dt);
+      this.updateQueue(dt);
+    }
     if (this.rushT > 0) {
       this.rushT -= dt;
       if (this.rushT <= 0) {
@@ -919,6 +931,7 @@ export class WashScene {
     this.updateSplats(dt);
     this.updateFlow(dt);
     if (this.run) this.run.update(dt);
+    if (this.level) this.level.update(dt);
     this.stateT += dt;
     if (this.shopView) this.updateShop();
     else switch (this.state) {
@@ -929,7 +942,7 @@ export class WashScene {
         else {
           const other = this.bayIndexWithCar();
           if (other >= 0) this.switchBay(other, true);
-          else if (!this.timed && !this.pending.length && !this.ended && this.bays.every((b, i) => i === this.bi || b.state === 'idle')) this.endDay(true);
+          else if (!this.levelMode && !this.timed && !this.pending.length && !this.ended && this.bays.every((b, i) => i === this.bi || b.state === 'idle')) this.endDay(true);
         }
         break;
       }
@@ -974,6 +987,13 @@ export class WashScene {
           this.game.particles.spawn({ kind: 'spark', x: this.carPos.x + this.rng.range(-40, 40), y: this.carPos.y + this.car.m.L * this.carScale * 0.45, size: this.rng.range(5, 9), color: rainbow(this.rng.int(0, 5)), life: 0.7, rot: this.rng.range(0, TAU) });
         }
         if (k >= 1) {
+          // v5 used to cut straight to the result sheet, skipping the fourth feedback beat.
+          // Play the same drive-off finale, then show the sheet; keep the clean car alive so the
+          // scene behind the modal still renders.
+          if (this.levelMode) {
+            this.level?.showResult();
+            break;
+          }
           this.car.dispose();
           const eb = emptyBay();
           for (const kk of BAY_KEYS) this[kk] = eb[kk];
@@ -1081,6 +1101,7 @@ export class WashScene {
   }
 
   onCarReady() {
+    if (this.level) return; // v5 announces its own level rule in LevelRun.onCarReady()
     const s = store.s;
     const c = this.cur;
     const counts = this.car.counts;
@@ -1146,9 +1167,9 @@ export class WashScene {
       this.uiT = 0.1;
       this.ui.setProgress(car.isComplete() ? 1 : Math.min(0.99, prog));
       this.ui.setParts(car.parts.filter((pp) => pp.list.length).map((pp) => ({ name: pp.name, done: pp.done })));
-      const stars = this.starsFor(this.washT, c.par);
+      const stars = this.levelMode && this.level ? this.level.stars() : this.starsFor(this.washT, c.par);
       this.mood = stars === 3 ? 'idle' : stars === 2 ? 'wait' : 'angry';
-      this.ui.setMood(c, 1 - this.washT / (c.par * 1.6), stars, this.mood);
+      if (!this.levelMode) this.ui.setMood(c, 1 - this.washT / (c.par * 1.6), stars, this.mood);
       this.refreshTools();
       this.refreshProps();
     }
@@ -1161,7 +1182,7 @@ export class WashScene {
         if (!this.coachKey) this.ui.coach(null);
       }, 2800);
     }
-    if (car.isComplete()) this.finishCar();
+    if (car.isComplete() && (!this.levelMode || (this.level && this.level.canFinish()))) this.finishCar();
     else if (this.segs && this.segIdx < this.segs.length - 1) {
       this.segCheckT -= dt;
       if (this.segCheckT <= 0) {
@@ -1176,6 +1197,7 @@ export class WashScene {
   // Safety net: the player keeps scrubbing an almost clean car but a sliver nobody can find is left.
   // After a few seconds of scrubbing we finish it for them instead of letting the day run out.
   updateTail(dt, prog) {
+    if (this.levelMode) return; // v5 sweeps the last 10% at the end of each stroke
     const midSeg = this.segs && this.segIdx < this.segs.length - 1;
     const near = midSeg ? (this.segLeft ?? 1) < 0.1 : prog > 0.975;
     if (!near || !this.pointer.down) return;
@@ -1319,7 +1341,8 @@ export class WashScene {
         break;
       }
       case 'polisher': {
-        const r = st.polishR / s;
+        // v5 previews the wide verb on every tool, so the actual band must match the preview.
+        const r = (st.polishR * (this.levelMode ? this.sprayRMul : 1)) / s;
         const rate = st.polishRate * (rush ? TUNING.rushBoost.rate : 1) * this.sprayMul;
         const d = Math.hypot(x1 - x0, y1 - y0);
         const steps = Math.max(1, Math.min(48, Math.ceil(d / (r * 0.4))));
@@ -1328,20 +1351,33 @@ export class WashScene {
         let none = false;
         for (let k = 1; k <= steps; k++) {
           const t = k / steps;
-          const res = car.polish(lerp(x0, x1, t), lerp(y0, y1, t), r, dt / steps, rate, vx, vy);
+          // v5 relaxes both blockers: a one-stroke player cannot clear every last cell of mud
+          // or a few stray foam bubbles before polishing, and doing so is not an interesting
+          // decision. v1-v4 keep the original strict thresholds.
+          const res = car.polish(lerp(x0, x1, t), lerp(y0, y1, t), r, dt / steps, rate, vx, vy,
+            this.levelMode ? 0.75 : 0.35, this.levelMode ? 0.85 : 0.35);
           removed += res.removed;
           blocked += res.blocked;
           none = res.none;
         }
         work = removed * 0.6;
         if (removed > 0.02 && Math.random() < dt * 30) fx.spawn({ kind: 'spark', x: p.x + this.rng.range(-r * s, r * s), y: p.y + this.rng.range(-r * s, r * s), size: this.rng.range(4, 10), color: '#FFFFFF', life: 0.5, rot: this.rng.range(0, TAU) });
-        if (blocked > 6 && removed < 0.01) this.hint('polishMud');
+        if (blocked > 6 && removed < 0.01) {
+          if (this.levelMode) {
+            // A player following the old rule text polished a muddy car and got ZERO gain for
+            // four strokes. Give an actionable, throttled hint instead of two overlapping ones.
+            if (this.time - (this.polishHintAt || -9) > 2.5) {
+              this.polishHintAt = this.time;
+              this.ui.toast('先换水枪冲净泥和泡沫，再回来抛光', 'gold', 1900);
+            }
+          } else this.hint('polishMud');
+        }
         if (none) this.hint('noWax');
         sound.loopLevel('polish', 0.32, { speed: clamp(speed / 900) });
         break;
       }
       case 'scraper': {
-        const r = st.scraperR / s;
+        const r = (st.scraperR * (this.levelMode ? this.sprayRMul : 1)) / s;
         const res = car.scrape(x0, y0, x1, y1, r, st.blade * (rush ? 1.6 : 1));
         if (res.peeled > 0) sound.scrape();
         if (res.chipped > 0) {
@@ -1364,6 +1400,7 @@ export class WashScene {
 
   // "连洗": uninterrupted cleaning builds a counter with rising ticks and coin milestones.
   addFlow(work) {
+    if (this.levelMode) return; // v5 rewards each stroke, not continuous scrub time
     const f = this.flow;
     // the streak rewards pointing the nozzle yourself; the autopilot washes but builds no 连洗
     if (this.nozzleMode && this.nozzle.mode === 'auto') return;
@@ -1392,6 +1429,7 @@ export class WashScene {
   }
 
   updateFlow(dt) {
+    if (this.levelMode) return;
     const f = this.flow;
     if (f.pop > 0) f.pop = Math.max(0, f.pop - dt);
     if (f.t > 0) {
@@ -1455,6 +1493,7 @@ export class WashScene {
   }
 
   addRush(v) {
+    if (this.levelMode) return; // frozen V5_STATS: no rush boost, otherwise par is not reproducible
     if (this.rushT > 0) return;
     this.rush = Math.min(1, this.rush + v * this.stats.rushFill);
     if (this.rush >= 1) this.startRush();
@@ -1685,10 +1724,21 @@ export class WashScene {
       }
     }
     this.needNow = need;
-    this.ui.setTools(this.tool, badges, need);
+    this.ui.setTools(this.tool, badges, need, this.levelMode && this.level ? this.level.toolSet() : null);
   }
 
   selectTool(id) {
+    if (this.levelMode && this.level) {
+      // Levels gate tools by zone, not by shop level (a fresh v5 save is Lv.1).
+      if (!this.level.allowedTool(id)) {
+        sound.nope();
+        this.ui.toast('这一关还用不了这个工具');
+        return;
+      }
+      if (this.tool !== id) sound.click();
+      this.setTool(id);
+      return;
+    }
     if (!toolUnlocked(id)) {
       sound.nope();
       const t = { scraper: 2, foam: 3, polisher: 5 }[id];
@@ -1818,8 +1868,14 @@ export class WashScene {
     c.after = car.snapshot(110, 190, 'happy');
     car.addWholeSweep(1.2);
     car.burstGlints(car.g.cells, 42);
-    const stars = this.starsFor(this.washT, c.par);
-    const pay = this.computePay(c, stars, this.washT, true);
+    const stars = this.levelMode && this.level ? this.level.stars() : this.starsFor(this.washT, c.par);
+    const pay = this.computePay(c, stars, this.washT, !this.levelMode);
+    // Replaying pays only a fraction: stars, not coin grinding, are the reason to come back.
+    if (this.levelMode && this.level?.isReplay) {
+      pay.total = Math.round(pay.total * 0.3);
+      pay.tip = 0;
+      pay.comboBonus = 0;
+    }
     // v3: customers tip 30% more when the boss washed their car personally
     const bossTip = this.shopMode ? Math.max(1, Math.round(pay.tip * 0.3)) : 0;
     pay.tip += bossTip;
@@ -1836,7 +1892,10 @@ export class WashScene {
     this.ui.setParts(car.parts.filter((p) => p.list.length).map((p) => ({ name: p.name, done: true })));
     this.ui.setCombo(this.combo);
     if (this.run) this.run.hud();
-    else this.ui.setDay(this.day, this.served, this.timed ? 0 : this.total, this.lost);
+    else if (this.levelMode && this.level) {
+      this.level.onFinish(stars);
+      this.ui.setDay(this.level.L.id, 0, 0, 0, '关');
+    } else this.ui.setDay(this.day, this.served, this.timed ? 0 : this.total, this.lost);
     this.ui.coach(null);
     this.coachHand = false;
     sound.boom();
@@ -2034,6 +2093,10 @@ export class WashScene {
   // With the nozzle, the finger only points it (see nozzle.js) and the nozzle moves the pointer.
 
   pointerDown(x, y, id) {
+    if (this.levelMode && this.level) {
+      this.level.pointerDown(x, y, id);
+      return;
+    }
     if (this.shopMode && this.shopView) {
       this.shopTap(x, y);
       return;
@@ -2050,6 +2113,10 @@ export class WashScene {
   }
 
   pointerMove(x, y, id) {
+    if (this.levelMode && this.level) {
+      this.level.pointerMove(x, y, id);
+      return;
+    }
     if (this.shopMode && this.shopView) return;
     if (this.nozzleMode) {
       this.nozzle.move(x, y, id);
@@ -2064,6 +2131,10 @@ export class WashScene {
 
   /** A finger lifted (with its id), or the game letting go of the screen itself (without one). */
   pointerUp(id) {
+    if (this.levelMode && this.level) {
+      this.level.pointerUp(id);
+      return;
+    }
     if (this.nozzleMode) {
       if (id !== undefined) {
         this.nozzle.up(id);
@@ -2132,11 +2203,12 @@ export class WashScene {
       ctx.restore();
     }
     if (this.run) this.run.draw(ctx);
+    if (this.level) this.level.draw(ctx);
     if (this.state === 'washing' && this.slideT <= 0) {
       if (this.nozzleMode) this.drawNozzle(ctx);
       else this.drawTool(ctx);
     }
-    this.drawFlow(ctx);
+    if (!this.levelMode) this.drawFlow(ctx);
     if (this.nozzleMode) this.drawStick(ctx);
     if (this.coachHand && this.car) {
       if (this.nozzleMode) this.drawTapHand(ctx);

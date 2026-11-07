@@ -1,6 +1,6 @@
 // DOM overlay: HUD, toolbar, customer card, queue, toasts, coach marks and modal sheets.
 import { CARS, CAR_ORDER, SPECIES, SPECIES_ORDER, TOOLS, UPGRADES, TREASURES, TASK_POOL, PROPS } from './config.js';
-import { store, upgradeInfo, xpProgress, ensureDaily, taskState, toolUnlocked, PLAY_VERSIONS, playVersion, versionLink } from './save.js';
+import { store, upgradeInfo, xpProgress, ensureDaily, taskState, toolUnlocked, PLAY_VERSIONS, playVersion, versionLink, adsLeft } from './save.js';
 import { avatarURL } from './avatar.js';
 import { renderThumb } from './carArt.js';
 import { fmtMoney, fmtDuration } from './util.js';
@@ -65,6 +65,14 @@ export class UI {
         <button class="round-btn" data-act="pause" aria-label="暂停">${ICON.pause}</button>
       </header>
       <div class="lvbar" data-lvbar><span data-lv>Lv.1</span><div class="lvtrack"><i data-xp></i></div></div>
+      <div class="stroke-hud hidden" data-stroke>
+        <div class="sh-count"><b data-stroke-used>0</b><span>笔 / 标准杆 <b data-stroke-par>0</b></span></div>
+        <div class="sh-meta" data-stroke-meta>历史最少 —</div>
+        <div class="sh-acts">
+          <button class="sh-btn" data-act="levelUndo">↶ 撤销</button>
+          <button class="sh-btn" data-act="levelWash">↺ 重洗</button>
+        </div>
+      </div>
       <div class="goalbar hidden" data-goalbar><b data-goaltext>¥0 / ¥0</b><div class="goaltrack"><i data-goalfill></i><u data-gm="1"></u><u data-gm="2"></u><u data-gm="3"></u></div><span class="goalstars" data-goalstars>☆☆☆</span></div>
       <section class="cust" data-cust>
         <div class="cust-av"><img data-av alt="" /></div>
@@ -145,6 +153,39 @@ export class UI {
   setRogueMode(on) {
     this.wash.classList.toggle('v4', on);
     if (!on) this.setPerks([]);
+  }
+
+  /**
+   * v5: hide the business-day HUD (level bar, queue, props, rush, combo) and show the stroke
+   * counter instead. Called from WashScene.startDay() for every version, so switching back
+   * from v5 always restores the regular HUD.
+   */
+  setV5Mode(on) {
+    this.wash.classList.toggle('v5', !!on);
+    const hud = $('[data-stroke]', this.wash);
+    if (hud) hud.classList.toggle('hidden', !on);
+    if (!on) return;
+    $('[data-stroke-used]', hud).textContent = '0';
+    $('[data-stroke-par]', hud).textContent = '0';
+    $('[data-stroke-meta]', hud).textContent = '上限 — · 最少 —';
+    hud.classList.remove('over');
+  }
+
+  /** Stroke budget: the only number that decides 3 stars, so it gets its own always-visible HUD. */
+  setStrokeHUD(used, par, best, budget, note = '') {
+    const hud = $('[data-stroke]', this.wash);
+    if (!hud) return;
+    $('[data-stroke-used]', hud).textContent = used;
+    $('[data-stroke-par]', hud).textContent = par;
+    const meta = $('[data-stroke-meta]', hud);
+    meta.textContent = note ? `${note} · 上限 ${budget}` : `上限 ${budget} 笔 · 最少 ${best || '—'}`;
+    meta.classList.toggle('note', !!note);
+    hud.classList.toggle('over', used > par);
+    if (used) {
+      hud.classList.remove('pulse');
+      void hud.offsetWidth;
+      hud.classList.add('pulse');
+    }
   }
 
   /** The boosts picked this run, as chips with their level, and how far it is to the next pick. */
@@ -417,10 +458,14 @@ export class UI {
     ).join('');
   }
 
-  setTools(selected, badges = {}, need = null) {
+  /**
+   * v5 passes `allowedTools` (a Set from LevelRun.toolSet()): a level gates its tools by zone,
+   * not by shop Lv., so a fresh v5 save can use the scraper on level 7.
+   */
+  setTools(selected, badges = {}, need = null, allowedTools = null) {
     for (const b of this.toolsEl.children) {
       const id = b.dataset.tool;
-      const unlocked = toolUnlocked(id);
+      const unlocked = allowedTools ? allowedTools.has(id) : toolUnlocked(id);
       b.classList.toggle('locked', !unlocked);
       b.classList.toggle('sel', id === selected);
       b.classList.toggle('need', unlocked && id === need && id !== selected);
@@ -428,6 +473,8 @@ export class UI {
       const n = badges[id] || 0;
       badge.classList.toggle('hidden', !unlocked || !n);
       badge.textContent = n > 9 ? '9+' : n;
+      const lockText = b.querySelector('.tool-lock small');
+      if (lockText) lockText.textContent = allowedTools ? '未开放' : `Lv.${TOOLS.find((t) => t.id === id)?.unlock ?? 2}`;
     }
   }
 
@@ -507,7 +554,7 @@ export class UI {
     const wrap = el(`<div class="modal-wrap ${cls}"><div class="scrim"></div><div class="modal">${html}</div></div>`);
     layer.appendChild(wrap);
     requestAnimationFrame(() => wrap.classList.add('in'));
-    this.current = { wrap, onClose };
+    this.current = { wrap, onClose, dismiss };
     if (dismiss) wrap.querySelector('.scrim').addEventListener('click', () => this.closeModal());
     return wrap.querySelector('.modal');
   }
@@ -527,6 +574,11 @@ export class UI {
 
   get modalOpen() {
     return !!this.current;
+  }
+
+  /** False for sheets that must not be skipped (rewarded ad, perk pick, level select). */
+  get modalDismissible() {
+    return !!this.current?.dismiss;
   }
 }
 
@@ -663,10 +715,14 @@ export function settingsHTML() {
 }
 
 export function offlineHTML(o, rate) {
+  const ads = adsLeft();
+  const adBtn = ads > 0
+    ? `<button class="btn ghost" data-act="offline2">📺 双倍领取<small>今日还可看 ${ads} 次</small></button>`
+    : `<button class="btn ghost" disabled>📺 今日次数用完</button>`;
   return `<div class="offline"><div class="duck-hero">${ICON.duck}</div><span class="kicker">欢迎回来</span><h2>鸭鸭学徒一直在帮你</h2>
     <p>你离开的 ${fmtDuration(o.ms)} 里，它洗了大约 ${o.cars} 辆车。<br/><small>每小时 ¥${rate}，最多累计 8 小时</small></p>
     <div class="offline-amt">${ICON.coin}<b>¥${fmtMoney(o.amount)}</b></div>
-    <div class="btn-row"><button class="btn ghost" data-act="offline2">📺 双倍领取<small>广告位演示</small></button><button class="btn primary" data-act="offline1">收下</button></div></div>`;
+    <div class="btn-row">${adBtn}<button class="btn primary" data-act="offline1">收下</button></div></div>`;
 }
 
 export function dayIntroHTML(day, event, plan, info) {
@@ -770,10 +826,13 @@ function versionButtons() {
 }
 
 export function pauseHTML() {
+  const v = playVersion();
+  const back = v === 'v5' ? '回到关卡页' : '回到店铺';
+  const cost = v === 'v4' ? '这局不算' : v === 'v5' ? '本关不算' : '本日进度不保存';
   return `<div class="pause"><h2>暂停中</h2><p>洗到一半的车会乖乖等你。</p>
     <div class="btn-col"><button class="btn primary wide" data-act="closeModal">继续洗车</button></div>
     <p class="ver-note">${versionLink() ? '玩法版本（每种有自己的存档，切换会打开那一版，今天的进度不保存）' : '玩法版本（工位数从下一天开始变）'}</p>${versionButtons()}
-    <div class="btn-col"><button class="btn ghost wide" data-act="settings">设置</button><button class="btn ghost wide" data-act="quitDay">回到店铺（${playVersion() === 'v4' ? '这局不算' : '本日进度不保存'}）</button></div></div>`;
+    <div class="btn-col"><button class="btn ghost wide" data-act="settings">设置</button><button class="btn ghost wide" data-act="quitDay">${back}（${cost}）</button></div></div>`;
 }
 
 export function confirmHTML(text, yesAct, yes = '确定') {
@@ -792,5 +851,70 @@ export function shareHTML(url) {
 
 export function adHTML() {
   return `<div class="adsim"><div class="ad-spin"></div><b>激励视频广告位</b><small>正式版接入微信 / 抖音广告组件<br/>演示中 1.5 秒后自动发放奖励</small></div>`;
+}
+
+// ---------------------------------------------------------------- v5: level select & result
+//
+// v5 has no "days": the 30 levels are the whole game. Summaries come from v5.js:progressSummary(),
+// which reads an independent localStorage key so v1–v4 saves stay untouched.
+
+/** The 30 hand-authored levels, grouped in 5 zones gated by cumulative stars. */
+export function levelSelectHTML(sum) {
+  const zones = sum.zones.map((z) => {
+    const levels = sum.levels.filter((L) => L.zone === z.id);
+    const got = levels.reduce((n, L) => n + L.stars, 0);
+    const cards = levels.map((L) => {
+      // Defensive clamp: v5.js:progress() already sanitises localStorage, but a caller can pass
+      // a hand-built summary. '★'.repeat(-4) throws RangeError and used to white-screen boot.
+      const got3 = Math.max(0, Math.min(3, Math.round(Number(L.stars) || 0)));
+      const stars = `<span class="ls-stars">${'★'.repeat(got3)}<s>${'★'.repeat(3 - got3)}</s></span>`;
+      const cls = `ls-card${L.unlocked ? '' : ' locked'}${got3 === 3 ? ' perfect' : ''}`;
+      return `<button class="${cls}" data-act="level" data-arg="${L.id}" ${L.unlocked ? '' : 'disabled'}>
+        <b class="ls-no">${String(L.id).padStart(2, '0')}</b>
+        <span class="ls-body"><small>${L.rule}</small><em>${CARS[L.type]?.name || ''} · 标准杆 ${L.par} 笔${L.best ? ` · 最少 ${L.best}` : ''}</em>${stars}</span>
+        ${L.unlocked ? '' : `<span class="ls-lock">${ICON.lock}</span>`}
+      </button>`;
+    }).join('');
+    const gate = z.open
+      ? `本区 ${got} / 18 ★ · 已过的关可重复挑战`
+      : `累计 ${z.need} ★ 解锁（当前 ${sum.stars} ★）`;
+    return `<section class="ls-zone${z.open ? '' : ' closed'}">
+      <header><b>${z.id} · ${z.name}</b><small>${gate}</small></header>
+      <div class="ls-grid">${cards}</div>
+    </section>`;
+  }).join('');
+  return `<div class="level-select">
+    <div class="sheet-head"><span class="kicker">画一笔，松手，水会自己走完</span><h2>选择关卡</h2>
+      <div class="ls-total">${ICON.star}<b>${sum.stars}</b><small>/ 90 累计星星</small></div>
+      <button class="ls-close" data-act="levelClose" aria-label="回到店铺">×</button></div>
+    <p class="ls-note">不超过标准杆 = 3 ★，多 1 笔 = 2 ★，多 2 笔 = 1 ★。先想好起笔和落笔，比洗得快更重要。</p>
+    ${zones}
+    <button class="btn ghost wide" data-act="levelClose">回到店铺</button>
+  </div>`;
+}
+
+/** One level's result. "Next" is only offered when the next level is actually unlocked. */
+export function levelResultHTML(r) {
+  const stars = `<span class="stars">${'★'.repeat(r.stars)}<s>${'★'.repeat(3 - r.stars)}</s></span>`;
+  const over = r.used - r.par;
+  const verdict = over <= 0 ? '标准杆以内' : `比标准杆多 ${over} 笔`;
+  return `<div class="level-result">
+    <div class="sheet-head"><span class="kicker">第 ${r.id} 关 · ${verdict}</span>
+      <h2>${r.stars === 3 ? '完美规划！' : r.stars === 2 ? '洗干净啦' : '过关'}</h2>${stars}</div>
+    <div class="res-grid">
+      <div><b>${r.used}</b><span>本局笔数</span></div>
+      <div><b>${r.par}</b><span>标准杆</span></div>
+      <div><b>${r.best}</b><span>历史最少</span></div>
+      <div><b>${r.totalStars}</b><span>累计星星</span></div>
+    </div>
+    <p class="ls-note">本关规则：${r.rule}</p>
+    ${(r.levelUps || []).length ? `<p class="ls-tip">店铺升到 <b>Lv.${r.levelUps[r.levelUps.length - 1]}</b>！回店铺升级工具，再来旧关补星会更省笔。</p>` : ''}
+    ${r.stars === 3 ? '' : `<p class="ls-tip">试试让一笔顺路带走两片污渍；解锁的新笔法也能回旧关补星。</p>`}
+    <div class="btn-col">
+      ${r.nextUnlocked && r.id < 30 ? '<button class="btn primary wide" data-act="levelNext">下一关 →</button>' : ''}
+      <button class="btn ghost wide" data-act="levelReplay">再挑战一次（同一辆车）</button>
+      <button class="btn ghost wide" data-act="levelSelect">关卡页 · 回旧关补星</button>
+    </div>
+  </div>`;
 }
 

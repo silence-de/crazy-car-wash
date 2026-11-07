@@ -1,5 +1,5 @@
-// Assembles the GitHub Pages site in dist-pages/: the page comparing the four ways to play
-// (pages/index.html) and the single-file game as play.html (?v=1 … ?v=4 pick the version).
+// Assembles the GitHub Pages site in dist-pages/: the page comparing the five ways to play
+// (pages/index.html) and the single-file game as play.html (?v=1 … ?v=5 pick the version).
 // Run after `vite build && node scripts/inline.mjs`; `npm run build:pages` does all three.
 import fs from 'node:fs';
 import path from 'node:path';

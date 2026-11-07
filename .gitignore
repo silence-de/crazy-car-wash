@@ -8,6 +8,7 @@ output/
 .DS_Store
 .claude/
 .playwright-cli/
+.workbuddy/
 
 # kept on this machine for reference only (early 3D demos by other models)
 /kimi-demo/

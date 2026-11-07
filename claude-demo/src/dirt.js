@@ -1130,7 +1130,12 @@ export class WashCar {
     return { added };
   }
 
-  polish(x, y, r, dt, power, vx = 0, vy = 0) {
+  /**
+   * `muddyLimit` is v5-only: a continuous-scrub player can afford to clear every single cell
+   * before polishing, but a one-stroke player cannot. v5 passes 0.75 so "mostly rinsed" counts;
+   * v1-v4 keep the original 0.35 (default arg), so this does not change their behaviour.
+   */
+  polish(x, y, r, dt, power, vx = 0, vy = 0, muddyLimit = 0.35, foamLimit = 0.35) {
     this.touchCritters(x, y, r, vx, vy);
     if (!this.dull) return { removed: 0, blocked: 0, none: true };
     const rate = power * dt;
@@ -1139,7 +1144,7 @@ export class WashCar {
     const removed = -dull.brush(x, y, r, (i, f) => {
       const a = dull.amt[i];
       if (a <= 0) return undefined;
-      if (this.mud.ratio(i) > 0.35 || this.film.ratio(i) > 0.35 || this.foam.amt[i] > 0.35) {
+      if (this.mud.ratio(i) > muddyLimit || this.film.ratio(i) > muddyLimit || this.foam.amt[i] > foamLimit) {
         blocked++;
         return undefined;
       }

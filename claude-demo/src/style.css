@@ -2294,3 +2294,312 @@ a.btn {
   font-size: 13px;
   font-weight: 800;
 }
+
+/* ---------------------------------------------------------------- v5: one stroke, one decision */
+
+/* A level is not a business day: hide everything that implies a shift, a queue or a timer. */
+.wash-ui.v5 .lvbar,
+.wash-ui.v5 .goalbar,
+.wash-ui.v5 .queue,
+.wash-ui.v5 .props,
+.wash-ui.v5 .bays,
+.wash-ui.v5 .rushbar,
+.wash-ui.v5 .combo,
+.wash-ui.v5 .perks,
+.wash-ui.v5 .shop-back,
+.wash-ui.v5 .day-dots,
+.wash-ui.v5 .mood,
+.wash-ui.v5 .cust-line {
+  display: none !important;
+}
+/*
+ * The v5 customer card is read-only, but .cust sets pointer-events:auto. Any stroke starting
+ * over it (measured at y=80..140 on a 390x844 screen) was swallowed by the DOM layer, so the
+ * player drew a line, saw nothing happen and got no feedback. Let it fall through to #game.
+ */
+.wash-ui.v5 .cust,
+.wash-ui.v5 .cust * {
+  pointer-events: none;
+}
+/* The rule is the decision input, so give it a whole row instead of squeezing the name. */
+.wash-ui.v5 .cust-head {
+  flex-wrap: wrap;
+}
+.wash-ui.v5 .cust-head .req {
+  order: 3;
+  flex: 1 0 100%;
+  margin-left: 0;
+  white-space: normal;
+  text-align: left;
+  border-radius: 10px;
+  line-height: 1.25;
+}
+
+/* Sits in the gap between the parts row and the tool dock, never over the car. */
+.stroke-hud {
+  position: absolute;
+  bottom: 94px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  background: rgba(255, 253, 247, 0.94);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 3px 0 var(--ink);
+  pointer-events: none;
+}
+.stroke-hud.pulse {
+  animation: sh-pop 0.32s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+@keyframes sh-pop {
+  0% { transform: scale(0.94); }
+  60% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+.sh-count {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.sh-count > b {
+  font-size: 27px;
+  line-height: 1;
+  font-weight: 900;
+  color: var(--lemon-deep);
+  -webkit-text-stroke: 1px var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sh-count span {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.sh-count span b {
+  font-size: 13px;
+  color: var(--ink);
+}
+.stroke-hud.over .sh-count > b {
+  color: var(--coral);
+}
+.sh-meta {
+  flex: 1;
+  min-width: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink-soft);
+  text-align: right;
+}
+.sh-acts {
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+.sh-btn {
+  padding: 8px 10px;
+  min-height: 44px;          /* measured 32px before; below the 44px touch-target minimum */
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  box-shadow: 0 2px 0 var(--ink);
+  font: 900 11px var(--font);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.wash-ui.v5 .round-btn {
+  width: 44px;
+  height: 44px;
+}
+.sh-meta.note {
+  color: var(--coral);
+  font-weight: 900;
+}
+.sh-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Level select sheet */
+.level-select .sheet-head {
+  position: relative;
+}
+.ls-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 2px 12px 2px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: var(--cream);
+  font-weight: 900;
+}
+.ls-total svg {
+  width: 22px;
+  height: 22px;
+}
+.ls-total b {
+  font-size: 20px;
+  color: var(--lemon-deep);
+  -webkit-text-stroke: 0.8px var(--ink);
+}
+.ls-total small {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.ls-note {
+  margin: 6px 0 12px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.55 !important;
+}
+.ls-zone {
+  margin: 12px 0;
+  padding: 10px;
+  border: 2px dashed rgba(35, 55, 77, 0.3);
+  border-radius: 16px;
+  background: rgba(255, 244, 221, 0.55);
+}
+.ls-zone.closed {
+  opacity: 0.62;
+}
+.ls-zone > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.ls-zone > header b {
+  font-size: 14px;
+  font-weight: 900;
+}
+.ls-zone > header small {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  text-align: right;
+}
+.ls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ls-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 76px;
+  padding: 6px;
+  text-align: left;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink);
+  font: 700 11px var(--font);
+}
+.ls-card:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.ls-card.perfect {
+  background: #fff6d8;
+}
+.ls-card.locked {
+  background: #eae6dc;
+  border-color: rgba(35, 55, 77, 0.4);
+  box-shadow: none;
+}
+.ls-no {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--lemon-deep);
+  -webkit-text-stroke: 0.8px var(--ink);
+}
+.ls-body {
+  flex: 1;
+  min-width: 0;
+}
+.ls-body small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+.ls-body em {
+  display: block;
+  margin: 2px 0;
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 900;
+}
+.ls-stars {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--lemon-deep);
+}
+.ls-stars s {
+  text-decoration: none;
+  color: #ddd5c2;
+}
+.ls-lock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(234, 230, 220, 0.72);
+}
+.ls-lock svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Level result */
+.level-result {
+  text-align: center;
+}
+.level-result .sheet-head {
+  margin-bottom: 4px;
+}
+.ls-tip {
+  margin: 6px 0 !important;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--cream);
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+.level-result .btn-col .btn {
+  margin-top: 8px;
+}
+/* The level sheet used to have its only exit at y=1943 px: a first-time v5 player was
+   dropped into a non-dismissible modal with no visible way back to the shop. */
+.ls-close {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--sh);
+  font: 900 24px/1 var(--font);
+  color: var(--ink);
+  cursor: pointer;
+}
+.ls-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
