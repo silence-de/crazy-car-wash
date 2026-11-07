@@ -888,6 +888,9 @@ export function levelSelectHTML(sum) {
       <div class="ls-total">${ICON.star}<b>${sum.stars}</b><small>/ 90 累计星星</small></div>
       <button class="ls-close" data-act="levelClose" aria-label="回到店铺">×</button></div>
     <p class="ls-note">不超过标准杆 = 3 ★，多 1 笔 = 2 ★，多 2 笔 = 1 ★。先想好起笔和落笔，比洗得快更重要。</p>
+    ${sum.nextUnlock
+      ? `<p class="ls-tip">下一个能力 <b>${sum.nextUnlock.name}</b>：${sum.nextUnlock.desc} · 还差 <b>${sum.nextUnlock.left} ★</b>，回旧关补星就能解锁</p>`
+      : '<p class="ls-tip">能力已全部解锁 · 回旧关刷三星记录</p>'}
     ${zones}
     <button class="btn ghost wide" data-act="levelClose">回到店铺</button>
   </div>`;

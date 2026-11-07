@@ -70,8 +70,19 @@ export function starsForStrokes(used, par) {
 /** Progress summary for the level-select sheet. */
 export function progressSummary() {
   const p = progress();
+  const stars = totalStars(p);
+  let upgrades = {};
+  try { upgrades = store.s.upgrades || {}; } catch { /* Node parity host has no save */ }
+  const owned = new Set(unlockedVerbs(p, upgrades));
+  // The level sheet has to answer "how do I get stronger?". Only star-gated verbs belong here:
+  // zone verbs arrive automatically, and shop verbs are surfaced by the result sheet's levelUps hint.
+  const next = V5_VERBS.filter((v) => v.unlock?.stars && !owned.has(v.id))
+    .sort((a, b) => a.unlock.stars - b.unlock.stars)[0] || null;
   return {
-    stars: totalStars(p),
+    stars,
+    nextUnlock: next
+      ? { name: next.name, desc: next.desc, need: next.unlock.stars, left: Math.max(0, next.unlock.stars - stars) }
+      : null,
     levels: LEVELS.map((L) => ({
       ...L,
       unlocked: isUnlocked(L.id, p),

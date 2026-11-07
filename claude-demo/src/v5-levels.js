@@ -132,7 +132,7 @@ export const V5_VERBS = [
   { id: 'straight', name: '直喷', desc: '基础水枪一笔', unlock: { zone: 'A' } },
   { id: 'scraper', name: '刮刀笔', desc: '一笔处理小广告 / 干泥块', unlock: { zone: 'B' } },
   { id: 'foam', name: '泡沫笔', desc: '铺泡沫，下一笔冲掉鸟屎 / 油污', unlock: { zone: 'C' } },
-  { id: 'wide', name: '扇喷／宽笔', desc: '笔宽 ×1.8，适合长平顶', unlock: { zone: 'D' } },
+  { id: 'wide', name: '扇喷／宽笔', desc: '笔宽 ×1.3、路径更长，适合长平顶', unlock: { zone: 'D' } },
   { id: 'polish', name: '抛光笔', desc: '一笔处理氧化车漆', unlock: { zone: 'E' } },
   { id: 'fold', name: '折线笔', desc: '一笔可画折线（默认只允许近似直线）', unlock: { stars: 12 } },
   // Shop upgrades must actually change what a stroke can do: v5 uses frozen V5_STATS, so a
@@ -141,7 +141,7 @@ export const V5_VERBS = [
   { id: 'prewash', name: '预洗', desc: '出手前圈出最脏的一处，少画冤枉笔', unlock: { upgrade: 'nozzle', lv: 2 } },
   { id: 'slowfoam', name: '缓干泡沫', desc: '泡沫笔铺得更宽，一次盖住更多污渍', unlock: { upgrade: 'foamer', lv: 1 } },
   { id: 'warm', name: '温水', desc: '干泥块一笔即软化，不用先刮', unlock: { upgrade: 'pump', lv: 3 } },
-  { id: 'dryer', name: '吹风机', desc: '洗到 82% 就自动收尾，省最后一笔', unlock: { stars: 60 } },
+  { id: 'dryer', name: '吹风机', desc: '洗到 88% 就自动收尾，省最后一笔', unlock: { stars: 60 } },
 ];
 
 /**
