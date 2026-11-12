@@ -35,6 +35,7 @@ export class ExpandingStaffRogue extends StaffRogue {
   }
   begin(index){
     this.simulationScale=.55;this.units=null;this.lastSlots='';this.buttonsKey='';super.begin(index);this.mission={...this.mission,duration:180+index*30,goal:22+index*8,gap:6};
+    this.shiftStats={peakQueue:0,reliefs:0,unstaffedSeconds:0};
     this.marketingUnit=null;this.departures=[];this.impatient=0;this.bank=90;this.queueCapacity=8;this.page=0;this.unitSerial=2;this.mergeSelection=[];
     this.shopRng=new Rng(this.mission.seed^4351);this.mergeRng=new Rng(this.mission.seed^8211);
     this.units=this.save.team.map((id,i)=>({uid:i+1,id,stars:1}));this.owned=[...new Set(this.save.team)];
@@ -128,13 +129,14 @@ export class ExpandingStaffRogue extends StaffRogue {
   }
   upgradeCost(b){return (b.level||1)===1?55:95;}
   waveSize(){return 6+this.index;}
-  patience(){return super.patience()-27;}
   arrive(){
     super.arrive();
     const customer=this.queue.at(-1);
     customer.patience=customer.wait;
     customer.entered=this.time;
+    this.shiftStats.peakQueue=Math.max(this.shiftStats.peakQueue,this.queue.length);
   }
+  patience(){return super.patience()-27;}
   leave(customer){
     super.leave(customer);
     this.impatient++;
@@ -162,11 +164,16 @@ export class ExpandingStaffRogue extends StaffRogue {
         u.resting=false;rotate=true;
       }
     }
-    if(rotate)this.reconcile();
+    if(rotate){
+      const swaps=this.bays.filter(b=>b.reliefAt===this.time);
+      this.reconcile();
+      this.shiftStats.reliefs+=swaps.filter(b=>b.worker).length;
+    }
   }
   update(dt){
     if(this.mode!=='run')return;
     this.updateStamina(dt);
+    if(this.bays.some(b=>b.car&&!b.worker))this.shiftStats.unstaffedSeconds+=dt;
     const before=this.income;
     this.mission.gap=this.arrivalGap();
     for(const b of this.bays){
@@ -192,6 +199,24 @@ export class ExpandingStaffRogue extends StaffRogue {
     this.income=Math.floor(gross*.3);
     super.finish();
     this.overlay.querySelector('p').insertAdjacentHTML('afterend',`<p class="se-rating">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p>营业额 ¥${gross} / ¥${target.gross} · 接单率 ${Math.floor(rate*100)}% / 82% · 等不及离开 ${this.impatient} 辆</p><p>¥${this.income} 存入店铺 · 本班建成 ${this.bays.filter(b=>!b.build).length} 个工位</p>`);
+    this.shiftDebrief(gross,target);
+  }
+  shiftDebrief(gross,target){
+    const {peakQueue,reliefs,unstaffedSeconds}=this.shiftStats;
+    const waiting=Math.round(unstaffedSeconds);
+    const capacityLoss=this.lost-this.impatient;
+    let advice='下一班可以换一种员工组合，试试不同的开店节奏。';
+    if(waiting>=5)advice='工位有车却没人洗。可以先招一位候补，或趁车流少时安排员工休息。';
+    else if(this.lost>0)advice='有客人没等到工位。可以在车队到店前扩建、保养设备，或在店里建咖啡角。';
+    else if(gross<target.gross)advice='车基本接住了。可以派候补员工招揽顾客，提高营业额。';
+    const next=SHOP_TIERS[(this.save.shopTier||0)+1];
+    const growth=next&&this.save.cleared>=next.clears
+      ? this.save.coins>=next.cost
+        ? `回店可以装修为「${next.name}」，单局最多 ${next.cap} 个工位。`
+        : `再存 ¥${next.cost-this.save.coins} 可装修店铺，单局上限升到 ${next.cap} 个工位。`
+      : '回店可以用店铺资金培训员工、升级水枪或建设咖啡角。';
+    this.overlay.querySelector('.sr-panel>button').insertAdjacentHTML('beforebegin',
+      `<div class="se-debrief"><b>这一班怎么运转</b><p>峰值排队 ${peakQueue} 辆 · 候补接手 ${reliefs} 次 · 有车空岗 ${waiting} 秒 · 队满未入场 ${capacityLoss} 辆</p><p>${advice}</p><p>${growth}</p></div>`);
   }
   rects(){return garageGeometry(this.game,this.bays||[],this.page||0).rects;}
   render(ctx){

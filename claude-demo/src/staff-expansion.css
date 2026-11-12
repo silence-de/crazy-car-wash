@@ -27,3 +27,5 @@
 
 .sr-stations [data-slot]{padding:4px 7px;height:41px;margin-top:8px;background:#25312de8;border:1px solid #a88d64;border-radius:6px;box-shadow:0 2px #392d2b57}
 .sr-station .sr-meter{border-color:#526965;background:#18292d}
+.se-debrief{padding:10px 12px;background:#eee8d4;border-radius:8px}
+.se-debrief p{margin:5px 0}
