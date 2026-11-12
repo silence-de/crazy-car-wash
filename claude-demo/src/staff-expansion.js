@@ -36,23 +36,26 @@ export class ExpandingStaffRogue extends StaffRogue {
   begin(index){
     this.simulationScale=.55;this.units=null;this.lastSlots='';this.buttonsKey='';super.begin(index);this.mission={...this.mission,duration:180+index*30,goal:22+index*8,gap:6};
     this.shiftStats={peakQueue:0,reliefs:0,unstaffedSeconds:0};
+    this.queueAlertAt=-Infinity;this.staffMessage='选三位同星员工可合成';this.managementUnit=null;
     this.marketingUnit=null;this.departures=[];this.impatient=0;this.bank=90;this.queueCapacity=8;this.page=0;this.unitSerial=2;this.mergeSelection=[];
     this.shopRng=new Rng(this.mission.seed^4351);this.mergeRng=new Rng(this.mission.seed^8211);
     this.units=this.save.team.map((id,i)=>({uid:i+1,id,stars:1}));this.owned=[...new Set(this.save.team)];
     this.bays.forEach((b,i)=>{b.unit=this.units[i].uid;b.worker.unit=b.unit;});
-    this.root.append(this.root.querySelector('.sr-queue'));this.lastSlots='';this.notice='开张资金 ¥90 · 招聘 ¥25 · 完成 3 单开放第 3 工位';this.paintHud();
+    this.root.append(this.root.querySelector('.sr-queue'));
+    this.root.querySelector('.sr-controls').insertAdjacentHTML('afterbegin',`<section class="se-roster" aria-label="营业员工"><div class="se-roster-actions">${this.button('hire','',`招聘 ¥${HIRE_COST}`)}<small role="status"></small>${this.button('merge','','合成 0/3')}</div><div class="se-roster-units"></div></section>`);
+    this.lastSlots='';this.notice='开张资金 ¥90 · 招聘 ¥25 · 完成 3 单开放第 3 工位';this.paintHud();
   }
   reconcile(){
     for(const b of this.bays){const u=this.units.find(u=>u.uid===b.unit&&u.uid!==this.marketingUnit&&!u.resting);if(!u){b.unit=null;b.worker=null;}else if(!b.worker||b.worker.unit!==u.uid){b.worker=new Colleague(CREW.find(c=>c.id===u.id),this);b.worker.unit=u.uid;b.worker.stars=u.stars;b.change=2;}}
     const seated=new Set(this.bays.map(b=>b.unit));
     for(const b of this.bays)if(!b.worker&&!b.build){const u=this.units.find(u=>!seated.has(u.uid)&&u.uid!==this.marketingUnit&&!u.resting);if(u){b.unit=u.uid;b.worker=new Colleague(CREW.find(c=>c.id===u.id),this);b.worker.unit=u.uid;b.worker.stars=u.stars;b.change=2;seated.add(u.uid);}}
   }
-  manage(){this.mode='manage';this.pointer=null;this.mergeSelection=[];this.managementPanel();}
+  manage(){this.mode='manage';this.pointer=null;this.managementUnit=null;this.managementPanel();}
   managementPanel(){
-    this.overlay?.remove();const e=this.bays.length<this.tier.cap?BAY_EXTENSION[this.bays.length]:null;const selected=mergeCandidates(this.units,this.mergeSelection);const pool=this.owned.map(id=>CREW.find(c=>c.id===id).name).join('、');
-    this.panel(`<small>营业管理 · 全店已暂停</small><h2>扩工位，还是先升星？</h2><p>当班资金 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap} · 员工 ${this.units.length}/16</p><div class="se-toolbar">${this.button('hire','',`招聘 ¥${HIRE_COST}`)}${this.button('expand','',e?`扩建 ¥${e.cost} · ${this.served}/${e.served}单`:'已达店铺上限')}</div><p class="se-note">招聘会随机加入一名一星成员，优先补空岗。选三位同星员工合成；结果等概率来自本局曾获得的成员：${pool}。合成消耗三人、得到一人，会减少两名员工。</p><div class="se-units">${this.units.map(u=>this.button('selectUnit',u.uid,`${CREW.find(c=>c.id===u.id).name} ${'★'.repeat(u.stars)}<small>${u.resting?'休息中':u.uid===this.marketingUnit?'招揽中':this.bays.some(b=>b.unit===u.uid)?'在岗':'候补'} · ${Math.floor(u.stamina??100)}%</small>`,this.mergeSelection.includes(u.uid)?'chosen':'')).join('')}</div><p>${this.notice||'选择员工后可查看合成结果池。'}</p>${this.button('merge','',selected?`确认消耗 3 人 → 随机 ${selected.stars} 星成员`:'选择三位同星员工（最高三星）','primary')}${this.button('manageClose','','继续营业')}`);
-    const selectedUnit=this.units.find(u=>u.uid===this.mergeSelection[0]);
-    const candidate=this.mergeSelection.length===1?selectedUnit:null;
+    this.overlay?.remove();
+    const e=this.bays.length<this.tier.cap?BAY_EXTENSION[this.bays.length]:null;
+    const candidate=this.units.find(u=>u.uid===this.managementUnit);
+    this.panel(`<small>营业管理 · 全店已暂停</small><h2>工位与排班</h2><p>当班资金 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap}</p><div class="se-toolbar">${this.button('expand','',e?`扩建 ¥${e.cost} · ${this.served}/${e.served}单`:'已达店铺上限')}</div><div class="se-units">${this.units.map(u=>this.button('manageUnit',u.uid,`${CREW.find(c=>c.id===u.id).name} ${'★'.repeat(u.stars)}<small>${this.unitStatus(u)} · ${Math.floor(u.stamina??100)}%</small>`,u.uid===this.managementUnit?'chosen':'')).join('')}</div><p>${this.notice||''}</p>${this.button('manageClose','','继续营业','primary')}`);
     const rate=candidate?CREW.find(c=>c.id===candidate.id).marketing*(1+.4*(candidate.stars-1)):0;
     const marketing=candidate&&!candidate.resting?this.button('market',candidate.uid,`派 ${CREW.find(c=>c.id===candidate.id).name} 招揽 · 车流 +${Math.round(rate*100)}%`):'<small>选择一位员工安排招揽。招揽期间离开清洗工位。</small>';
     this.overlay.querySelector('.se-units').insertAdjacentHTML('afterend',`<div class="se-toolbar se-marketing">${this.marketingUnit?this.button('market',0,'召回招揽员工'):''}${marketing}${candidate&&!candidate.resting?this.button('rest',candidate.uid,'安排休息'):''}</div><div class="se-bays">${this.bays.map((b,i)=>this.button('upgrade',i,`${i+1}号 · ${b.build?'施工中':b.level===3?'满级':`Lv.${b.level||1} → ${(b.level||1)+1} · ¥${this.upgradeCost(b)}`}`)).join('')}</div>`);
@@ -64,9 +67,7 @@ export class ExpandingStaffRogue extends StaffRogue {
       button.disabled=!!b.build||!!b.car||(b.level||1)>=3||this.bank<this.upgradeCost(b);
       if(b.car)button.textContent=`${i+1}号 · 洗完后可装修`;
     });
-    this.overlay.querySelector('[data-sr=hire]').disabled=this.bank<HIRE_COST||this.units.length>=16;
     this.overlay.querySelector('[data-sr=expand]').disabled=!e||this.bank<e.cost||this.served<e.served;
-    this.overlay.querySelector('[data-sr=merge]').disabled=!selected;
   }
   action(a,arg){
     if(a==='pump'&&this.mode==='home'){
@@ -101,7 +102,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     if(a==='market'&&this.mode==='manage'){
       const uid=Number(arg);
       if(uid===0||this.units.some(u=>u.uid===uid&&!u.resting)){
-        this.marketingUnit=uid||null;this.mergeSelection=[];this.reconcile();this.managementPanel();
+        this.marketingUnit=uid||null;this.managementUnit=null;this.reconcile();this.managementPanel();
         this.next=Math.min(this.next,this.arrivalGap());
       }
       return;
@@ -116,13 +117,35 @@ export class ExpandingStaffRogue extends StaffRogue {
     if(a==='manage'&&this.mode==='run'){this.manage();return;}
     if(a==='manageClose'&&this.mode==='manage'){this.overlay.remove();this.mode='run';this.paintHud();return;}
     if(a==='page'&&this.mode==='run'&&Number.isInteger(+arg)&&+arg>=0&&+arg<Math.ceil(this.bays.length/4)){this.page=+arg;this.pointer=null;this.lastSlots='';this.paintHud();return;}
-    if(a==='selectUnit'&&this.mode==='manage'){const id=+arg;if(this.mergeSelection.includes(id))this.mergeSelection=this.mergeSelection.filter(x=>x!==id);else if(this.mergeSelection.length<3&&this.units.some(u=>u.uid===id))this.mergeSelection.push(id);this.managementPanel();return;}
-    if(a==='hire'&&this.mode==='manage'&&this.bank>=HIRE_COST&&this.units.length<16){this.bank-=HIRE_COST;const id=CREW[this.shopRng.int(0,CREW.length-1)].id;this.units.push({uid:++this.unitSerial,id,stars:1});if(!this.owned.includes(id))this.owned.push(id);this.notice=`${CREW.find(c=>c.id===id).name}加入了队伍！`;this.reconcile();this.managementPanel();return;}
-    if(a==='expand'&&this.mode==='manage'){const e=this.bays.length<this.tier.cap?BAY_EXTENSION[this.bays.length]:null;if(e&&this.bank>=e.cost&&this.served>=e.served){this.bank-=e.cost;this.bays.push({car:null,worker:null,unit:null,change:0,turn:0,level:1,build:5});this.page=Math.floor((this.bays.length-1)/4);this.notice=`第 ${this.bays.length} 工位开始施工，继续营业后 5 秒完工。`;this.lastSlots='';}this.managementPanel();return;}
-    if(a==='merge'&&this.mode==='manage'){
-      const merged=mergeUnits(this.units,this.mergeSelection,this.owned,()=>this.mergeRng.next(),this.unitSerial+1);
-      if(merged){this.unitSerial++;this.units=merged.units;if(!this.units.some(u=>u.uid===this.marketingUnit))this.marketingUnit=null;this.mergeSelection=[];this.reconcile();this.notice=`合成成功：${CREW.find(c=>c.id===merged.result.id).name} ${'★'.repeat(merged.result.stars)}！空岗车辆会保留进度，招聘后继续。`;}
+    if(a==='manageUnit'&&this.mode==='manage'){
+      this.managementUnit=Number(arg);
       this.managementPanel();return;
+    }
+    if(a==='selectUnit'&&this.mode==='run'){
+      const id=Number(arg),unit=this.units.find(u=>u.uid===id);
+      if(!unit||unit.stars===3)return;
+      if(this.mergeSelection.includes(id))this.mergeSelection=this.mergeSelection.filter(x=>x!==id);
+      else if(this.mergeSelection.length<3){
+        const first=this.units.find(u=>u.uid===this.mergeSelection[0]);
+        if(first&&first.stars!==unit.stars)this.mergeSelection=[];
+        this.mergeSelection.push(id);
+      }
+      this.staffMessage='选三位同星员工可合成';
+      this.paintRoster();return;
+    }
+    if(a==='hire'&&this.mode==='run'&&this.bank>=HIRE_COST&&this.units.length<16){
+      this.bank-=HIRE_COST;
+      const id=CREW[this.shopRng.int(0,CREW.length-1)].id;
+      this.units.push({uid:++this.unitSerial,id,stars:1});
+      if(!this.owned.includes(id))this.owned.push(id);
+      this.staffMessage=`${CREW.find(c=>c.id===id).name}入队`;
+      this.reconcile();this.paintHud();return;
+    }
+    if(a==='expand'&&this.mode==='manage'){const e=this.bays.length<this.tier.cap?BAY_EXTENSION[this.bays.length]:null;if(e&&this.bank>=e.cost&&this.served>=e.served){this.bank-=e.cost;this.bays.push({car:null,worker:null,unit:null,change:0,turn:0,level:1,build:5});this.page=Math.floor((this.bays.length-1)/4);this.notice=`第 ${this.bays.length} 工位开始施工，继续营业后 5 秒完工。`;this.lastSlots='';}this.managementPanel();return;}
+    if(a==='merge'&&this.mode==='run'){
+      const merged=mergeUnits(this.units,this.mergeSelection,this.owned,()=>this.mergeRng.next(),this.unitSerial+1);
+      if(merged){this.unitSerial++;this.units=merged.units;if(!this.units.some(u=>u.uid===this.marketingUnit))this.marketingUnit=null;this.mergeSelection=[];this.reconcile();this.staffMessage=`获得 ${CREW.find(c=>c.id===merged.result.id).name} ${'★'.repeat(merged.result.stars)}`;sound.milestone();}
+      this.paintHud();return;
     }
     if(a==='swap'&&this.mode==='run'){const slots=this.bays.filter(b=>!b.build);const units=slots.map(b=>b.unit);units.unshift(units.pop());slots.forEach((b,i)=>{b.unit=units[i];b.worker=null;});this.reconcile();this.notice='员工轮换，交接需要 2 秒';this.paintHud();return;}
     super.action(a,arg);
@@ -170,6 +193,14 @@ export class ExpandingStaffRogue extends StaffRogue {
       this.shiftStats.reliefs+=swaps.filter(b=>b.worker).length;
     }
   }
+  queuePressure(){
+    if(!this.queue.length||this.bays.some(b=>b.worker&&!b.car&&!b.build&&b.turn<=.25)){
+      return {level:'calm',next:null};
+    }
+    const next=this.queue.reduce((soonest,c)=>c.wait<soonest.wait?c:soonest);
+    const level=next.wait<=4?'urgent':next.wait<=8||this.queue.length>=6?'busy':'calm';
+    return {level,next};
+  }
   update(dt){
     if(this.mode!=='run')return;
     this.updateStamina(dt);
@@ -187,6 +218,10 @@ export class ExpandingStaffRogue extends StaffRogue {
     this.departures=this.departures.filter(d=>this.time-d.time<2.2);
     super.update(dt);
     if(this.mode!=='result')this.bank+=this.income-before;
+    if(this.mode==='run'&&this.queuePressure().level==='urgent'&&this.time-this.queueAlertAt>=2){
+      this.queueAlertAt=this.time;
+      sound.clockTick(true);
+    }
   }
   support(b,dt){if(b.worker)super.support(b,dt);}
   finish(){
@@ -225,19 +260,61 @@ export class ExpandingStaffRogue extends StaffRogue {
       try{super.render(ctx);}finally{this.garageLayer=false;}
     });
   }
+  unitStatus(u){
+    if(u.resting)return '休息';
+    if(u.uid===this.marketingUnit)return '招揽';
+    const bay=this.bays.findIndex(b=>b.unit===u.uid);
+    return bay<0?'候补':`${bay+1}号位`;
+  }
+  paintRoster(){
+    const panel=this.root.querySelector('.se-roster');
+    const units=panel.querySelector('.se-roster-units');
+    const recipe=mergeCandidates(this.units,this.mergeSelection);
+    const hire=panel.querySelector('[data-sr=hire]');
+    const merge=panel.querySelector('[data-sr=merge]');
+    const status=panel.querySelector('small');
+    const pool=this.owned.map(id=>CREW.find(c=>c.id===id).name).join('、');
+    const message=recipe?`消耗 3 人，随机得 1 人\n${pool}`:this.staffMessage;
+    if(status.textContent!==message)status.textContent=message;
+    hire.disabled=this.bank<HIRE_COST||this.units.length>=16;
+    merge.disabled=!recipe;
+    const mergeLabel=recipe?`合成 → ${recipe.stars}★`:`合成 ${this.mergeSelection.length}/3`;
+    if(merge.textContent!==mergeLabel)merge.textContent=mergeLabel;
+    merge.title=`消耗 3 人，随机获得 1 人。可能合出：${pool}`;
+    const key=this.units.map(u=>`${u.uid}:${this.unitStatus(u)}`).join(',')+':'+this.mergeSelection.join(',');
+    if(units.dataset.key===key)return;
+    const scroll=units.scrollLeft;
+    const focus=document.activeElement?.closest('.se-roster-units button');
+    units.dataset.key=key;
+    units.innerHTML=this.units.map(u=>{
+      const name=CREW.find(c=>c.id===u.id).name;
+      const chosen=this.mergeSelection.includes(u.uid);
+      return this.button('selectUnit',u.uid,`${this.avatar(u.id)}<span><b>${name} ${'★'.repeat(u.stars)}</b><small>${this.unitStatus(u)}</small></span>`,chosen?'chosen':'')
+        .replace('<button ',`<button aria-pressed="${chosen}" ${u.stars===3?'disabled ':''}`);
+    }).join('');
+    units.scrollLeft=scroll;
+    if(focus)units.querySelector(`[data-arg="${focus.dataset.arg}"]`)?.focus({preventScroll:true});
+  }
   paintHud(){
     if(!this.units){super.paintHud();return;}if(!this.running)return;
+    this.paintRoster();
     const key=`${this.bays.length}:${this.page}`;
     if(this.lastSlots!==key){this.lastSlots=key;this.root.querySelector('.sr-stations').innerHTML=this.bays.map((b,i)=>`<div class="sr-station" data-slot="${i}"><b data-worker="${i}"></b><small data-work="${i}"></small><div class="sr-meter"><i data-progress="${i}"></i></div></div>`).join('');}
     this.root.querySelector('.sr-hud').innerHTML=`<div><small>第 ${this.index+1} 关 · ${this.mission.name}</small>${this.button('pause','','Ⅱ','sr-pause')}</div><h2>${this.served}/${this.mission.goal} 单 <span>${Math.max(0,Math.ceil(this.mission.duration-this.time))}s</span></h2><p>当班 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap} · 流失 ${this.lost}</p><p>营业额 ¥${this.income} / ¥${starTargets(this.index).gross} · 接单率 ${Math.floor(this.served/Math.max(1,this.served+this.lost)*100)}%</p><small>${this.time>=this.mission.duration?'入口关闭 · 处理剩余车辆':!this.wave?`车队 ${Math.max(0,Math.ceil(this.mission.duration*.55-this.time))} 秒后到店`:'车队已到 · 留意排队'} · 车流 +${Math.round(this.marketingRate*100)}% · 离队 ${this.impatient} · 休息 ${this.units.filter(u=>u.resting).length}</small>`;
     const rects=this.rects();this.bays.forEach((b,i)=>{const el=this.root.querySelector(`[data-slot="${i}"]`),r=rects[i];el.hidden=r.right<0;el.style.cssText=`left:${r.left}px;top:${r.top-47}px;width:${r.right-r.left}px`;el.querySelector('[data-worker]').textContent=`${i+1}号 Lv.${b.level||1} · ${b.worker?b.worker.def.name+' '+ '★'.repeat(b.worker.stars||1):'空岗 · 请招聘'}`;el.querySelector('[data-work]').textContent=b.build?`装修 ${Math.ceil(b.build)}s`:b.change>0?'替班交接中…':b.car?`${b.worker?{water:'冲洗',foam:'软化',scraper:'刮除'}[b.worker.tool]||'清洗':'等待员工'} ${Math.floor(b.car.progress()*100)}%`:'准备接车';const stamina=this.units.find(u=>u.uid===b.unit)?.stamina??100;el.querySelector('[data-work]').textContent+=b.worker?` · ⚡${Math.floor(stamina)}%`:'';if((b.wear||0)>=.3)el.querySelector('[data-work]').textContent+=' · 待保养';el.querySelector('[data-progress]').style.width=`${b.car?b.car.progress()*100:0}%`;});
     const queue=this.root.querySelector('.sr-queue');
-    const queueKey=this.queue.map(c=>`${c.id}:${Math.ceil(c.wait)}`).join(',')+':'+this.selected;
+    queue.style.top=`${garageGeometry(this.game,this.bays,this.page).road+13}px`;
+    const queueKey=this.queue.map(c=>c.id).join(',');
     if(queue.dataset.key!==queueKey){
       queue.dataset.key=queueKey;
-      queue.innerHTML=this.queue.map(c=>this.button('queue',c.id,`${Math.ceil(c.wait)}s`,`se-queue-hit ${c.id===this.selected?'chosen':''}`)).join('');
+      queue.innerHTML=this.queue.map(c=>this.button('queue',c.id,'优先接车','se-queue-hit')).join('');
     }
-    const buttons=this.root.querySelector('.sr-buttons');const buttonsKey=`${this.bank}:${this.armed}:${Math.floor(this.energy*100)}`;if(this.buttonsKey!==buttonsKey){this.buttonsKey=buttonsKey;buttons.innerHTML=this.button('manage','',`员工 / 扩建 ¥${this.bank}`)+this.button('swap','','轮换')+this.button('skill','',this.armed?'点车身释放':`⚡${Math.floor(this.energy*100)}%`,this.armed?'chosen':'');}
+    [...queue.children].forEach((button,i)=>{
+      const label=`第 ${i+1} 辆车，剩余 ${Math.ceil(this.queue[i].wait)} 秒，点按优先接车`;
+      button.setAttribute('aria-label',label);
+      button.setAttribute('aria-pressed',String(this.queue[i].id===this.selected));
+    });
+    const buttons=this.root.querySelector('.sr-buttons');const buttonsKey=`${this.bank}:${this.armed}:${Math.floor(this.energy*100)}`;if(this.buttonsKey!==buttonsKey){this.buttonsKey=buttonsKey;buttons.innerHTML=this.button('manage','',`工位 / 排班 ¥${this.bank}`)+this.button('swap','','轮换')+this.button('skill','',this.armed?'点车身释放':`⚡${Math.floor(this.energy*100)}%`,this.armed?'chosen':'');}
     const pages=this.root.querySelector('.sr-cards');
     const pageKey=`${this.bays.length}:${this.page}:${this.pickN}`;
     if(pages.dataset.key!==pageKey){

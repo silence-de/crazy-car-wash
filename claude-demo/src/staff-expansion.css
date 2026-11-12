@@ -20,7 +20,7 @@
 .se-bays button{font-size:10px;padding:3px}
 .se-marketing{align-items:center;margin-top:8px}
 .sr-panel .se-rating{font-size:28px;color:#916210;margin:0}
-.sr>.sr-queue{left:14px;right:14px;top:auto;bottom:133px}
+.sr>.sr-queue{left:14px;right:14px;bottom:auto}
 .sr .sr-overlay{z-index:1}
 .sr .sr-controls button,.sr .sr-hud button{color:#23374d}
 .sr .sr-buttons button:first-child{background:#ffd475}
@@ -29,3 +29,16 @@
 .sr-station .sr-meter{border-color:#526965;background:#18292d}
 .se-debrief{padding:10px 12px;background:#eee8d4;border-radius:8px}
 .se-debrief p{margin:5px 0}
+
+.se-roster{margin-bottom:5px;padding:0 0 4px;border-bottom:1px solid #557080;pointer-events:auto}
+.se-roster-actions{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px}
+.se-roster-actions small{text-align:center;color:#bfdfd6;font-size:10px;line-height:1.2;white-space:pre-line}
+.sr .se-roster-actions button{min-height:36px;padding:3px 7px;border-radius:8px;white-space:nowrap}
+.sr .se-roster-actions [data-sr=hire]{background:#ffd475}
+.sr .se-roster-actions [data-sr=merge]:enabled{background:#9ee2b6}
+.se-roster-units{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;touch-action:pan-x;margin-top:3px}
+.sr .se-roster-units button{display:flex;align-items:center;gap:3px;flex:none;min-height:38px;padding:3px 4px;border-width:1px;border-radius:7px;text-align:left;white-space:nowrap}
+.sr .se-roster-units button.chosen{background:#a9e8bd;box-shadow:inset 0 0 0 1px #4a8f69}
+.sr .se-roster-units img{width:22px;height:22px;margin:0}
+.se-roster-units b,.sr .se-roster-units small{display:block;color:#23374d;line-height:1.25;font-size:9px}
+#stage:has(.se-roster){touch-action:auto}

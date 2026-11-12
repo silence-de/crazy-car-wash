@@ -10,7 +10,8 @@ const COLORS=['#f99172','#67c9ee','#f4ca63','#ab9bee','#70d4a7','#f3ede0'];
 
 export function garageGeometry({W,H},bays,page){
   const rows=bays.length-page*4>2?2:1;
-  const height=(H-377)/rows,width=(W-36)/2;
+  const road=H-278;
+  const height=(road-178)/rows,width=(W-36)/2;
   const rects=bays.map((b,i)=>{
     const left=Math.floor(i/4)===page?14+(i%2)*(width+8):-10000;
     const top=175+Math.floor(i%4/2)*height+49;
@@ -18,7 +19,7 @@ export function garageGeometry({W,H},bays,page){
     const scale=Math.min((width-39)/(b.model?.cw||270),(bottom-top-8)/(b.model?.ch||510));
     return {left,right:left+width,top,bottom,cx:left+width/2,cy:(top+bottom)/2,scale};
   });
-  return {rects,road:H-199};
+  return {rects,road};
 }
 
 function box(ctx,x,y,w,h,color,r=0){
@@ -204,18 +205,28 @@ export function drawGarage(ctx,run,foreground){
       ctx.globalAlpha=1;
     }
   }
-  prop(ctx,9,road,W-18,65,'#41484a','#242d32',5);
+  const {level,next}=run.queuePressure();
+  const activeWarning=level!=='calm';
+  const accent=level==='urgent'?'#ff8f78':'#ffcf76';
+  prop(ctx,9,road,W-18,65,activeWarning?'#583c37':'#41484a','#242d32',5);
   box(ctx,14,road+20,W-28,34,'#333b40',4);
-  stripes(ctx,12,road+13,W-24,2,'#d9b36b');
+  stripes(ctx,12,road+13,W-24,activeWarning?3:2,activeWarning?accent:'#d9b36b');
   label(ctx,`入口  ›  排队 ${run.queue.length}/8`,17,road+10,9);
-  if(run.marketer&&!run.departures.length)label(ctx,'招揽中',W-55,road+10,9,'#a6e98f');
+  if(activeWarning){
+    const warning=level==='urgent'?`快走了 · ${Math.ceil(next.wait)} 秒`:run.queue.length===8?'入口已满':'工位忙 · 车辆积压';
+    label(ctx,warning,Math.max(110,W-117),road+10,10,accent);
+  }else if(run.marketer&&!run.departures.length)label(ctx,'招揽中',W-55,road+10,9,'#a6e98f');
   const step=(W-28)/8;
   for(const [i,c] of run.queue.entries()){
     const x=14+(i+.5)*step,y=road+33;
-    if(c.id===run.selected)box(ctx,x-15,y-17,30,46,'#5e7887',5);
+    if(activeWarning&&c===next){
+      box(ctx,x-15,y-17,30,46,accent,5);
+      box(ctx,x-13,y-15,26,42,'#4c3437',4);
+    }
+    if(c.id===run.selected)box(ctx,x-12,y-15,24,42,'#5e7887',4);
     const age=run.time-c.entered;
-    carIcon(ctx,x+Math.max(0,1-age*4)*26,y,COLORS[c.id%COLORS.length]);
-    const color=c.wait<6?'#ff8774':c.wait<11?'#ffcf68':'#93e6b9';
+    carIcon(ctx,x,y+Math.max(0,1-age*4)*5,COLORS[c.id%COLORS.length]);
+    const color=next&&c.wait<=4?'#ff8f78':next&&c.wait<=8?'#ffcf68':'#93e6b9';
     box(ctx,x-12,y+17,24,3,'#101f2b',1);
     box(ctx,x-12,y+17,24*Math.min(1,c.wait/c.patience),3,color,1);
     label(ctx,`${Math.ceil(c.wait)}s`,x-8,y+29,9,color);
@@ -224,7 +235,7 @@ export function drawGarage(ctx,run,foreground){
     const age=run.time-departure.time;
     ctx.globalAlpha=Math.min(1,2.2-age);
     carIcon(ctx,W-18+age*28,road+31,'#ed8e7b');
-    label(ctx,'等太久，离开了',W-94,road+11,10,'#ff9a85');
+    if(!activeWarning)label(ctx,'等太久，离开了',W-94,road+11,10,'#ff9a85');
     ctx.globalAlpha=1;
   }
 }
