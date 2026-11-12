@@ -1507,20 +1507,22 @@ svg {
   font-weight: 800;
 }
 .switch {
-  width: 54px;
-  height: 30px;
+  /* 40px tall so the tap target is comfortable on a phone (was 30px). */
+  width: 60px;
+  height: 40px;
   border-radius: 99px;
   border: 2.5px solid var(--ink);
   background: #e3dfd4;
   position: relative;
   transition: background 0.2s;
+  flex: none;
 }
 .switch i {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 21px;
-  height: 21px;
+  top: 4px;
+  left: 4px;
+  width: 27px;
+  height: 27px;
   border-radius: 50%;
   background: #fff;
   border: 2px solid var(--ink);
@@ -1530,7 +1532,7 @@ svg {
   background: var(--mint);
 }
 .switch.on i {
-  left: 25px;
+  left: 24px;
 }
 .set-note {
   font-size: 12px;
@@ -2091,7 +2093,12 @@ a.btn {
   right: 12px;
   flex-direction: row;
 }
+.ver-row {
+  flex-wrap: wrap;
+}
 .ver-row .btn {
+  flex: 1 1 28%;
+  min-width: 74px;
   padding-left: 4px;
   padding-right: 4px;
   font-size: 14px;
@@ -2266,6 +2273,30 @@ a.btn {
   font-weight: 900;
   color: var(--lemon-deep);
   -webkit-text-stroke: 1.5px var(--ink);
+}
+/* v7 grades the third star on the closing screen instead of mid-shift. */
+.run-grade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 2px 0 6px;
+}
+.run-grade .stars {
+  font-size: 30px;
+  letter-spacing: 3px;
+}
+.run-grade small {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.run-intro .best small {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft);
 }
 .run-record {
   display: inline-block;
@@ -2603,3 +2634,143 @@ a.btn {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--ink);
 }
+
+/* ---------------------------------------------------------------- v6: water routing */
+/* The layer itself is pointer-events:none, so only controls opt back in. Visual language is
+   deliberately the same ink outline / cream paper / lemon / hard shadow set as v1-v5. */
+.v6-ui {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 12px 12px 16px;
+  gap: 8px;
+  font-family: var(--font);
+  color: var(--ink);
+}
+.v6-ui button { pointer-events: auto; font-family: var(--font); cursor: pointer; }
+.v6-ui .hidden { display: none !important; }
+
+.v6-top { order: 1; display: flex; align-items: center; gap: 7px; flex: none; }
+.v6-mini {
+  min-width: 44px; height: 42px; padding: 0 8px;
+  border: 2.5px solid var(--ink); border-radius: 12px;
+  background: var(--paper); color: var(--ink);
+  font-size: 15px; font-weight: 900; box-shadow: var(--sh);
+}
+.v6-mini-help { font-size: 12px; padding: 0 9px; }
+.v6-mini:active { transform: translateY(3px); box-shadow: none; }
+.v6-title {
+  flex: 1; text-align: center; line-height: 1.15;
+  background: var(--paper); border: 2.5px solid var(--ink);
+  border-radius: 12px; padding: 4px 6px; box-shadow: var(--sh);
+}
+.v6-title b { display: block; font-size: 15px; font-weight: 900; }
+.v6-title span { font-size: 11px; color: var(--ink-soft); }
+
+.v6-stats { order: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: none; }
+.v6-stats > div {
+  border: 2.5px solid var(--ink); border-radius: 12px;
+  background: var(--paper); box-shadow: var(--sh);
+  padding: 5px 2px; text-align: center;
+}
+.v6-stats span { display: block; font-size: 10px; color: var(--ink-soft); font-weight: 700; }
+.v6-stats b { display: block; font-size: 17px; line-height: 1.15; font-weight: 900; }
+
+.v6-tip {
+  order: 4; flex: none; margin: 0; padding: 7px 10px;
+  border: 2px solid var(--ink); border-radius: 12px;
+  background: var(--cream); font-size: 11px; line-height: 1.5;
+}
+.v6-legend {
+  order: 5; flex: none; display: flex; gap: 9px; flex-wrap: wrap;
+  font-size: 10px; color: var(--ink-soft); padding: 0 2px;
+}
+.v6-legend i {
+  display: inline-block; width: 9px; height: 9px; border-radius: 3px;
+  margin-right: 3px; vertical-align: -1px; border: 1px solid var(--ink);
+}
+.lg-water { background: var(--sky); }
+.lg-wash { background: var(--mint); }
+.lg-bad { background: var(--coral); }
+
+.v6-tools { order: 6; margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: none; }
+.v6-tools button {
+  min-height: 52px; border: 2.5px solid var(--ink); border-radius: 12px;
+  background: var(--paper); color: var(--ink);
+  font-size: 13px; font-weight: 900; line-height: 1.2; box-shadow: var(--sh);
+}
+.v6-tools button small { display: block; font-size: 10px; font-weight: 600; color: var(--ink-soft); }
+.v6-tools button.on { background: var(--lemon); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.v6-tools button.on small { color: var(--ink); }
+.v6-actions { order: 7; flex: none; }
+.v6-actions p { margin: 0 0 7px; min-height: 30px; font-size: 11px; line-height: 1.45; color: var(--ink-soft); }
+.v6-flush {
+  display: block; width: 100%; min-height: 58px;
+  border: 3px solid var(--ink); border-radius: 16px;
+  background: var(--sky); color: #fff;
+  font-size: 20px; font-weight: 900; letter-spacing: 4px;
+  box-shadow: 0 5px 0 var(--ink);
+  text-shadow: 0 2px 0 rgba(35, 55, 77, 0.4);
+}
+.v6-flush:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.v6-flush:disabled { opacity: 0.55; }
+@keyframes v6pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 184, 46, 0.9); }
+  50% { box-shadow: 0 0 0 7px rgba(245, 184, 46, 0); }
+}
+.focused { animation: v6pulse 1.15s ease-in-out infinite; }
+
+/* Onboarding sits in the normal flex flow (order 3) and replaces the level tip, so it never
+   covers the grid. Steps advance on real player actions, not on a "next" button. */
+.v6-ui.coaching .v6-tip, .v6-ui.coaching .v6-legend { display: none; }
+.v6-coach {
+  order: 3; flex: none;
+  border: 3px solid var(--ink); border-radius: 16px;
+  background: var(--lemon); box-shadow: 0 4px 0 var(--ink);
+  padding: 7px 10px 8px;
+}
+.coach-top { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 900; }
+.coach-btns { display: flex; gap: 5px; }
+.coach-top button {
+  border: 2px solid var(--ink); border-radius: 999px; background: var(--paper);
+  padding: 3px 9px; font-size: 10px; font-weight: 800; color: var(--ink);
+}
+.coach-top button:active { transform: translateY(2px); }
+.v6-coach > b { display: block; font-size: 13.5px; font-weight: 900; margin: 2px 0; }
+.v6-coach > p { margin: 0; font-size: 11px; line-height: 1.45; }
+.coach-note {
+  margin-top: 5px !important; padding: 4px 6px; border-radius: 8px;
+  background: rgba(110, 211, 163, 0.42); border: 1.5px solid rgba(35, 55, 77, 0.35);
+  font-size: 10.5px !important; font-weight: 800;
+}
+.coach-ack { background: var(--paper) !important; }
+
+.v6-help, .v6-result {
+  position: absolute; inset: 0; z-index: 6;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(35, 55, 77, 0.55); pointer-events: auto;
+}
+.help-card, .v6-result-card {
+  width: 100%; max-width: 330px; padding: 16px;
+  border: 3px solid var(--ink); border-radius: 20px;
+  background: var(--paper); box-shadow: 0 7px 0 var(--ink);
+}
+.help-card h2 { margin: 0 0 10px; font-size: 17px; font-weight: 900; }
+.help-card ol { margin: 0; padding-left: 18px; font-size: 11.5px; line-height: 1.7; }
+.help-legend { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 12px 0; font-size: 10.5px; }
+.sw { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--ink); border-radius: 3px; vertical-align: -1px; margin-right: 3px; }
+.sw-mud { background: #B9834A; } .sw-dam { background: #6B4A2F; }
+.sw-oil { background: #4A3A68; } .sw-item { background: #F2C14E; } .sw-zone { background: #8FD0F4; }
+.help-btns, .v6-rbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.help-btns button, .v6-rbtns button {
+  min-height: 44px; border: 2.5px solid var(--ink); border-radius: 12px;
+  background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 900;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.help-btns button:active, .v6-rbtns button:active { transform: translateY(3px); box-shadow: none; }
+.help-btns button.primary, .v6-rbtns button.primary { background: var(--mint); }
+
+.v6-result-card { text-align: center; }
+.v6-stars { font-size: 34px; letter-spacing: 4px; color: var(--lemon-deep); text-shadow: 0 2px 0 var(--ink); }
+.v6-result-card h2 { margin: 4px 0 6px; font-size: 19px; font-weight: 900; }
+.v6-result-card p { margin: 0 0 14px; font-size: 11.5px; line-height: 1.6; color: var(--ink-soft); }

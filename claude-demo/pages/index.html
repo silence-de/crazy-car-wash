@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF4DD" />
-  <meta name="description" content="泡泡车行：同一个洗车小游戏的五种玩法，打开试玩、对比哪种最想继续玩" />
-  <title>泡泡车行 · 五种玩法</title>
+  <meta name="description" content="泡泡车行：同一个洗车小游戏的多种玩法，打开试玩、对比哪种最想继续玩" />
+  <title>泡泡车行 · 玩法对比</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFD35C'/%3E%3Ccircle cx='24' cy='26' r='12' fill='%23fff' stroke='%2323374D' stroke-width='4'/%3E%3Ccircle cx='42' cy='40' r='9' fill='%23fff' stroke='%2323374D' stroke-width='4'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -85,6 +85,24 @@
     .v5 .go {
       background: #9ed8f5;
     }
+    .v6 .tag {
+      background: #9ed8f5;
+    }
+    .v6 .go {
+      background: #f3c969;
+    }
+    .v7 .tag {
+      background: #ffd35c;
+    }
+    .v7 .go {
+      background: #ffb4a2;
+    }
+    .styles .tag {
+      background: #c9b6f0;
+    }
+    .styles .go {
+      background: #e6ddfb;
+    }
     .new {
       margin-left: 6px;
       font-size: 12px;
@@ -139,8 +157,8 @@
 </head>
 <body>
   <main>
-    <h1>泡泡车行 · 五种玩法</h1>
-    <p class="lead">同一个洗车小游戏，做了五种玩法。v1–v3 每种玩几分钟（大概玩到第 3 天）；v4 一局 4 分半，连着玩几局；v5 改成关卡制，每关只画几笔、松手就自动洗完。再说说哪一种最想接着玩、为什么。</p>
+    <h1>泡泡车行 · 玩法对比</h1>
+    <p class="lead">同一个洗车小游戏，做过好几种玩法。v1–v3 每种玩几分钟；v4 一局 4 分半，连着玩几局；v7 是<b>在 v4 基础上的更新版</b> —— 玩法不变，重做了难度曲线与强化数值，并把水枪的发射、命中、水花和音效做厚。建议先玩 v7，再回头和 v4 对比；v5 / v6 / 四种风格是当初的探索版本，留着做参照。</p>
 
     <a class="card v1" href="play.html?v=1">
       <span class="tag">v1</span>
@@ -165,24 +183,53 @@
 
     <a class="card v4" href="play.html?v=4">
       <span class="tag">v4</span>
-      <h2>洗车肉鸽</h2>
+      <h2>洗车肉鸽（原版）</h2>
       <p>一局就是一个班次，4 分半。车越来越多、越来越脏，3 分钟时大泥车 BOSS 来砸场。洗完车三选一强化：分叉水柱、泥块爆裂、泡泡炸弹、洒水机器人越叠越猛，凑齐两个还能进化。3 个差评就关门，看你能撑多久、赚多少。</p>
       <span class="go">开始玩 v4</span>
     </a>
 
+    <a class="card v7" href="play.html?v=9"><span class="tag">v9</span><span class="new">员工肉鸽试营业</span><h2>带上员工，接住持续车流</h2><p>三名员工自由搭配、两个工位持续清洗。调换岗位、指定下一辆车、拖动支援与定点强冲，每完成两单暂停三选一。三个主线关卡，回店还能培训员工、建设咖啡角。</p><span class="go">开始员工试营业</span></a>
+    <a class="card v7" href="play.html?v=8">
+      <span class="tag">v8</span><span class="new">最新 · 街坊洗车店</span>
+      <h2>经营一家被社区需要的洗车店</h2>
+      <p>从开业的第一批街坊，到社区配送和周末放映夜。3 份主线委托、2 个可选心愿，四位会再次来访的邻居。帮忙后修好招牌、挂上预约板、点亮彩旗，支线还能带来不同喷头。保留即时拖动清洗，洗净就能推进故事。</p>
+      <span class="go">走进街坊洗车店</span>
+    </a>
+
+    <a class="card v7" href="play.html?v=7">
+      <span class="tag">v7</span><span class="new">v4 调优</span>
+      <h2>洗车肉鸽 · 平衡调优版</h2>
+      <p>和 v4 同一套玩法、同一套强化，不换操作也不换机制。重排了强化节奏与倍率上限、把难度曲线拉平、BOSS 提前且更公平；水枪改成雾边／水柱／内芯三层，命中按力度分轻中重三档水花，起喷、命中、水花、停喷各有对应音效与轻重层次。想对比 v4 的手感，两个都开一局最直观。</p>
+      <span class="go">开始玩 v7</span>
+    </a>
+
     <a class="card v5" href="play.html?v=5">
-      <span class="tag">v5</span><span class="new">最新</span>
+      <span class="tag">v5</span>
       <h2>一笔洗净 · 关卡制</h2>
       <p>不再按「营业日」玩，改成 30 个关卡。在车上画一笔、松手，水会自己沿这条线走完；每关的笔数有限，标准杆以内拿 3 星。洗车前要先看规则、想好起笔和落笔，而不是一直按住屏幕刷。5 个区按累计星数解锁，旧关可以反复回去补星。</p>
       <span class="go">开始玩 v5</span>
     </a>
 
+    <a class="card v6" href="play.html?v=6">
+      <span class="tag">v6</span>
+      <h2>水路设计 · 离散导流</h2>
+      <p>车身切成格子，水从车顶往低处散开。你只有几片导流槽和有限的水：点格子摆槽，把水分成几股、或者聚成一股送到车尾。摆的时候蓝色就已经标出放水后会走的路、会洗净的格、会出事的地方 —— 想清楚再按「放水」，一次冲完整台车。5 关，干泥块当坝、油膜会被抹开、戒指不能冲走；前三关有手把手引导，不知道点哪也能上手。</p>
+      <span class="go">开始玩 v6</span>
+    </a>
+
+    <a class="card styles" href="styles/index.html">
+      <span class="tag">候选</span><span class="new">4 版</span>
+      <h2>四种游戏风格 · 独立对比</h2>
+      <p>洗车隧道（编排）、脏车战棋（回合）、工序格（逐步相克）、洗车节拍（即时节奏）。四版从玩法、界面层级到交互反馈各自独立实现，不是换配色；每版 4 关、独立存档。进去逐个玩，再选最终风格。</p>
+      <span class="go">进入风格对比</span>
+    </a>
+
     <section class="notes">
       <h3>试玩时可以想想</h3>
       <ul>
-        <li>哪一种最想继续玩？v4 输了之后，会不会想马上再开一局？</li>
-        <li>v5 画完一笔松手的那一下，有没有「我在做决定」的感觉？会不会想马上再试一次，把笔数压到标准杆？</li>
-        <li>哪一种适合摸鱼时玩几分钟？</li>
+        <li>v7 相比 v4：前期是不是不再「一上来连拿五个强化」，后期是不是不再突然被车队和 BOSS 一起压垮？</li>
+        <li>v7 的水枪：起喷、冲到泥、泥被冲开、松手停喷，这四下的画面和声音是不是对得上、有轻重？</li>
+        <li>哪一种最想继续玩？输了之后，会不会想马上再开一局？</li>
         <li>哪里让你觉得累、烦或者看不懂？</li>
       </ul>
       <p>每种玩法有自己的存档，互不影响。用手机竖屏打开效果最好；游戏里的暂停菜单也能切换玩法。</p>

@@ -1,0 +1,223 @@
+import {StaffRogue,Colleague,CREW} from './staff-rogue.js';
+import {BAY_EXTENSION,SHOP_TIERS,starTargets,HIRE_COST,mergeCandidates,mergeUnits} from './expansion-rules.js';
+import {sound} from './audio.js';
+import {store} from './save.js';
+import {drawGarage,garageGeometry} from './garage-art.js';
+import {Rng} from './util.js';
+import './staff-expansion.css';
+
+export class ExpandingStaffRogue extends StaffRogue {
+  get tier(){return SHOP_TIERS[this.save.shopTier||0];}
+  get marketer(){return this.units?.find(u=>u.uid===this.marketingUnit&&!u.resting);}
+  get pumpLevel(){return this.save.pumpLevel||0;}
+  get marketingRate(){
+    const unit=this.marketer;
+    return unit ? CREW.find(c=>c.id===unit.id).marketing*(1+.4*(unit.stars-1)) : 0;
+  }
+  home(){
+    super.home();
+    const next=SHOP_TIERS[(this.save.shopTier||0)+1];
+    this.root.querySelector('header p').textContent='接住街坊的来车。招人清洗、招揽顾客，或把店扩大一点。';
+    const shop=this.root.querySelector('.sr-shop');
+    shop.querySelector('b').textContent=this.tier.name+' · 上限 '+this.tier.cap+' 工位';
+    if(next){
+      shop.insertAdjacentHTML('beforeend',this.button('renovate','',`装修店铺 ¥${next.cost} · 上限 ${next.cap} 工位`));
+      shop.querySelector('[data-sr=renovate]').disabled=this.save.coins<next.cost||this.save.cleared<next.clears;
+      shop.insertAdjacentHTML('beforeend',`<small>完成第 ${next.clears} 关后可装修</small>`);
+    }
+    shop.insertAdjacentHTML('afterend',`<div class="sr-cafe"><span><b>高压水枪 Lv.${this.pumpLevel+1}</b><small>永久升级 · 每级冲洗力度 +12%</small></span>${this.button('pump','',this.pumpLevel===2?'已满级':`升级 ¥${180+this.pumpLevel*140}`)}</div>`);
+    this.root.querySelector('[data-sr=pump]').disabled=this.pumpLevel===2||this.save.coins<180+this.pumpLevel*140;
+    this.root.querySelectorAll('.sr-mission').forEach((el,i)=>{
+      const target=starTargets(i),best=this.save.bestStars?.[i];
+      el.querySelector('small:last-of-type').textContent=`${180+i*30} 秒 · ${target.orders} 单过关 · 三星营业额 ¥${target.gross}、接单率 82%${best?' · 最佳 '+ '★'.repeat(best):''}`;
+    });
+    this.root.querySelector('.sr-note').textContent='每班从 2 个工位开始。装修、培训、工具升级、咖啡角和最佳星级永久保留。';
+  }
+  begin(index){
+    this.simulationScale=.55;this.units=null;this.lastSlots='';this.buttonsKey='';super.begin(index);this.mission={...this.mission,duration:180+index*30,goal:22+index*8,gap:6};
+    this.marketingUnit=null;this.departures=[];this.impatient=0;this.bank=90;this.queueCapacity=8;this.page=0;this.unitSerial=2;this.mergeSelection=[];
+    this.shopRng=new Rng(this.mission.seed^4351);this.mergeRng=new Rng(this.mission.seed^8211);
+    this.units=this.save.team.map((id,i)=>({uid:i+1,id,stars:1}));this.owned=[...new Set(this.save.team)];
+    this.bays.forEach((b,i)=>{b.unit=this.units[i].uid;b.worker.unit=b.unit;});
+    this.root.append(this.root.querySelector('.sr-queue'));this.lastSlots='';this.notice='开张资金 ¥90 · 招聘 ¥25 · 完成 3 单开放第 3 工位';this.paintHud();
+  }
+  reconcile(){
+    for(const b of this.bays){const u=this.units.find(u=>u.uid===b.unit&&u.uid!==this.marketingUnit&&!u.resting);if(!u){b.unit=null;b.worker=null;}else if(!b.worker||b.worker.unit!==u.uid){b.worker=new Colleague(CREW.find(c=>c.id===u.id),this);b.worker.unit=u.uid;b.worker.stars=u.stars;b.change=2;}}
+    const seated=new Set(this.bays.map(b=>b.unit));
+    for(const b of this.bays)if(!b.worker&&!b.build){const u=this.units.find(u=>!seated.has(u.uid)&&u.uid!==this.marketingUnit&&!u.resting);if(u){b.unit=u.uid;b.worker=new Colleague(CREW.find(c=>c.id===u.id),this);b.worker.unit=u.uid;b.worker.stars=u.stars;b.change=2;seated.add(u.uid);}}
+  }
+  manage(){this.mode='manage';this.pointer=null;this.mergeSelection=[];this.managementPanel();}
+  managementPanel(){
+    this.overlay?.remove();const e=this.bays.length<this.tier.cap?BAY_EXTENSION[this.bays.length]:null;const selected=mergeCandidates(this.units,this.mergeSelection);const pool=this.owned.map(id=>CREW.find(c=>c.id===id).name).join('、');
+    this.panel(`<small>营业管理 · 全店已暂停</small><h2>扩工位，还是先升星？</h2><p>当班资金 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap} · 员工 ${this.units.length}/16</p><div class="se-toolbar">${this.button('hire','',`招聘 ¥${HIRE_COST}`)}${this.button('expand','',e?`扩建 ¥${e.cost} · ${this.served}/${e.served}单`:'已达店铺上限')}</div><p class="se-note">招聘会随机加入一名一星成员，优先补空岗。选三位同星员工合成；结果等概率来自本局曾获得的成员：${pool}。合成消耗三人、得到一人，会减少两名员工。</p><div class="se-units">${this.units.map(u=>this.button('selectUnit',u.uid,`${CREW.find(c=>c.id===u.id).name} ${'★'.repeat(u.stars)}<small>${u.resting?'休息中':u.uid===this.marketingUnit?'招揽中':this.bays.some(b=>b.unit===u.uid)?'在岗':'候补'} · ${Math.floor(u.stamina??100)}%</small>`,this.mergeSelection.includes(u.uid)?'chosen':'')).join('')}</div><p>${this.notice||'选择员工后可查看合成结果池。'}</p>${this.button('merge','',selected?`确认消耗 3 人 → 随机 ${selected.stars} 星成员`:'选择三位同星员工（最高三星）','primary')}${this.button('manageClose','','继续营业')}`);
+    const selectedUnit=this.units.find(u=>u.uid===this.mergeSelection[0]);
+    const candidate=this.mergeSelection.length===1?selectedUnit:null;
+    const rate=candidate?CREW.find(c=>c.id===candidate.id).marketing*(1+.4*(candidate.stars-1)):0;
+    const marketing=candidate&&!candidate.resting?this.button('market',candidate.uid,`派 ${CREW.find(c=>c.id===candidate.id).name} 招揽 · 车流 +${Math.round(rate*100)}%`):'<small>选择一位员工安排招揽。招揽期间离开清洗工位。</small>';
+    this.overlay.querySelector('.se-units').insertAdjacentHTML('afterend',`<div class="se-toolbar se-marketing">${this.marketingUnit?this.button('market',0,'召回招揽员工'):''}${marketing}${candidate&&!candidate.resting?this.button('rest',candidate.uid,'安排休息'):''}</div><div class="se-bays">${this.bays.map((b,i)=>this.button('upgrade',i,`${i+1}号 · ${b.build?'施工中':b.level===3?'满级':`Lv.${b.level||1} → ${(b.level||1)+1} · ¥${this.upgradeCost(b)}`}`)).join('')}</div>`);
+    const worn=this.bays.filter(b=>(b.wear||0)>=.15).length;
+    this.overlay.querySelector('.se-bays').insertAdjacentHTML('afterend',this.button('service','',`保养设备 ¥${worn*12} · ${worn} 个工位需保养`));
+    this.overlay.querySelector('[data-sr=service]').disabled=!worn||this.bank<worn*12;
+    this.overlay.querySelectorAll('[data-sr=upgrade]').forEach((button,i)=>{
+      const b=this.bays[i];
+      button.disabled=!!b.build||!!b.car||(b.level||1)>=3||this.bank<this.upgradeCost(b);
+      if(b.car)button.textContent=`${i+1}号 · 洗完后可装修`;
+    });
+    this.overlay.querySelector('[data-sr=hire]').disabled=this.bank<HIRE_COST||this.units.length>=16;
+    this.overlay.querySelector('[data-sr=expand]').disabled=!e||this.bank<e.cost||this.served<e.served;
+    this.overlay.querySelector('[data-sr=merge]').disabled=!selected;
+  }
+  action(a,arg){
+    if(a==='pump'&&this.mode==='home'){
+      const cost=180+this.pumpLevel*140;
+      if(this.pumpLevel<2&&this.save.coins>=cost){
+        this.save.coins-=cost;this.save.pumpLevel=this.pumpLevel+1;store.save();this.home();
+      }
+      return;
+    }
+    if(a==='rest'&&this.mode==='manage'){
+      const u=this.units.find(u=>u.uid===Number(arg));
+      if(u&&!u.resting&&(u.stamina??100)<95){
+        u.resting=true;this.notice='已安排休息，体力恢复后可重新上岗。';this.reconcile();
+      }else this.notice='员工体力充足，可以继续工作。';
+      this.managementPanel();return;
+    }
+    if(a==='service'&&this.mode==='manage'){
+      const worn=this.bays.filter(b=>(b.wear||0)>=.15);
+      const cost=worn.length*12;
+      if(worn.length&&this.bank>=cost){
+        this.bank-=cost;worn.forEach(b=>{b.wear=0;});this.notice='设备保养完毕，冲洗恢复全速。';
+      }
+      this.managementPanel();return;
+    }
+    if(a==='renovate'&&this.mode==='home'){
+      const level=(this.save.shopTier||0)+1,next=SHOP_TIERS[level];
+      if(next&&this.save.coins>=next.cost&&this.save.cleared>=next.clears){
+        this.save.coins-=next.cost;this.save.shopTier=level;store.save();this.home();
+      }
+      return;
+    }
+    if(a==='market'&&this.mode==='manage'){
+      const uid=Number(arg);
+      if(uid===0||this.units.some(u=>u.uid===uid&&!u.resting)){
+        this.marketingUnit=uid||null;this.mergeSelection=[];this.reconcile();this.managementPanel();
+        this.next=Math.min(this.next,this.arrivalGap());
+      }
+      return;
+    }
+    if(a==='upgrade'&&this.mode==='manage'){
+      const b=this.bays[Number(arg)];
+      if(b&&!b.car&&!b.build&&(b.level||1)<3&&this.bank>=this.upgradeCost(b)){
+        this.bank-=this.upgradeCost(b);b.build=5;b.level=(b.level||1)+1;
+      }
+      this.managementPanel();return;
+    }
+    if(a==='manage'&&this.mode==='run'){this.manage();return;}
+    if(a==='manageClose'&&this.mode==='manage'){this.overlay.remove();this.mode='run';this.paintHud();return;}
+    if(a==='page'&&this.mode==='run'&&Number.isInteger(+arg)&&+arg>=0&&+arg<Math.ceil(this.bays.length/4)){this.page=+arg;this.pointer=null;this.lastSlots='';this.paintHud();return;}
+    if(a==='selectUnit'&&this.mode==='manage'){const id=+arg;if(this.mergeSelection.includes(id))this.mergeSelection=this.mergeSelection.filter(x=>x!==id);else if(this.mergeSelection.length<3&&this.units.some(u=>u.uid===id))this.mergeSelection.push(id);this.managementPanel();return;}
+    if(a==='hire'&&this.mode==='manage'&&this.bank>=HIRE_COST&&this.units.length<16){this.bank-=HIRE_COST;const id=CREW[this.shopRng.int(0,CREW.length-1)].id;this.units.push({uid:++this.unitSerial,id,stars:1});if(!this.owned.includes(id))this.owned.push(id);this.notice=`${CREW.find(c=>c.id===id).name}加入了队伍！`;this.reconcile();this.managementPanel();return;}
+    if(a==='expand'&&this.mode==='manage'){const e=this.bays.length<this.tier.cap?BAY_EXTENSION[this.bays.length]:null;if(e&&this.bank>=e.cost&&this.served>=e.served){this.bank-=e.cost;this.bays.push({car:null,worker:null,unit:null,change:0,turn:0,level:1,build:5});this.page=Math.floor((this.bays.length-1)/4);this.notice=`第 ${this.bays.length} 工位开始施工，继续营业后 5 秒完工。`;this.lastSlots='';}this.managementPanel();return;}
+    if(a==='merge'&&this.mode==='manage'){
+      const merged=mergeUnits(this.units,this.mergeSelection,this.owned,()=>this.mergeRng.next(),this.unitSerial+1);
+      if(merged){this.unitSerial++;this.units=merged.units;if(!this.units.some(u=>u.uid===this.marketingUnit))this.marketingUnit=null;this.mergeSelection=[];this.reconcile();this.notice=`合成成功：${CREW.find(c=>c.id===merged.result.id).name} ${'★'.repeat(merged.result.stars)}！空岗车辆会保留进度，招聘后继续。`;}
+      this.managementPanel();return;
+    }
+    if(a==='swap'&&this.mode==='run'){const slots=this.bays.filter(b=>!b.build);const units=slots.map(b=>b.unit);units.unshift(units.pop());slots.forEach((b,i)=>{b.unit=units[i];b.worker=null;});this.reconcile();this.notice='员工轮换，交接需要 2 秒';this.paintHud();return;}
+    super.action(a,arg);
+  }
+  upgradeCost(b){return (b.level||1)===1?55:95;}
+  waveSize(){return 6+this.index;}
+  patience(){return super.patience()-27;}
+  arrive(){
+    super.arrive();
+    const customer=this.queue.at(-1);
+    customer.patience=customer.wait;
+    customer.entered=this.time;
+  }
+  leave(customer){
+    super.leave(customer);
+    this.impatient++;
+    sound.grumble();
+    if(this.selected===customer.id)this.selected=0;
+    this.departures.push({customer,time:this.time});
+  }
+  arrivalGap(){
+    const base=this.time<45?6.2:this.time<90?4.6:this.time<135?3.4:2.7;
+    return base/(1+this.marketingRate);
+  }
+  updateStamina(dt){
+    let rotate=false;
+    for(const u of this.units){
+      const bay=this.bays.find(b=>b.unit===u.uid);
+      const washing=bay?.car&&bay.change<=0;
+      const marketing=u.uid===this.marketingUnit;
+      const drain={duck:2.7,rabbit:3.1,dog:2.2}[u.id]/(1+.18*(u.stars-1));
+      const change=u.resting?8:washing?-drain:marketing?-drain*.43:bay?1.1:4;
+      u.stamina=Math.max(0,Math.min(100,(u.stamina??100)+change*dt));
+      if(!u.resting&&u.stamina===0){
+        u.resting=true;rotate=true;
+        if(bay)bay.reliefAt=this.time;
+      }else if(u.resting&&u.stamina>=78){
+        u.resting=false;rotate=true;
+      }
+    }
+    if(rotate)this.reconcile();
+  }
+  update(dt){
+    if(this.mode!=='run')return;
+    this.updateStamina(dt);
+    const before=this.income;
+    this.mission.gap=this.arrivalGap();
+    for(const b of this.bays){
+      if(!b.build)continue;
+      b.build=Math.max(0,b.build-dt);
+      b.turn=Math.max(b.turn,b.build+dt);
+      if(!b.build){
+        this.reconcile();b.completedAt=this.time;b.wear=0;sound.milestone();
+      }
+    }
+    this.departures=this.departures.filter(d=>this.time-d.time<2.2);
+    super.update(dt);
+    if(this.mode!=='result')this.bank+=this.income-before;
+  }
+  support(b,dt){if(b.worker)super.support(b,dt);}
+  finish(){
+    const gross=this.income, target=starTargets(this.index);
+    const rate=this.served/Math.max(1,this.served+this.lost+this.queue.length+this.bays.filter(b=>b.car).length);
+    const stars=this.served<target.orders?0:1+Number(gross>=target.gross)+Number(gross>=target.gross&&rate>=target.retention);
+    if(stars===3)sound.fanfare();
+    this.save.bestStars||={};
+    this.save.bestStars[this.index]=Math.max(stars,this.save.bestStars[this.index]||0);
+    this.income=Math.floor(gross*.3);
+    super.finish();
+    this.overlay.querySelector('p').insertAdjacentHTML('afterend',`<p class="se-rating">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p>营业额 ¥${gross} / ¥${target.gross} · 接单率 ${Math.floor(rate*100)}% / 82% · 等不及离开 ${this.impatient} 辆</p><p>¥${this.income} 存入店铺 · 本班建成 ${this.bays.filter(b=>!b.build).length} 个工位</p>`);
+  }
+  rects(){return garageGeometry(this.game,this.bays||[],this.page||0).rects;}
+  render(ctx){
+    drawGarage(ctx,this,()=>{
+      this.garageLayer=true;
+      try{super.render(ctx);}finally{this.garageLayer=false;}
+    });
+  }
+  paintHud(){
+    if(!this.units){super.paintHud();return;}if(!this.running)return;
+    const key=`${this.bays.length}:${this.page}`;
+    if(this.lastSlots!==key){this.lastSlots=key;this.root.querySelector('.sr-stations').innerHTML=this.bays.map((b,i)=>`<div class="sr-station" data-slot="${i}"><b data-worker="${i}"></b><small data-work="${i}"></small><div class="sr-meter"><i data-progress="${i}"></i></div></div>`).join('');}
+    this.root.querySelector('.sr-hud').innerHTML=`<div><small>第 ${this.index+1} 关 · ${this.mission.name}</small>${this.button('pause','','Ⅱ','sr-pause')}</div><h2>${this.served}/${this.mission.goal} 单 <span>${Math.max(0,Math.ceil(this.mission.duration-this.time))}s</span></h2><p>当班 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap} · 流失 ${this.lost}</p><p>营业额 ¥${this.income} / ¥${starTargets(this.index).gross} · 接单率 ${Math.floor(this.served/Math.max(1,this.served+this.lost)*100)}%</p><small>${this.time>=this.mission.duration?'入口关闭 · 处理剩余车辆':!this.wave?`车队 ${Math.max(0,Math.ceil(this.mission.duration*.55-this.time))} 秒后到店`:'车队已到 · 留意排队'} · 车流 +${Math.round(this.marketingRate*100)}% · 离队 ${this.impatient} · 休息 ${this.units.filter(u=>u.resting).length}</small>`;
+    const rects=this.rects();this.bays.forEach((b,i)=>{const el=this.root.querySelector(`[data-slot="${i}"]`),r=rects[i];el.hidden=r.right<0;el.style.cssText=`left:${r.left}px;top:${r.top-47}px;width:${r.right-r.left}px`;el.querySelector('[data-worker]').textContent=`${i+1}号 Lv.${b.level||1} · ${b.worker?b.worker.def.name+' '+ '★'.repeat(b.worker.stars||1):'空岗 · 请招聘'}`;el.querySelector('[data-work]').textContent=b.build?`装修 ${Math.ceil(b.build)}s`:b.change>0?'替班交接中…':b.car?`${b.worker?{water:'冲洗',foam:'软化',scraper:'刮除'}[b.worker.tool]||'清洗':'等待员工'} ${Math.floor(b.car.progress()*100)}%`:'准备接车';const stamina=this.units.find(u=>u.uid===b.unit)?.stamina??100;el.querySelector('[data-work]').textContent+=b.worker?` · ⚡${Math.floor(stamina)}%`:'';if((b.wear||0)>=.3)el.querySelector('[data-work]').textContent+=' · 待保养';el.querySelector('[data-progress]').style.width=`${b.car?b.car.progress()*100:0}%`;});
+    const queue=this.root.querySelector('.sr-queue');
+    const queueKey=this.queue.map(c=>`${c.id}:${Math.ceil(c.wait)}`).join(',')+':'+this.selected;
+    if(queue.dataset.key!==queueKey){
+      queue.dataset.key=queueKey;
+      queue.innerHTML=this.queue.map(c=>this.button('queue',c.id,`${Math.ceil(c.wait)}s`,`se-queue-hit ${c.id===this.selected?'chosen':''}`)).join('');
+    }
+    const buttons=this.root.querySelector('.sr-buttons');const buttonsKey=`${this.bank}:${this.armed}:${Math.floor(this.energy*100)}`;if(this.buttonsKey!==buttonsKey){this.buttonsKey=buttonsKey;buttons.innerHTML=this.button('manage','',`员工 / 扩建 ¥${this.bank}`)+this.button('swap','','轮换')+this.button('skill','',this.armed?'点车身释放':`⚡${Math.floor(this.energy*100)}%`,this.armed?'chosen':'');}
+    const pages=this.root.querySelector('.sr-cards');
+    const pageKey=`${this.bays.length}:${this.page}:${this.pickN}`;
+    if(pages.dataset.key!==pageKey){
+      pages.dataset.key=pageKey;
+      pages.innerHTML=Array.from({length:Math.ceil(this.bays.length/4)},(_,p)=>this.button('page',p,`工位 ${p*4+1}–${Math.min(this.bays.length,p*4+4)}`,p===this.page?'chosen':'')).join('')+`<span>${this.pickN? '已选强化 '+(this.pickN-Number(this.mode==='pick')):'每两单选强化'}</span>`;
+    }
+  }
+}

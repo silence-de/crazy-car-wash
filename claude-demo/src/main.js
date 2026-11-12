@@ -19,10 +19,15 @@ import {
   adsLeft,
   noteAd,
   playVersion,
+  isRogueVersion,
+  isTunedVersion,
 } from './save.js';
 import { UI, ICON, TOOL_ICON, carThumb, resultsHTML, levelUpHTML, upgradesHTML, albumHTML, tasksHTML, settingsHTML, offlineHTML, dayIntroHTML, pauseHTML, confirmHTML, adHTML, shareHTML, timeUpHTML, failHTML, propGiftHTML, propText, perkPickHTML, runIntroHTML, runResultHTML, levelSelectHTML, levelResultHTML } from './ui.js';
 import { rogueMeta, PERKS } from './rogue.js';
 import { startLevel as v5StartLevel, progressSummary } from './v5.js';
+import { V6Scene } from './v6.js';
+import { Community } from './community.js';
+import { ExpandingStaffRogue as StaffRogue } from './staff-expansion.js';
 import { sound } from './audio.js';
 import { Particles, Floaters, CoinFlyers, CoinBurst, rainbow } from './particles.js';
 import { WashScene } from './wash.js';
@@ -86,20 +91,28 @@ const game = {
   onPerkOffer: (offer, onPick) => offerPerks(offer, onPick),
   onRunEnd: (r) => onRunEnd(r),
   onLevelEnd: (r) => onLevelEnd(r),
+  onV6Exit: () => goHome(),
 };
 const wash = new WashScene(game);
 game.wash = wash;
+// v6 owns its own scene; it never mutates WashScene, so v1-v5 and the parity tests stay intact.
+const v6 = new V6Scene(game, stage);
+game.v6 = v6;
 
 store.load();
 if (!store.s.seed) store.s.seed = (Math.random() * 1e9) | 0;
-// ?v=1 ... ?v=5 picks the way to play, so each version has its own link and its own save for comparing them
+// ?v=1 ... ?v=8 picks the way to play, so each version has its own link and its own save for comparing them
 // (?control=drag / ?control=nozzle from the first comparison links still work)
-if (['1', '2', '3', '4', '5'].includes(params.get('v'))) store.s.settings.version = `v${params.get('v')}`;
+if (['1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(params.get('v'))) store.s.settings.version = `v${params.get('v')}`;
 else if (params.has('control')) store.s.settings.version = params.get('control') === 'drag' ? 'v1' : 'v2';
 sound.setSfx(store.s.settings.sfx);
 sound.setMusic(store.s.settings.music);
 game.displayCoins = store.s.coins;
 ensureDaily();
+const community = new Community(game, wash, stage, { home: goHome, resize });
+game.community = community;
+const staffRogue = new StaffRogue(game, stage);
+game.staffRogue = staffRogue;
 
 // ---------------------------------------------------------------- sizing
 
@@ -168,12 +181,15 @@ function refreshHome() {
   const shopTitle = s.level >= 9 ? '全城最闪亮的洗车铺' : s.level >= 6 ? '人气洗车铺' : s.level >= 3 ? '街角小有名气' : '刚开张的小店';
   const plan = dayPlan(s.day);
   const goalTxt = plan.timed ? ` · 目标 ¥${fmtMoney(plan.goal)}` : '';
-  const rogue = playVersion() === 'v4' ? rogueMeta() : null;
+  const rogue = isRogueVersion() ? rogueMeta() : null;
   const v5 = playVersion() === 'v5' ? progressSummary() : null;
+  const isV6 = playVersion() === 'v6';
   ui.refreshHome({
     shopTitle,
-    retry: v5 ? '选择关卡' : rogue ? `开始第 ${rogue.runs + 1} 局` : s.lastFail && s.lastFail.day === s.day ? `再战第 ${s.day} 天` : '',
-    forecast: v5
+    retry: isV6 ? '开始设计水路' : v5 ? '选择关卡' : rogue ? `开始第 ${rogue.runs + 1} 局` : s.lastFail && s.lastFail.day === s.day ? `再战第 ${s.day} 天` : '',
+    forecast: isV6
+      ? '💧 水路设计 · 5 关 · 先摆导流槽，再放一次水'
+      : v5
       ? `🎯 一笔洗净 · 累计 ${v5.stars} ★ · 30 关可重复挑战`
       : rogue
         ? `🧼 洗车肉鸽 · 最高纪录 ¥${fmtMoney(rogue.best)} · 强化 ${rogue.unlocked.length}/${PERKS.filter((p) => p.tier === 'white' || p.tier === 'blue').length}`
@@ -235,14 +251,26 @@ function simulateAd(then) {
 // ---------------------------------------------------------------- screens
 
 function goHome() {
+  staffRogue.hide();
   game.screen = 'home';
   ui.show('home');
+  v6.show(false);
   ui.setV5Mode(false);
   ui.coach(null);
   sound.stopLoops();
   sound.startMusic('home');
   game.flyers.flush();
   syncCoins();
+  community.visible(false);
+  if (playVersion() === 'v9') {
+    ui.show('staff'); staffRogue.show(); return;
+  }
+  if (playVersion() === 'v8') {
+    wash.active = false;
+    ui.show('community');
+    community.show();
+    return;
+  }
   refreshHome();
   const tile = ui.home.querySelector('[data-act="upgrades"]');
   const nudge = !store.s.seen.upgradeHint && affordableUpgrades() > 0;
@@ -268,7 +296,7 @@ function beginRun() {
       wash.run.offerStart();
     },
   };
-  ui.modal(runIntroHTML(meta.runs + 1, meta.best), { dismiss: false });
+  ui.modal(runIntroHTML(meta.runs + 1, meta.best, isTunedVersion()), { dismiss: false });
 }
 
 /** Pick one of three; the run waits (the scene does not update while a panel is open). */
@@ -385,11 +413,22 @@ function onLevelEnd(r) {
 }
 
 function beginDay() {
+  if (playVersion() === 'v9') { goHome(); return; }
+  if (playVersion() === 'v8') { goHome(); return; }
+  if (playVersion() === 'v6') {
+    game.screen = 'v6';
+    ui.show('v6'); // hides BOTH the wash and home layers; v6 draws its own HUD
+    ui.coach(null);
+    sound.startMusic('shift');
+    resize();
+    v6.start(1);
+    return;
+  }
   if (playVersion() === 'v5') {
     openLevelSelect();
     return;
   }
-  if (playVersion() === 'v4') {
+  if (isRogueVersion()) {
     beginRun();
     return;
   }
@@ -787,6 +826,7 @@ ui.on('setVersion', (v) => {
 });
 ui.on('quitDay', () => {
   ui.closeModal(true);
+  if (playVersion() === 'v6') { v6.show(false); goHome(); return; }
   wash.quit();
   // v5 has no "shop day" to go back to -- leaving a level returns to the level list.
   if (playVersion() === 'v5') openLevelSelect();
@@ -825,9 +865,22 @@ function local(e) {
   const r = canvas.getBoundingClientRect();
   return [((e.clientX - r.left) / r.width) * game.W, ((e.clientY - r.top) / r.height) * game.H];
 }
+// v6 draws in a fixed 390x844 virtual space; map real stage coordinates back into it.
+function localV6(e) {
+  const [x, y] = local(e);
+  return [(x * 390) / game.W, (y * 844) / game.H];
+}
 stage.addEventListener('pointerdown', () => sound.unlock(), { capture: true });
 canvas.addEventListener('pointerdown', (e) => {
-  if (game.screen !== 'wash' || ui.modalOpen) return;
+  if (ui.modalOpen) return;
+  if (playVersion() === 'v9') { e.preventDefault(); staffRogue.down(...local(e)); try { canvas.setPointerCapture(e.pointerId); } catch {} return; }
+  if (game.screen === 'v6') {
+    e.preventDefault();
+    const [x, y] = localV6(e);
+    v6.pointerDown(x, y, e.pointerId);
+    return;
+  }
+  if (game.screen !== 'wash') return;
   e.preventDefault();
   const [x, y] = local(e);
   wash.pointerDown(x, y, e.pointerId);
@@ -838,16 +891,26 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (game.screen !== 'wash') return;
-  const [x, y] = local(e);
-  wash.pointerMove(x, y, e.pointerId);
+  if (playVersion() === 'v9') { staffRogue.move(...local(e)); return; }
+  if (game.screen !== 'wash' && game.screen !== 'v6') return;
+  if (game.screen === 'v6') { const [x, y] = localV6(e); v6.pointerMove(x, y, e.pointerId); }
+  else { const [x, y] = local(e); wash.pointerMove(x, y, e.pointerId); }
 });
-const up = (e) => wash.pointerUp(e.pointerId);
+const up = (e) => {
+  if (playVersion() === 'v9') { staffRogue.up(); return; }
+  if (game.screen === 'v6') v6.pointerUp(e.pointerId);
+  else wash.pointerUp(e.pointerId);
+};
 canvas.addEventListener('pointerup', up);
 // A cancelled pointer is not a decision: in v5 it must NOT consume a stroke.
-canvas.addEventListener('pointercancel', () => wash.pointerUp());
+canvas.addEventListener('pointercancel', () => {
+  if (playVersion() === 'v9') { staffRogue.up(); return; }
+  if (game.screen === 'v6') v6.pointerCancel();
+  else wash.pointerUp();
+});
 canvas.addEventListener('pointerleave', () => {
-  wash.pointer.hover = false;
+  if (game.screen === 'v6') v6.pointerCancel();
+  else wash.pointer.hover = false;
 });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('keydown', (e) => {
@@ -863,6 +926,7 @@ let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     hiddenAt = Date.now();
+    if (playVersion() === 'v9') staffRogue.action('pause','');
     wash.pointerUp();
     if (game.screen === 'wash' && wash.active && !ui.modalOpen) openPause();
     store.save();
@@ -885,7 +949,9 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * game.speed;
   last = now;
   game.t += dt;
-  if (game.screen === 'wash' && !ui.modalOpen) wash.update(dt);
+  if (playVersion() === 'v9' && !ui.modalOpen) staffRogue.update(dt);
+  else if (game.screen === 'v6' && !ui.modalOpen) v6.update(dt);
+  else if (game.screen === 'wash' && !ui.modalOpen) wash.update(dt);
   game.particles.update(dt);
   game.floaters.update(dt);
   game.flyers.update(dt);
@@ -902,7 +968,9 @@ function frame(now) {
     const k = (game.shakeT / game.shakeDur) * game.shakeAmp;
     ctx.translate((Math.random() * 2 - 1) * k, (Math.random() * 2 - 1) * k);
   }
-  if (game.screen === 'wash') wash.render(ctx);
+  if (playVersion() === 'v9') staffRogue.render(ctx);
+  else if (game.screen === 'v6') v6.render(ctx);
+  else if (game.screen === 'wash') wash.render(ctx);
   else drawHome(ctx, game);
   game.particles.render(ctx);
   ctx.setTransform(game.dpr, 0, 0, game.dpr, 0, 0);
@@ -928,8 +996,14 @@ function start(data) {
     ensureDaily();
     store.save();
   }
+  if (playVersion() === 'v9') {
+    const note = document.querySelector('#side-note');
+    if (note) note.innerHTML = `<h1>泡泡车行</h1><p>从街角两工位开张，把店开成街坊需要的洗车房。</p><ul><li>招人、排班、替班，留意员工体力</li><li>派员工招揽车辆，顾客等太久会离开</li><li>装修工位、保养设备，接住集中到店的车队</li></ul><p>拖动车身可支援清洗。按 Esc 暂停。</p>`;
+  }
   warmNoise();
-  if (store.s.day === 1 && store.s.stats.cars === 0) {
+  if (playVersion() === 'v8' || playVersion() === 'v9') {
+    goHome();
+  } else if (store.s.day === 1 && store.s.stats.cars === 0) {
     beginDay();
   } else {
     goHome();
@@ -985,4 +1059,4 @@ if (import.meta.env.DEV && /debug/.test(location.search)) {
   document.body.appendChild(bar);
 }
 
-if (import.meta.env.DEV) window.__bb = { game, wash, store, sound };
+if (import.meta.env.DEV) window.__bb = { game, wash, v6, store, sound };

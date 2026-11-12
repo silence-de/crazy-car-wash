@@ -2,12 +2,12 @@
 import { UPGRADES, TOOLS, CARS, TASK_POOL, TUNING, xpForLevel, apprenticeRate } from './config.js';
 import { todayKey, hashStr, Rng } from './util.js';
 
-// A version opened from its own link (?v=1 ... ?v=5) keeps its own save, so comparing them starts
+// A version opened from its own link (?v=1 ... ?v=8) keeps its own save, so comparing them starts
 // each one from day 1; without the parameter the original save is used.
 const VERSION_LINK = (() => {
   try {
     const v = new URLSearchParams(location.search).get('v');
-    return ['1', '2', '3', '4', '5'].includes(v) ? v : null;
+    return ['1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(v) ? v : null;
   } catch {
     return null;
   }
@@ -108,19 +108,27 @@ export function toolStats() {
   };
 }
 
-/** The ways to play, kept side by side for comparison (docs/game-design-v0.7-v5-web-demo.md). */
+/** The ways to play, kept side by side for comparison (docs/game-design-v0.8-v4-rebalance.md). */
 export const PLAY_VERSIONS = [
   { id: 'v1', name: '拖动洗车', short: 'v1 拖动' },
   { id: 'v2', name: '泡泡喷头', short: 'v2 喷头' },
   { id: 'v3', name: '经营 · 老板出手', short: 'v3 经营' },
   { id: 'v4', name: '洗车肉鸽', short: 'v4 肉鸽' },
   { id: 'v5', name: '一笔洗净 · 关卡制', short: 'v5 一笔' },
+  { id: 'v6', name: '水路设计 · 离散导流', short: 'v6 水路' },
+  { id: 'v7', name: '洗车肉鸽 · 平衡调优', short: 'v7 调优' },
+  { id: 'v9', name: '员工肉鸽 · 试营业', short: 'v9 员工' },
+  { id: 'v8', name: '街坊洗车店 · 社区篇', short: 'v8 街坊' },
 ];
 export const playVersion = () => (PLAY_VERSIONS.some((v) => v.id === store.s.settings.version) ? store.s.settings.version : 'v4');
+/** True for the two versions that play the roguelite run (v4 and its rebalanced v7). */
+export const isRogueVersion = (v = playVersion()) => v === 'v4' || v === 'v7';
+/** True only for the v4-based rebalance: new numbers, stronger water-jet feedback. */
+export const isTunedVersion = (v = playVersion()) => v === 'v7';
 
 // v3 opens with two bays (the boss plus one employee); the two bay upgrades add the third and fourth.
-// v4 runs always have one bay: the build is the point, not juggling cars.
-export const bayCount = () => (playVersion() === 'v4' ? 1 : (playVersion() === 'v3' ? 2 : 1) + upg('bay2') + upg('bay3'));
+// Roguelite runs always have one bay: the build is the point, not juggling cars.
+export const bayCount = () => (isRogueVersion() || playVersion() === 'v8' ? 1 : (playVersion() === 'v3' ? 2 : 1) + upg('bay2') + upg('bay3'));
 export function helperRate() {
   return upg('bay2') ? TUNING.helperBase + TUNING.helperPerApprentice * upg('apprentice') : 0;
 }

@@ -253,6 +253,49 @@ class Sound {
     this.tone({ f: 900 + Math.random() * 1400, f2: 1800 + Math.random() * 1200, dur: 0.05, vol: 0.035 });
   }
 
+  // ---------------------------------------------------------------- v7 water jet
+  // Four separate beats so a spray reads as an action, not as a constant hiss: valve opens,
+  // water lands on dirt, the splash breaks up, then the pressure falls away. Each is gated and
+  // scaled by what the water actually did, so nothing fires on an empty car or machine-guns.
+
+  /** Trigger down: a short valve hiss and a low pressure push. Quiet on the autopilot. */
+  jetStart({ rush = false, auto = false } = {}) {
+    if (!this.gate('jetStart', 0.14)) return;
+    const k = auto ? 0.55 : 1;
+    this.hiss({ type: 'highpass', f: 2200, f2: rush ? 6200 : 5000, dur: 0.1, vol: 0.075 * k, q: 0.7 });
+    this.tone({ type: 'sine', f: rush ? 210 : 170, f2: rush ? 380 : 300, dur: 0.13, vol: 0.05 * k });
+    if (rush) this.hiss({ type: 'bandpass', f: 900, f2: 3400, q: 0.8, dur: 0.16, vol: 0.05 * k });
+  }
+
+  /** Water hitting dirt, graded light / medium / heavy by the amount removed this frame. */
+  jetHit(intensity) {
+    if (!this.gate('jetHit', 0.085)) return;
+    const w = Math.min(1, Math.max(0, intensity));
+    const b = w < 0.34 ? 0 : w < 0.72 ? 1 : 2;
+    this.hiss({ type: 'bandpass', f: 1100 + Math.random() * 700 + b * 420, q: 1.6 + b * 0.5, dur: 0.035 + b * 0.018, vol: 0.032 + b * 0.022 });
+    if (b >= 1) this.tone({ type: 'sine', f: 250 + Math.random() * 60, f2: 120, dur: 0.07, vol: 0.035 + b * 0.016 });
+    if (b === 2) this.hiss({ type: 'lowpass', f: 780, dur: 0.075, vol: 0.045 });
+  }
+
+  /** The splash that trails the impact: fine spray, plus one or two droplet pings when heavy. */
+  splash(weight, rush = false) {
+    if (!this.gate('splash', 0.07)) return;
+    const w = Math.min(1, Math.max(0, weight));
+    this.hiss({ type: 'highpass', f: 3800 + w * 1800, dur: 0.045 + w * 0.07, vol: 0.02 + w * 0.045, q: 0.6 });
+    const n = w > 0.72 ? 2 : w > 0.34 ? 1 : 0;
+    for (let i = 0; i < n; i++) {
+      this.tone({ type: 'triangle', f: 1500 + Math.random() * 900, t: 0.012 * i, dur: 0.045, vol: 0.022 + w * 0.018 });
+    }
+    if (rush && w > 0.5) this.hiss({ type: 'highpass', f: 7000, t: 0.02, dur: 0.05, vol: 0.02 });
+  }
+
+  /** Trigger up: pressure falls away instead of the loop cutting off abruptly. */
+  jetStop() {
+    if (!this.gate('jetStop', 0.12)) return;
+    this.hiss({ type: 'bandpass', f: 1900, f2: 620, q: 0.9, dur: 0.13, vol: 0.04 });
+    this.tone({ type: 'sine', f: 300, f2: 165, dur: 0.1, vol: 0.022 });
+  }
+
   // Coins landing in the wallet climb a scale while they keep coming in quick succession.
   coinChain() {
     const now = performance.now();
@@ -264,10 +307,11 @@ class Sound {
     this.tone({ type: 'triangle', f, dur: 0.09, vol: 0.06 });
     this.tone({ type: 'sine', f: f * 2, dur: 0.05, vol: 0.025 });
   }
-  flowTick(n) {
-    if (!this.gate('flow', 0.07)) return;
+  flowTick(n, tuned = false) {
+    if (!this.gate('flow', tuned ? 0.055 : 0.07)) return;
     const f = midi(76 + PENTA[n % 5] + 12 * (Math.floor(n / 5) % 3));
-    this.tone({ type: 'sine', f, dur: 0.06, vol: 0.05 });
+    // v7 streaks tick more often, so each tick is lighter and grows gently with the streak.
+    this.tone({ type: 'sine', f, dur: tuned ? 0.05 : 0.06, vol: tuned ? 0.03 + Math.min(0.018, n * 0.0004) : 0.05 });
   }
   milestone() {
     [79, 84, 88, 91].forEach((n, i) => this.tone({ type: 'triangle', f: midi(n), t: i * 0.05, dur: 0.22, vol: 0.09 }));
@@ -367,10 +411,16 @@ class Sound {
     const L = vol > 0 ? this.loop(name) : this.loops[name];
     if (!L) return;
     const t = this.ctx.currentTime;
-    L.out.gain.setTargetAtTime(Math.max(0.0001, vol), t, vol > 0 ? 0.03 : 0.06);
+    // v7 asks for a softer fade-in/out so starting and stopping never click.
+    const soft = !!p.soft;
+    L.out.gain.setTargetAtTime(Math.max(0.0001, vol), t, vol > 0 ? (soft ? 0.06 : 0.03) : (soft ? 0.12 : 0.06));
     if (name === 'water' && L.bp) {
-      L.bp.frequency.setTargetAtTime(p.dirty ? 1250 : p.rush ? 2600 : 1900, t, 0.05);
-      L.low.gain.setTargetAtTime(p.dirty ? 0.55 : 0.18, t, 0.05);
+      // v1-v6 pass no intensity: exactly the old two/three-state sound. v7 passes a continuous
+      // 0..1 contact strength so the hiss brightens and thickens with what the jet is removing.
+      const intensity = Math.min(1, Math.max(0, p.intensity || 0));
+      const base = p.dirty ? 1250 : p.rush ? 2600 : 1900;
+      L.bp.frequency.setTargetAtTime(base + intensity * 900, t, soft ? 0.08 : 0.05);
+      L.low.gain.setTargetAtTime((p.dirty ? 0.55 : 0.18) + intensity * 0.2, t, soft ? 0.08 : 0.05);
     }
     if (name === 'polish' && L.osc) L.osc.frequency.setTargetAtTime(88 + (p.speed || 0) * 60, t, 0.08);
   }

@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>S4 · 洗车节拍 · 泡泡车行</title>
+<style>
+  :root{
+    --bg:#1b1430; --panel:#251b41; --panel2:#302351; --line:#4a3a75;
+    --text:#f4efff; --muted:#a99ac9; --cyan:#59e3ff; --pink:#ff5fa2;
+    --lemon:#ffe45c; --green:#78f0b4; --red:#ff6b7d;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{background:#100b1f;color:var(--text);font-family:ui-rounded,'SF Pro Rounded','PingFang SC','Microsoft YaHei',sans-serif;-webkit-text-size-adjust:100%}
+  .app{position:relative;max-width:430px;margin:0 auto;min-height:0;
+    height:100vh;height:100dvh;overflow:hidden;padding:0 14px 14px;display:flex;flex-direction:column;
+    background:radial-gradient(circle at 50% 0%,#2b2050,#1b1430 60%);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .topbar{display:flex;align-items:center;gap:8px;padding:12px 0 10px;min-height:58px;flex:none}
+  .back{flex:none;text-decoration:none;color:var(--text);font-size:12px;font-weight:900;padding:7px 9px;min-height:40px;min-width:40px;border:1.5px solid var(--line);border-radius:9px;background:var(--panel);display:inline-flex;align-items:center;justify-content:center}
+  button.back{cursor:pointer}
+  .title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .title b{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .title small{font-size:10.5px;line-height:1.35;color:var(--muted);font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mini{flex:none;text-align:center;padding:5px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--panel);min-width:58px}
+  .mini small{display:block;font-size:9px;font-weight:900;color:var(--muted);letter-spacing:.06em}
+  .mini strong{font-family:var(--mono);font-size:15px;font-weight:900;color:var(--cyan)}
+  .hud{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:9px}
+  .hud>div{padding:7px 8px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel);text-align:center}
+  .hud label{display:block;font-size:9px;font-weight:900;letter-spacing:.08em;color:var(--muted)}
+  .hud b{display:block;font-family:var(--mono);font-size:18px;font-weight:900;line-height:1.25}
+  #combo{color:var(--lemon)}
+  #pressure{color:var(--cyan)}
+  #clean{color:var(--green)}
+  .hud .combo-pop{animation:pop .28s ease-out}
+  @keyframes pop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+  .stage{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:9px;box-shadow:0 0 24px rgba(89,227,255,.08)}
+  .stage-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+  .stage-head span:first-child{font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--muted)}
+  .stage-head span:last-child{font-family:var(--mono);font-size:11px;font-weight:900;color:var(--lemon)}
+  .canvas-wrap{width:100%;border:1.5px solid var(--line);border-radius:11px;overflow:hidden;background:#150f2a}
+  canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+  .levels{display:flex;gap:5px;margin-top:9px}
+  .levels button{flex:1;min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);font-size:10.5px;font-weight:900;cursor:pointer}
+  .levels button.on{background:var(--cyan);color:#10203a;border-color:var(--cyan)}
+  .levels button:disabled{opacity:.35;cursor:not-allowed}
+  .beat-notes{flex:1 1 auto;min-height:0;margin-top:9px;padding:9px 10px;border:1px dashed var(--line);border-radius:10px;background:rgba(20,14,44,.6);overflow:auto}
+  .beat-notes b{display:block;font-size:9.5px;font-weight:900;letter-spacing:.09em;color:var(--muted);margin-bottom:6px}
+  .beat-notes div{font-size:10.5px;line-height:1.72;font-weight:750;color:#d5caf2}
+  .beat-notes em{font-style:normal;font-weight:900}
+  .status{flex:none;margin:9px 0;padding:8px 10px;border:1.5px solid var(--line);border-left:4px solid var(--cyan);border-radius:9px;background:var(--panel);font-size:11px;line-height:1.5;font-weight:800;min-height:34px}
+  .status.good{border-left-color:var(--green);color:#c4ffe4}
+  .status.bad{border-left-color:var(--red);color:#ffd0d6}
+  .dock{flex:none}
+  .pads{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .pad{min-height:66px;border:2px solid;border-radius:14px;cursor:pointer;font-size:14px;font-weight:900;color:#10102a;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s,filter .08s}
+  .pad small{font-family:var(--mono);font-size:9.5px;font-weight:800;opacity:.75}
+  .pad:active,.pad.hit{transform:translateY(3px);filter:brightness(1.35)}
+  .pad.l0{background:var(--cyan);border-color:#a8f2ff;box-shadow:0 4px 0 #2683a0}
+  .pad.l1{background:var(--pink);border-color:#ffb3d4;box-shadow:0 4px 0 #a83368}
+  .pad.l2{background:var(--lemon);border-color:#fff3b0;box-shadow:0 4px 0 #a08a26}
+  .hintline{text-align:center;margin-top:7px;font-size:10px;font-weight:800;color:var(--muted)}
+  .overlay{position:absolute;inset:0;z-index:40;background:rgba(12,8,26,.9);display:flex;align-items:center;justify-content:center;padding:18px}
+  .hidden{display:none !important}
+  .sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--panel);border:1.5px solid var(--cyan);border-radius:16px;padding:16px;box-shadow:0 0 30px rgba(89,227,255,.25)}
+  .sheet h2{margin:0 0 4px;font-size:20px;font-weight:900}
+  .sheet .sub{margin:0 0 12px;font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.65}
+  .grade{font-size:40px;font-weight:900;letter-spacing:.08em;color:var(--lemon);margin-bottom:12px;text-shadow:0 0 18px rgba(255,228,92,.55)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+  .stats div{padding:8px 4px;border:1.5px solid var(--line);border-radius:9px;text-align:center;background:var(--panel2)}
+  .stats b{display:block;font-family:var(--mono);font-size:17px;font-weight:900}
+  .stats small{font-size:9.5px;font-weight:800;color:var(--muted)}
+  .sheet ul{margin:0 0 14px;padding-left:18px;font-size:11.5px;line-height:1.85;font-weight:750;color:#ddd3f5}
+  .sheet ul b{color:var(--cyan)}
+  .btns{display:flex;gap:8px}
+  .btns button{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-size:12.5px;font-weight:900;cursor:pointer}
+  .btns button.pri{background:var(--cyan);color:#10203a;border-color:var(--cyan)}
+  @media(min-width:760px){
+    body{display:flex;align-items:center;justify-content:center;padding:20px 0}
+    .app{width:390px;max-width:390px;height:844px;min-height:0;max-height:calc(100vh - 40px);margin:0 auto;border-radius:22px;
+      border:1px solid var(--line);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  }
+  @media(max-width:370px){.app{padding:0 11px 11px}.pad{min-height:60px;font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-check="app">
+  <header class="topbar" data-check="topbar">
+    <a class="back" href="index.html">← 对比</a>
+    <div class="title"><b>S4 · 洗车节拍</b><small id="lvTitle">第 1 关</small></div>
+    <div class="mini" data-check="bpm"><small>BPM</small><strong id="bpm">80</strong></div>
+    <button class="back" id="startBtn">开始</button>
+    <button class="back" id="helpBtn">?</button>
+  </header>
+
+  <div class="hud" data-check="hud">
+    <div><label>连击 / 水压</label><b id="combo">0</b></div>
+    <div><label>水压档</label><b id="pressure">1</b></div>
+    <div><label>车漆洁净度</label><b id="clean">0%</b></div>
+  </div>
+
+  <main class="stage" data-check="stage">
+    <div class="stage-head"><span id="stageHead">三轨 · 判定线</span><span id="nextCar">下一辆车 8 拍</span></div>
+    <div class="canvas-wrap"><canvas id="track" width="720" height="720"></canvas></div>
+    <div class="levels" id="levels" data-check="levels"></div>
+    <div class="beat-notes" data-check="beatNotes">
+      <b>判定速查 · 连击就是水压</b>
+      <div><em style="color:#ffe45c">Perfect</em> ±95ms：整格冲净　<em style="color:#59e3ff">Good</em> ±190ms：冲掉一半</div>
+      <div><em style="color:#ff6b7d">Miss</em>：连击归零，但已洗净的车漆不会倒退</div>
+      <div>连击每 4 个涨一档水压；<em style="color:#78f0b4">2 档起</em>命中会溅射相邻轨</div>
+      <div>连到 <em style="color:#78f0b4">8</em> 触发 4 拍增压：全轨 Perfect 且必溅射</div>
+    </div>
+  </main>
+
+  <div class="status" id="status" data-check="status">点「开始」或下面任意一条轨道，污渍音符落到判定线时点对应轨。</div>
+
+  <footer class="dock" data-check="dock">
+    <div class="pads" id="pads" data-check="pads">
+      <button class="pad l0" data-lane="0">车顶<small>J / ←</small></button>
+      <button class="pad l1" data-lane="1">车身<small>K / ↓</small></button>
+      <button class="pad l2" data-lane="2">轮毂<small>L / →</small></button>
+    </div>
+    <div class="hintline">点轨道、点按钮，或按 J K L / ← ↓ →；不长按、不拖拽</div>
+  </footer>
+
+  <div class="overlay hidden" id="overlay" data-check="overlay"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* S4 洗车节拍：三轨点按、连击即水压、命中溅射相邻轨。 */
+var LANES=[{name:'车顶',color:'#59e3ff',key:'J'},{name:'车身',color:'#ff5fa2',key:'K'},{name:'轮毂',color:'#ffe45c',key:'L'}];
+var LEVELS=[
+  {name:'先点哪一条',hint:'只有一条轨',bpm:80,beats:16,lanes:[1],target:60,boss:false},
+  {name:'三轨常速',hint:'三条轨一起',bpm:96,beats:20,lanes:[0,1,2],target:60,boss:false},
+  {name:'增压段',hint:'连到 8 触发增压',bpm:104,beats:20,lanes:[0,1,2],target:65,boss:false},
+  {name:'大泥车 BOSS',hint:'BOSS 双轨',bpm:112,beats:24,lanes:[0,1,2],target:60,boss:true}
+];
+var PERFECT=95,GOOD=190,APPROACH=1500;
+var S={lv:0,phase:'idle',notes:[],total:0,perfect:0,good:0,miss:0,combo:0,maxCombo:0,
+       points:0,pressure:1,surgeUntil:0,t0:0,pauseStart:0,pausedTotal:0,count:0,
+       ripples:[],floats:[],audioReady:false,audio:null,autoplay:false,speed:1,
+       unlocked:1,lastNow:0,startPending:false};
+try{var sv=JSON.parse(localStorage.getItem('bb.style.rhythm')||'{}');
+  if(typeof sv.unlocked==='number')S.unlocked=Math.max(1,Math.min(LEVELS.length,sv.unlocked));}catch(e){}
+function save(){try{localStorage.setItem('bb.style.rhythm',JSON.stringify({unlocked:S.unlocked}));}catch(e){}}
+var $=function(id){return document.getElementById(id);};
+var ctx=$('track').getContext('2d');
+function level(){return LEVELS[S.lv];}
+function beatMs(){return 60000/level().bpm/S.speed;}
+function now(){return (S.pauseStart?S.pauseStart:performance.now())-S.t0-S.pausedTotal;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+function buildChart(){
+  var lv=level(),bm=beatMs(),notes=[],lanes=lv.lanes;
+  for(var i=2;i<lv.beats;i++){
+    var lane=lanes[(i*7+Math.floor(i/3)*2+S.lv*3)%lanes.length];
+    notes.push({time:i*bm,lane:lane,judged:false,result:null,splashed:false});
+    if(lv.boss&&i%4===0){
+      var other=lanes[(lanes.indexOf(lane)+1)%lanes.length];
+      if(other!==lane)notes.push({time:i*bm,lane:other,judged:false,result:null,splashed:false});
+    }
+    if(i>8&&i%6===0)notes.push({time:i*bm+bm/2,lane:lanes[(i+1)%lanes.length],judged:false,result:null,splashed:false});
+  }
+  notes.sort(function(a,b){return a.time-b.time;});
+  S.notes=notes;S.total=notes.length;
+}
+function resetRun(){
+  S.phase='idle';S.perfect=0;S.good=0;S.miss=0;S.combo=0;S.maxCombo=0;S.points=0;
+  S.pressure=1;S.surgeUntil=0;S.ripples=[];S.floats=[];S.pausedTotal=0;S.pauseStart=0;S.count=0;
+  buildChart();render();
+}
+function start(){
+  if(S.phase==='run'){pause();return;}
+  if(S.phase==='result'){resetRun();}
+  buildChart();
+  S.perfect=0;S.good=0;S.miss=0;S.combo=0;S.maxCombo=0;S.points=0;S.pressure=1;S.surgeUntil=0;
+  S.ripples=[];S.floats=[];S.pausedTotal=0;S.pauseStart=0;S.count=0;
+  S.t0=performance.now();S.phase='run';S.startPending=false;
+  $('startBtn').textContent='暂停';
+  setStatus('跟着判定线点对应轨。连击越高水压越强，连到 8 触发增压。','');
+  render();
+}
+function pause(){
+  if(S.phase!=='run'||S.pauseStart)return;
+  S.pauseStart=performance.now();$('startBtn').textContent='继续';
+  setStatus('已暂停，音符冻结；继续时有 3 拍倒数。','');
+}
+function resume(){
+  if(!S.pauseStart)return;
+  S.count=3;
+  var tick=function(){
+    if(S.count>0){S.count--;render();setTimeout(tick,Math.max(180,beatMs()*0.6));}
+    else{S.pausedTotal+=performance.now()-S.pauseStart;S.pauseStart=0;$('startBtn').textContent='暂停';render();}
+  };
+  tick();
+}
+function setStatus(text,kind){$('status').className='status'+(kind?' '+kind:'');$('status').textContent=text;}
+
+function beep(freq){
+  if(!S.audioReady)return;
+  try{
+    if(!S.audio)S.audio=new (window.AudioContext||window.webkitAudioContext)();
+    var o=S.audio.createOscillator(),g=S.audio.createGain();
+    o.type='sine';o.frequency.value=freq;g.gain.value=.045;
+    o.connect(g);g.connect(S.audio.destination);o.start();
+    g.gain.exponentialRampToValueAtTime(.001,S.audio.currentTime+.11);o.stop(S.audio.currentTime+.12);
+  }catch(e){}
+}
+function addFloat(lane,text,color){S.floats.push({lane:lane,text:text,color:color,t:performance.now()});}
+function addRipple(lane,color){S.ripples.push({lane:lane,color:color,t:performance.now()});}
+
+function hit(lane,fromUser){
+  if(fromUser)S.audioReady=true;
+  if(S.phase!=='run'||S.pauseStart){if(S.phase==='idle'&&fromUser)start();return;}
+  var t=now(),best=-1,bd=1e9;
+  for(var i=0;i<S.notes.length;i++){
+    var n=S.notes[i];
+    if(n.judged||n.lane!==lane)continue;
+    var d=Math.abs(n.time-t);
+    if(d<bd){bd=d;best=i;}
+  }
+  var pad=$('pads').querySelector('[data-lane="'+lane+'"]');
+  if(pad){pad.classList.add('hit');setTimeout(function(){pad.classList.remove('hit');},90);}
+  if(best<0||bd>GOOD){addRipple(lane,'rgba(255,255,255,.25)');return;}
+  var n=S.notes[best],perfect=bd<=PERFECT||S.surgeUntil>t;
+  n.judged=true;n.result=perfect?'Perfect':'Good';n.hitAt=t;
+  if(perfect)S.perfect++;else S.good++;
+  S.points+=perfect?1:0.5;
+  S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
+  S.pressure=Math.min(3,1+Math.floor(S.combo/4));
+  addRipple(lane,LANES[lane].color);
+  addFloat(lane,perfect?'Perfect':'Good',perfect?'#ffe45c':'#59e3ff');
+  beep(perfect?880:620);
+  if(S.combo===8){S.surgeUntil=t+beatMs()*4;addFloat(1,'增压！','#78f0b4');setStatus('增压：4 拍内全部判定 Perfect，并溅射相邻轨。','good');}
+  // 连击水压：溅射相邻轨上最近的一颗音符
+  if(S.pressure>=2||S.surgeUntil>t){
+    var adj=[lane-1,lane+1].filter(function(l){return l>=0&&l<3;});
+    for(var a=0;a<adj.length;a++){
+      var cand=null,cd=1e9;
+      for(var j=0;j<S.notes.length;j++){
+        var m=S.notes[j];if(m.judged||m.lane!==adj[a])continue;
+        var dd=Math.abs(m.time-t);if(dd<cd&&dd<beatMs()*1.6){cd=dd;cand=m;}
+      }
+      if(cand){cand.judged=true;cand.result='Splash';cand.splashed=true;S.good++;S.points+=0.5;
+        addRipple(adj[a],'rgba(120,240,180,.9)');addFloat(adj[a],'溅射','#78f0b4');}
+    }
+  }
+  var el=$('combo');el.classList.remove('combo-pop');void el.offsetWidth;el.classList.add('combo-pop');
+  renderHUD();
+}
+function markMiss(n){
+  n.judged=true;n.result='Miss';S.miss++;S.combo=0;S.pressure=1;
+  addFloat(n.lane,'Miss','#ff6b7d');
+}
+function finish(){
+  S.phase='result';
+  var pct=Math.round(100*S.points/S.total),lv=level(),pass=pct>=lv.target;
+  var grade=pct>=95?'S':(pct>=85?'A':(pct>=70?'B':(pass?'C':'—')));
+  if(pass){S.unlocked=Math.max(S.unlocked,Math.min(LEVELS.length,S.lv+2));save();}
+  $('startBtn').textContent='再来';
+  openOverlay('<h2>'+(pass?'整首洗完':'这次没洗干净')+'</h2>'+
+    '<p class="sub">第 '+(S.lv+1)+' 关 · '+esc(lv.name)+' · 目标 '+lv.target+'%</p>'+
+    '<div class="grade">'+grade+'　'+pct+'%</div>'+
+    '<div class="stats"><div><b>'+S.perfect+'</b><small>Perfect</small></div><div><b>'+S.good+'</b><small>Good / 溅射</small></div><div><b>'+S.maxCombo+'</b><small>最高连击</small></div></div>'+
+    '<div class="btns"><button type="button" data-act="retry">再来一次</button>'+
+    '<button type="button" data-act="help">看规则</button>'+
+    (pass&&S.lv+1<LEVELS.length?'<button type="button" class="pri" data-act="next">下一关</button>':'')+'</div>');
+  renderLevels();
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+
+/* ---------- Canvas ---------- */
+function laneX(l){return 15+l*110;}
+function drawCarPreview(pct){
+  var t=clamp(pct/100,0,1);
+  ctx.save();ctx.translate(112,10);
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(36,25,36,3,0,0,Math.PI*2);ctx.fill();
+  var g=ctx.createLinearGradient(0,0,0,24);
+  g.addColorStop(0,'rgb('+Math.round(120-60*t)+','+Math.round(90+70*t)+','+Math.round(70+120*t)+')');
+  g.addColorStop(1,'rgb('+Math.round(75-30*t)+','+Math.round(60+50*t)+','+Math.round(55+100*t)+')');
+  ctx.fillStyle=g;ctx.strokeStyle='#0d0820';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(2,18);ctx.lineTo(3,10);ctx.quadraticCurveTo(8,4,16,4);
+  ctx.lineTo(38,4);ctx.quadraticCurveTo(48,4,52,10);ctx.lineTo(66,11);
+  ctx.quadraticCurveTo(70,11,71,17);ctx.lineTo(71,21);ctx.lineTo(2,21);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(220,245,255,.75)';ctx.fillRect(16,6,16,7);ctx.fillRect(35,6,10,7);
+  [16,56].forEach(function(w){ctx.fillStyle='#100b1f';ctx.beginPath();ctx.arc(w,21,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#8a7ab5';ctx.beginPath();ctx.arc(w,21,2,0,Math.PI*2);ctx.fill();});
+  ctx.restore();
+}
+function drawTrack(){
+  ctx.setTransform(2,0,0,2,0,0);
+  var W=360,H=360,t=S.phase==='run'?now():0;
+  ctx.clearRect(0,0,W,H);
+  var bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d1538');bg.addColorStop(1,'#120c26');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // 顶部车漆预览 + 洁净度条
+  var pct=Math.round(100*S.points/(S.total||1));
+  drawCarPreview(pct);
+  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(205,17,130,9);
+  ctx.fillStyle=pct>=80?'#78f0b4':(pct>=50?'#59e3ff':'#ffe45c');ctx.fillRect(205,17,130*pct/100,9);
+  ctx.fillStyle='#c9bce8';ctx.font='bold 9px monospace';ctx.fillText('洁净 '+pct+'%',205,12);
+  // 三轨
+  for(var l=0;l<3;l++){
+    var x=laneX(l),col=LANES[l].color;
+    ctx.fillStyle=l%2?'rgba(255,255,255,.025)':'rgba(255,255,255,.045)';ctx.fillRect(x,44,110,H-44);
+    ctx.strokeStyle='rgba(120,100,180,.35)';ctx.lineWidth=1;ctx.strokeRect(x,44,110,H-44);
+    ctx.fillStyle=col;ctx.globalAlpha=.55;ctx.fillRect(x+2,44,2,H-46);ctx.globalAlpha=1;
+    ctx.fillStyle=col;ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+    ctx.fillText(LANES[l].name,x+55,H-16);
+    ctx.font='9px monospace';ctx.fillStyle='rgba(220,210,245,.55)';ctx.fillText(LANES[l].key,x+55,H-5);
+    ctx.textAlign='left';
+  }
+  // 判定线
+  var ly=310;
+  ctx.fillStyle='rgba(89,227,255,.16)';ctx.fillRect(10,ly-5,W-20,10);
+  ctx.strokeStyle='#59e3ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(10,ly);ctx.lineTo(W-10,ly);ctx.stroke();
+  ctx.fillStyle='#59e3ff';ctx.font='9px monospace';ctx.fillText('判定线',14,ly-9);
+  // 节拍刻度
+  var bm=beatMs();
+  if(S.phase==='run'||S.phase==='result'){
+    for(var b=0;b<8;b++){
+      var bt=Math.ceil(t/bm)+b,by=ly-((bt*bm-t)/APPROACH)*(ly-50);
+      if(by>46&&by<ly){ctx.strokeStyle='rgba(255,255,255,.09)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(10,by);ctx.lineTo(W-10,by);ctx.stroke();}
+    }
+  }
+  // 音符
+  for(var i=0;i<S.notes.length;i++){
+    var n=S.notes[i];
+    var dt=n.time-t;
+    if(dt>APPROACH||dt<-360)continue;
+    var y=50+clamp(1-dt/APPROACH,0,1.3)*(ly-50);
+    if(n.judged&&n.result!=='Miss'&&n.hitAt&&t-n.hitAt>260)continue;
+    var x=laneX(n.lane)+55,col=LANES[n.lane].color;
+    var alpha=n.judged?(n.result==='Miss'?.25:.45):1;
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle=n.result==='Miss'?'#6b5a80':col;
+    ctx.strokeStyle='#120c26';ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x-19,y-10,38,20,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(20,10,40,.75)';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x-9,y-4,2,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+  }
+  // 涟漪与飘字
+  var pt=performance.now();
+  S.ripples=S.ripples.filter(function(r){return pt-r.t<420;});
+  S.ripples.forEach(function(r){
+    var k=(pt-r.t)/420,x=laneX(r.lane)+55;
+    ctx.strokeStyle=r.color;ctx.globalAlpha=1-k;ctx.lineWidth=3*(1-k)+1;
+    ctx.beginPath();ctx.arc(x,ly,10+k*46,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  });
+  S.floats=S.floats.filter(function(f){return pt-f.t<650;});
+  S.floats.forEach(function(f){
+    var k=(pt-f.t)/650,x=laneX(f.lane)+55;
+    ctx.globalAlpha=1-k;ctx.fillStyle=f.color;ctx.font='bold 15px sans-serif';ctx.textAlign='center';
+    ctx.fillText(f.text,x,ly-22-k*38);ctx.textAlign='left';ctx.globalAlpha=1;
+  });
+  // 空闲 / 暂停 / 倒数
+  if(S.phase==='idle'){
+    ctx.fillStyle='rgba(15,9,32,.72)';ctx.fillRect(10,120,W-20,86);
+    ctx.fillStyle='#f4efff';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+    ctx.fillText('点「开始」或任一轨道开一局',W/2,155);
+    ctx.font='11px sans-serif';ctx.fillStyle='#a99ac9';
+    ctx.fillText('音符落到发光判定线时，点对应轨',W/2,178);ctx.textAlign='left';
+  }
+  if(S.pauseStart||S.count>0){
+    ctx.fillStyle='rgba(15,9,32,.78)';ctx.fillRect(0,44,W,H-44);
+    ctx.fillStyle='#ffe45c';ctx.font='bold 30px monospace';ctx.textAlign='center';
+    ctx.fillText(S.count>0?String(S.count):'暂停',W/2,190);
+    ctx.font='11px sans-serif';ctx.fillStyle='#c9bce8';
+    ctx.fillText(S.count>0?'倒数后继续':'点「继续」恢复',W/2,214);ctx.textAlign='left';
+  }
+  if(S.surgeUntil>t&&S.phase==='run'){
+    ctx.fillStyle='rgba(120,240,180,.9)';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+    ctx.fillText('增压中 · 全轨 Perfect',W/2,42);ctx.textAlign='left';
+  }
+}
+function renderHUD(){
+  var pct=Math.round(100*S.points/(S.total||1));
+  $('combo').textContent=S.combo;
+  $('pressure').textContent=S.pressure+(S.surgeUntil>now()?'+':'');
+  $('clean').textContent=pct+'%';
+  var bm=beatMs(),t=S.phase==='run'?now():0;
+  var left=S.phase==='run'?Math.max(0,Math.ceil((8-(t/bm)%8))):8;
+  var carNo=S.phase==='run'?Math.floor(t/(8*bm))+1:1;
+  var boss=level().boss&&carNo>=3;
+  $('nextCar').textContent=(boss?'大泥车 BOSS':'第 '+carNo+' 辆车')+' · 下一辆 '+left+' 拍';
+  $('bpm').textContent=level().bpm;
+  $('lvTitle').textContent='第 '+(S.lv+1)+' 关 · '+level().name;
+  $('stageHead').textContent='三轨 · 判定线 · '+level().hint;
+}
+function renderLevels(){
+  $('levels').innerHTML=LEVELS.map(function(l,i){return '<button type="button" data-lv="'+i+'" class="'+(i===S.lv?'on':'')+'" '+(i>=S.unlocked?'disabled':'')+'>L'+(i+1)+(i>=S.unlocked?' 锁':'')+'</button>';}).join('');
+}
+function render(){renderHUD();renderLevels();drawTrack();}
+
+function tick(){
+  if(S.phase==='run'&&!S.pauseStart&&S.count===0){
+    var t=now();
+    // 漏掉的音符
+    for(var i=0;i<S.notes.length;i++){
+      var n=S.notes[i];
+      if(!n.judged&&t-n.time>GOOD)markMiss(n);
+    }
+    if(S.autoplay){
+      for(var j=0;j<S.notes.length;j++){
+        var m=S.notes[j];
+        if(!m.judged&&Math.abs(m.time-t)<=26)hit(m.lane,false);
+      }
+    }
+    if(t>S.notes[S.notes.length-1].time+900)finish();
+    renderHUD();
+  }
+  drawTrack();
+  requestAnimationFrame(tick);
+}
+function openOverlay(html){$('sheet').innerHTML=html;$('overlay').classList.remove('hidden');}
+function closeOverlay(){$('overlay').classList.add('hidden');}
+function showHelp(){
+  openOverlay('<h2>怎么玩 · 洗车节拍</h2><p class="sub">车顶 / 车身 / 轮毂三条轨，污渍音符落到发光判定线时点对应轨。纯点按，不长按、不拖拽。</p>'+
+    '<ul><li><b>判定</b>：落在判定线 ±95ms 是 Perfect（整格冲净），±190ms 是 Good（冲掉一半），过了就是 Miss。</li>'+
+    '<li><b>连击 = 水压</b>：连击每 4 个涨一档水压；2 档起命中会溅射相邻轨上最近的音符，等于顺手多洗一格。</li>'+
+    '<li><b>增压</b>：连到 8 触发 4 拍增压，这段里全轨按 Perfect 判定并且必溅射。</li>'+
+    '<li><b>BOSS</b>：第 4 关双轨同时落点、密度翻倍，第 3 辆车是大泥车。</li>'+
+    '<li><b>结算</b>：按车漆洁净度给 S / A / B / C；Miss 会清空连击，但不会清空已洗净的车漆。</li></ul>'+
+    '<div class="btns"><button type="button" class="pri" data-act="close">知道了</button></div>');
+}
+$('pads').addEventListener('click',function(e){
+  var b=e.target.closest('[data-lane]');if(!b)return;
+  hit(+b.dataset.lane,true);
+});
+$('track').addEventListener('click',function(e){
+  var r=e.currentTarget.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width*360,y=(e.clientY-r.top)/r.height*360;
+  if(y<44)return;
+  var lane=clamp(Math.floor((x-15)/110),0,2);
+  hit(lane,true);
+});
+$('startBtn').addEventListener('click',function(){
+  if(S.phase==='run'&&!S.pauseStart)pause();
+  else if(S.phase==='run'&&S.pauseStart)resume();
+  else{closeOverlay();start();}
+});
+$('helpBtn').addEventListener('click',function(){if(S.phase==='run'&&!S.pauseStart)pause();showHelp();});
+window.addEventListener('keydown',function(e){
+  var k=e.key.toLowerCase();
+  var map={j:0,k:1,l:2,arrowleft:0,arrowdown:1,arrowright:2};
+  if(map[k]!==undefined){e.preventDefault();hit(map[k],true);}
+  else if(k===' '){e.preventDefault();if(S.phase==='run'&&!S.pauseStart)pause();else if(S.phase==='run')resume();else start();}
+});
+$('levels').addEventListener('click',function(e){
+  var b=e.target.closest('[data-lv]');if(!b||b.disabled)return;
+  closeOverlay();S.lv=+b.dataset.lv;resetRun();$('startBtn').textContent='开始';
+});
+$('sheet').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act;
+  if(a==='close'){closeOverlay();}
+  else if(a==='help')showHelp();
+  else if(a==='retry'){closeOverlay();resetRun();start();}
+  else if(a==='next'){closeOverlay();S.lv=Math.min(LEVELS.length-1,S.lv+1);resetRun();start();}
+});
+window.__styleRhythm={
+  state:S,levels:LEVELS,
+  setSpeed:function(x){S.speed=x;if(S.phase==='idle')buildChart();},
+  autoplay:function(on){S.autoplay=!!on;},
+  start:start,
+  loadLevel:function(n){S.lv=n;resetRun();$('startBtn').textContent='开始';},
+  snapshot:function(){return {phase:S.phase,perfect:S.perfect,good:S.good,miss:S.miss,
+    points:S.points,total:S.total,maxCombo:S.maxCombo,pct:Math.round(100*S.points/(S.total||1))};}
+};
+resetRun();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

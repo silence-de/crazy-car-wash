@@ -1,0 +1,29 @@
+.sr-stations:has([data-slot]){display:contents}.sr-stations [data-slot]{position:absolute}.sr-stations [data-slot]>b{display:block;font-size:11px;white-space:nowrap}.sr-stations [data-slot]>small{font-size:10px;margin:3px 0}.sr .sr-buttons{gap:5px}.sr .sr-buttons button{font-size:11px;padding:6px 3px}.sr .sr-buttons button:first-child{flex:1.6}.sr-cards{display:flex;align-items:center;gap:5px}.sr .sr-cards button{min-height:40px;font-size:10px;padding:5px}.sr-cards>span{font-size:10px;margin-left:auto}.se-units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.se-toolbar{display:flex;gap:8px}.se-toolbar button{flex:1}.sr-panel .se-note{font-size:12px;line-height:1.7}.sr-panel>.se-units button{min-height:56px;padding:6px 3px}.sr-panel .se-units small{font-size:10px}.sr-controls>small{font-size:9px}
+
+.sr-hud{top:9px;padding:7px 11px;background:#192d3e;color:#f0f8fa;border-color:#66828d;border-radius:10px}
+.sr-hud small,.sr-hud h2 span{color:#a9e2cf}
+.sr-hud h2{margin:0}
+.sr-hud p{margin:2px 0}
+.sr .sr-pause{min-height:32px;padding:2px 8px}
+.sr-stations [data-slot]{box-sizing:border-box;padding:5px 8px;color:#f1f6f6;overflow:hidden}
+.sr-stations [data-slot]>b{overflow:hidden;text-overflow:ellipsis}
+.sr-stations [data-slot]>small{color:#c2e0e0;margin:0}
+.sr-station .sr-meter{height:5px;background:#19323e;border-color:#69888d}
+.sr-controls{bottom:5px;border-color:#66828d;border-radius:10px;background:#192d3e;color:#f1f6f6;padding:5px}
+.sr-controls>small{color:#bcdfd3}
+.sr .sr-queue{position:absolute;left:-1px;right:-1px;top:-76px;height:54px;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;margin:0}
+.sr .se-queue-hit,.sr .se-queue-hit.chosen{background:transparent;color:transparent;border:0;padding:0;min-width:0;width:100%;height:54px}
+.sr .se-queue-hit:focus-visible{outline:2px solid #a9e2cf}
+.sr-cards{margin:3px 0}
+.sr .sr-cards button{min-height:31px}
+.se-bays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+.se-bays button{font-size:10px;padding:3px}
+.se-marketing{align-items:center;margin-top:8px}
+.sr-panel .se-rating{font-size:28px;color:#916210;margin:0}
+.sr>.sr-queue{left:14px;right:14px;top:auto;bottom:133px}
+.sr .sr-overlay{z-index:1}
+.sr .sr-controls button,.sr .sr-hud button{color:#23374d}
+.sr .sr-buttons button:first-child{background:#ffd475}
+
+.sr-stations [data-slot]{padding:4px 7px;height:41px;margin-top:8px;background:#25312de8;border:1px solid #a88d64;border-radius:6px;box-shadow:0 2px #392d2b57}
+.sr-station .sr-meter{border-color:#526965;background:#18292d}

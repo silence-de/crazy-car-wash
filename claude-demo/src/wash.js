@@ -1,6 +1,6 @@
 // One business day: arrivals and queue, one or more wash bays, tools, props, scoring and juice.
 import { CARS, CAR_ORDER, SPECIES, SPECIES_ORDER, LINES, TREASURES, EVENTS, TUNING, PAINTS, TOOLS, LEVEL_UNLOCKS, DIRT_INFO, customersForDay, dayPlan, arrivalGap } from './config.js';
-import { store, toolStats, econ, addCoins, addXP, track, dirtUnlocked, featureUnlocked, carUnlocked, toolUnlocked, bayCount, helperRate, useProp, playVersion } from './save.js';
+import { store, toolStats, econ, addCoins, addXP, track, dirtUnlocked, featureUnlocked, carUnlocked, toolUnlocked, bayCount, helperRate, useProp, playVersion, isRogueVersion, isTunedVersion } from './save.js';
 import { buildCar } from './carArt.js';
 import { WashCar, FILM_W } from './dirt.js';
 import { sound } from './audio.js';
@@ -9,6 +9,7 @@ import { rainbow } from './particles.js';
 import { Nozzle, STICK_R } from './nozzle.js';
 import { STAFF, staffUnlocked, Worker, NEED_TEXT } from './staff.js';
 import { Run } from './rogue.js';
+import { JetFx } from './v7-jet.js';
 import { LevelRun } from './v5.js';
 import { drawAvatar } from './avatar.js';
 
@@ -55,6 +56,8 @@ export class WashScene {
     this.pointer = { down: false, x: 0, y: 0, px: 0, py: 0, id: null, hover: false };
     this.nozzle = new Nozzle(this);
     this.wasNozzle = this.nozzleMode;
+    // v7 only: layered jet feedback. Every other version leaves this null.
+    this.jet = null;
     // the nozzle's spray strength and width relative to the player's tool stats
     this.sprayMul = 1;
     this.sprayRMul = 1;
@@ -79,9 +82,14 @@ export class WashScene {
     return playVersion() === 'v3';
   }
 
-  /** v4: a run of the car-wash roguelite (rogue.js) instead of a business day. */
+  /** v4 and its v7 rebalance: a run of the car-wash roguelite (rogue.js) instead of a business day. */
   get rogueMode() {
-    return playVersion() === 'v4';
+    return isRogueVersion();
+  }
+
+  /** v7 only: the tuned numbers and the layered water-jet feedback. */
+  get tunedMode() {
+    return isTunedVersion() || playVersion() === 'v8';
   }
 
   /** v5: one level, one stroke at a time (v5.js). Not a business day, not a run. */
@@ -167,8 +175,9 @@ export class WashScene {
     this.selStaff = null;
     this.setupCrew();
     this.ui.setShopMode(this.shopMode, this.shopView);
-    // v4: the shift's own clock, customers and boosts take over
+    // v4/v7: the shift's own clock, customers and boosts take over (v7 injects its tuning table)
     this.run = this.rogueMode ? new Run(this) : null;
+    this.jet = this.tunedMode ? new JetFx(this) : null;
     this.ui.setRogueMode(!!this.run);
     if (this.run) this.run.setup();
     // v5: a level replaces the business day; main.js calls level.setup(id) right after startDay().
@@ -882,12 +891,16 @@ export class WashScene {
     this.earned += v;
     this.goalT = 0;
     if (!this.timed) return;
-    // celebrate the moment each day-goal star is crossed
+    // Celebrate each crossed star. v7 holds the third one back until closing: with the old
+    // ¥280 line it fired around the one-minute mark and told the player everything was done.
     const marks = this.plan.stars;
-    for (let i = 0; i < 3; i++) {
+    const cap = this.plan.deferThirdStar ? 2 : 3;
+    for (let i = 0; i < cap; i++) {
       if (before < marks[i] && this.earned >= marks[i]) {
         const txt = ['达标！', '★★ 两星！', '★★★ 三星！'][i];
-        const sub = i < 2 ? `下一颗星：¥${marks[i + 1]}` : '今天的目标全部完成';
+        const sub = i === 1 && this.plan.deferThirdStar
+          ? '★★★ 打烊时按总收入结算'
+          : i < 2 ? `下一颗星：¥${marks[i + 1]}` : '今天的目标全部完成';
         this.ui.banner(txt, sub, 'gold');
         sound.milestone();
         this.game.flash(0.25);
@@ -1153,7 +1166,10 @@ export class WashScene {
       else p.down = false;
     }
     if (p.down && this.slideT <= 0) this.applyTool(dt);
-    else sound.stopLoops();
+    else {
+      if (this.jet) this.jet.stop();
+      sound.stopLoops();
+    }
     car.update(dt, this.time);
     this.handleEvents();
     const prog = car.progress();
@@ -1182,7 +1198,7 @@ export class WashScene {
         if (!this.coachKey) this.ui.coach(null);
       }, 2800);
     }
-    if (car.isComplete() && (!this.levelMode || (this.level && this.level.canFinish()))) this.finishCar();
+    if (car.isComplete() && (!this.levelMode || (this.level && this.level.canFinish())) && (!this.run?.canFinish || this.run.canFinish())) this.finishCar();
     else if (this.segs && this.segIdx < this.segs.length - 1) {
       this.segCheckT -= dt;
       if (this.segCheckT <= 0) {
@@ -1297,6 +1313,7 @@ export class WashScene {
     const fx = this.game.particles;
     let work = 0;
     if (this.run) this.run.autoTool(p.x, p.y, dt);
+    if (this.jet && this.tool !== 'water') this.jet.stop();
     switch (this.tool) {
       case 'water': {
         const r = (st.waterR * (rush ? TUNING.rushBoost.radius : 1) * this.sprayRMul) / s;
@@ -1320,7 +1337,13 @@ export class WashScene {
         work = removed + rinsed * 0.25;
         if (removed > 0.05) dirty = true;
         this.sprayFx(p.x, p.y, r * s, removed, rinsed, rush, dt);
-        sound.loopLevel('water', 0.42, { dirty, rush });
+        if (this.jet) {
+          this.jet.frame({
+            x: p.x, y: p.y, r: r * s, removed, rinsed, rush,
+            down: true, tool: 'water', dt,
+            auto: this.nozzleMode && this.nozzle.mode === 'auto',
+          });
+        } else sound.loopLevel('water', 0.42, { dirty, rush });
         if (hint) this.hint(hint);
         break;
       }
@@ -1407,14 +1430,16 @@ export class WashScene {
     if (work > 0.12) {
       f.t = 0.55;
       f.acc += work;
-      const n = Math.floor(f.acc / 25);
+      // v7 uses the tuning table's denser, earlier streak milestones; other versions keep the old one.
+      const flowT = this.run?.T.flow;
+      const n = Math.floor(f.acc / (flowT?.divisor || 25));
       if (n > f.n) {
         f.n = n;
         f.pop = 0.16;
         f.best = Math.max(f.best, n);
         this.res.bestFlow = Math.max(this.res.bestFlow, n);
-        if (n >= 3) sound.flowTick(n);
-        for (const [m, text, coins] of FLOW_MILESTONES) {
+        if (n >= 3) sound.flowTick(n, !!this.jet);
+        for (const [m, text, coins] of flowT?.milestones || FLOW_MILESTONES) {
           if (n === m) {
             const p = this.pointer;
             this.game.floaters.add(text, p.x, p.y - 96, { size: 24, color: '#FFD35C', vy: -50, life: 1.2 });
@@ -1444,7 +1469,8 @@ export class WashScene {
   sprayFx(x, y, r, removed, rinsed, rush, dt) {
     const fx = this.game.particles;
     const rng = this.rng;
-    const n = Math.min(7, 1 + Math.floor(dt * 180));
+    // v7's JetFx owns the water droplets and mist (graded by hit strength); keep only the mud here.
+    const n = this.jet ? 0 : Math.min(7, 1 + Math.floor(dt * 180));
     for (let i = 0; i < n; i++) {
       const a = rng.range(0, TAU);
       const sp = rng.range(110, 300);
@@ -1464,8 +1490,8 @@ export class WashScene {
         if (rng.chance(0.5)) this.splats.push({ x: x + vx * 0.2, y: y + vy * 0.2, t: life * 0.8, r: rng.range(2, 5.5), c: rng.pick(['#6B4A2F', '#7A5634', '#5E412A']) });
       }
     }
-    if (rinsed > 0.05 && Math.random() < 0.6) fx.spawn({ kind: 'bubble', x: x + rng.range(-r, r), y: y + rng.range(-r, r), vx: rng.range(-70, 70), vy: rng.range(-70, 70), size: rng.range(2, 5), life: 0.4, drag: 3, rot: 0, vr: 8 });
-    if (Math.random() < dt * 20) fx.spawn({ kind: 'mist', x, y, size: r * 1.3, grow: 30, color: 'rgba(230,248,255,0.35)', life: 0.35, drag: 0 });
+    if (!this.jet && rinsed > 0.05 && Math.random() < 0.6) fx.spawn({ kind: 'bubble', x: x + rng.range(-r, r), y: y + rng.range(-r, r), vx: rng.range(-70, 70), vy: rng.range(-70, 70), size: rng.range(2, 5), life: 0.4, drag: 3, rot: 0, vr: 8 });
+    if (!this.jet && Math.random() < dt * 20) fx.spawn({ kind: 'mist', x, y, size: r * 1.3, grow: 30, color: 'rgba(230,248,255,0.35)', life: 0.35, drag: 0 });
   }
 
   updateSplats(dt) {
@@ -1525,6 +1551,7 @@ export class WashScene {
     // the self-driving nozzle (v2) and a v4 run switch to the right tool by themselves
     if (this.nozzleMode && (kind === 'scraper' || (kind === 'foam' && toolUnlocked('foam')))) return;
     if (this.run && (kind === 'scraper' || kind === 'foam')) return;
+    if (this.run?.contract && (kind === 'polishMud' || kind === 'noWax')) return;
     const now = this.time;
     if (this.hintT[kind] && now - this.hintT[kind] < 5) return;
     this.hintT[kind] = now;
@@ -1754,6 +1781,7 @@ export class WashScene {
   setTool(id) {
     this.tool = id;
     if (this.needTool === id) this.needTool = null;
+    if (this.jet && id !== 'water') this.jet.stop();
     sound.stopLoops();
     this.refreshTools();
   }
@@ -1901,7 +1929,7 @@ export class WashScene {
     sound.boom();
     sound.cash();
     sound.happy();
-    this.ui.banner(stars === 3 ? '完美！' : stars === 2 ? '干净！' : '洗好啦', pay.rushOk ? '⏱ 准时完成 · 小费翻倍' : pay.comboBonus ? `连击 ×${this.combo}` : bossTip ? `老板亲洗 小费 +¥${bossTip}` : '', stars === 3 ? 'gold' : '');
+    this.ui.banner(this.run?.contract ? '这位街坊可以出发啦' : stars === 3 ? '完美！' : stars === 2 ? '干净！' : '洗好啦', pay.rushOk ? '⏱ 准时完成 · 小费翻倍' : pay.comboBonus ? `连击 ×${this.combo}` : bossTip ? `老板亲洗 小费 +¥${bossTip}` : '', stars === 3 ? 'gold' : '');
     this.game.vibrate([20, 40, 30]);
     this.game.flash(0.5);
     this.game.shake(7, 0.32);
@@ -1926,6 +1954,7 @@ export class WashScene {
   updateFinale() {
     const P = this.payout;
     const t = this.stateT;
+    if (playVersion() === 'v8') P.shown = P.stars;
     const [cx, cy] = [this.carPos.x, this.carPos.y];
     const h = this.car.m.L * this.carScale;
     while (P.shown < P.stars && t > 0.25 + P.shown * 0.22) {
@@ -1957,6 +1986,7 @@ export class WashScene {
   }
 
   announceLevel(level) {
+    if (playVersion() === 'v8') return;
     const u = LEVEL_UNLOCKS[level] || {};
     const names = [
       ...(u.tools || []).map((t) => TOOLS.find((x) => x.id === t).name),
@@ -2143,6 +2173,7 @@ export class WashScene {
       this.nozzle.cancel();
     } else if (id !== undefined && id !== this.pointer.id) return;
     this.pointer.down = false;
+    if (this.jet) this.jet.stop();
     sound.stopLoops();
   }
 
@@ -2613,6 +2644,10 @@ export class WashScene {
       const a = Math.atan2(y - ny, x - nx);
       const px = Math.cos(a + Math.PI / 2);
       const py = Math.sin(a + Math.PI / 2);
+      if (water && this.jet) {
+        // v7: muzzle -> layered column -> graded impact -> splash crown, one timed beat.
+        this.jet.draw(ctx, { x, y, r, nx, ny, px, py, t, rush });
+      } else {
       // outer jet
       const g = ctx.createLinearGradient(nx, ny, x, y);
       g.addColorStop(0, water ? 'rgba(200,238,255,0.95)' : 'rgba(255,255,255,0.95)');
@@ -2654,6 +2689,7 @@ export class WashScene {
       ctx.beginPath();
       ctx.arc(x, y, r * (0.9 + Math.sin(t * 40) * 0.04), 0, TAU);
       ctx.stroke();
+      } // end of the classic (v1-v6) jet; v7 uses JetFx.draw above
       // lance and handle
       ctx.strokeStyle = '#23374D';
       ctx.lineWidth = 9;

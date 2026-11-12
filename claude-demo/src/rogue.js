@@ -2,57 +2,23 @@
 // dirtier; after every car the player picks one of three boosts that stack, combine and evolve, so the
 // washing grows bigger and louder until three customers walk out or the shop closes.
 //
-// The run sits next to the wash scene: the scene calls the hooks below at fixed points (setting up the
-// day, making customers, spraying water, paying coins, finishing a car) and the run does the rest.
-import { CARS, LINES, PAINTS, SPECIES, TUNING } from './config.js';
-import { store, toolStats } from './save.js';
+// v7 is NOT another mode: it constructs this same Run with the V7 tuning table from rogue-tuning.js.
+// Same hooks, same perks, same drawing, same controls -- only the numbers and the pacing differ.
+import { CARS, LINES, PAINTS, SPECIES } from './config.js';
+import { store, playVersion } from './save.js';
 import { Worker } from './staff.js';
 import { sound } from './audio.js';
 import { clamp, lerp, roundRect, TAU } from './util.js';
+import { V4, makePerks, tuningFor } from './rogue-tuning.js';
 
-/** Seconds in a shift, when the boss turns up, and how many walk-outs close the shop. */
-export const RUN_TIME = 270;
-const BOSS_AT = 180;
-const BOSS_LIMIT = 60;
-/** The boss's caked-on mud: every spray works at this share on it. */
-const BOSS_ARMOR = 0.6;
-export const MAX_BAD = 3;
-/** Cars washed at which a pick comes up: every car at first, then further apart (15–20 a run). */
-const PICK_AT = [1, 2, 3, 4, 5, 7, 9, 11, 13, 15, 18, 21, 24, 27, 30, 34, 38, 42, 46, 50];
-/** Convoys: `n` cars pull in together `at` seconds into the shift. */
-const CONVOYS = [
-  { at: 90, n: 2 },
-  { at: 150, n: 3 },
-  { at: 225, n: 3 },
-];
+/** v4's original constants, still exported for the home screen and existing imports. */
+export const RUN_TIME = V4.runTime;
+export const MAX_BAD = V4.maxBad;
+export const PERKS = makePerks(V4);
+export const currentTuning = () => tuningFor(playVersion());
 
-// `desc(l)` describes the boost at level l (the level the player would get by picking it).
-export const PERKS = [
-  { id: 'wide', icon: '💦', name: '宽口喷嘴', tier: 'white', max: 5, desc: (l) => `水柱半径 +${18 * l}%` },
-  { id: 'pump', icon: '⚡', name: '高压水泵', tier: 'white', max: 5, desc: (l) => `冲洗力度 +${25 * l}%` },
-  { id: 'splash', icon: '💧', name: '水花溅射', tier: 'white', max: 5, desc: (l) => `冲洗时每秒溅出 ${2 * l} 颗水珠，落到哪冲到哪` },
-  { id: 'arch', icon: '🚿', name: '进场冲洗', tier: 'white', max: 5, desc: (l) => `每辆车开进来先冲掉 ${12 * l}% 的泥和污垢膜` },
-  { id: 'crit', icon: '💰', name: '金币暴击', tier: 'white', max: 5, desc: (l) => `蹦金币时 ${12 * l}% 概率翻倍` },
-  { id: 'coffee', icon: '☕', name: '耐心咖啡', tier: 'white', max: 5, desc: (l) => `排队客人耐心 +${25 * l}%` },
-  { id: 'fork', icon: '🔱', name: '分叉水柱', tier: 'blue', max: 5, desc: (l) => `两侧多出两股水柱，力度 ${40 + 12 * (l - 1)}%` },
-  { id: 'burst', icon: '💥', name: '泥块爆裂', tier: 'blue', max: 5, desc: (l) => `冲掉的泥攒够了，就在附近炸开一圈（${l} 级：更频繁、更大）` },
-  { id: 'bomb', icon: '🫧', name: '泡泡炸弹', tier: 'blue', max: 5, desc: (l) => `每 ${9 - l} 秒在最脏处炸一团泡泡，顺便软化鸟屎` },
-  { id: 'robot', icon: '🤖', name: '洒水机器人', tier: 'blue', max: 5, desc: (l) => `一个机器人自己在车上冲洗，力度 ${35 + 10 * (l - 1)}%` },
-  { id: 'flow', icon: '🌀', name: '连洗增幅', tier: 'blue', max: 5, desc: (l) => `每 10 连洗水柱 +${3 * l}%（最多 +60%）` },
-  { id: 'rush', icon: '🔥', name: '超压引擎', tier: 'blue', max: 5, desc: (l) => `超压充能 +${30 * l}%，持续 +${l} 秒` },
-  { id: 'goldgun', icon: '👑', name: '金色喷枪', tier: 'gold', max: 1, desc: () => '水柱半径和力度 ×1.5' },
-  { id: 'rain', icon: '🌧', name: '金币雨', tier: 'gold', max: 1, desc: () => '每洗完一辆车，天上掉一阵金币（车价 30%）' },
-  { id: 'chain', icon: '🌋', name: '连环泥爆', tier: 'evo', max: 1, needs: ['burst', 'splash'], desc: () => '泥爆会接着在下一处最脏的地方炸，最多连炸 3 次' },
-  { id: 'legion', icon: '🤖', name: '机器人军团', tier: 'evo', max: 1, needs: ['robot', 'fork'], desc: () => '机器人变成 3 个' },
-];
-const PERK = Object.fromEntries(PERKS.map((p) => [p.id, p]));
 /** A tip instead of a boost, for when everything on offer is maxed. */
 const CASH = { id: 'cash', icon: '🧧', name: '红包', tier: 'white', max: 99, desc: () => '立刻 +¥50' };
-
-const START_PERKS = ['wide', 'pump', 'splash', 'crit', 'coffee', 'fork', 'burst', 'bomb'];
-/** One more boost joins the pool after each finished run. */
-const UNLOCK_ORDER = ['robot', 'arch', 'flow', 'rush'];
-const EVOLVE_AT = 3;
 
 // Cars come in by how far into the shift it is: small ones first, long and heavy ones late.
 const CARS_BY_STAGE = [
@@ -65,13 +31,22 @@ const CARS_BY_STAGE = [
 /** Records kept between runs (in the save of whichever version link is open). */
 export function rogueMeta() {
   const s = store.s;
-  if (!s.rogue) s.rogue = { best: 0, runs: 0, unlocked: [...START_PERKS] };
+  if (!s.rogue) s.rogue = { best: 0, runs: 0, unlocked: [...currentTuning().startPerks] };
   return s.rogue;
 }
 
+/** A dirt type ramps in by progress; v4's gates and v7's curves both live in the tuning table. */
+function rollDirt(spec, p, rng) {
+  const s = spec.at(p);
+  return s && rng.chance(s.chance) ? rng.int(s.n[0], s.n[1]) : 0;
+}
+
 export class Run {
-  constructor(scene) {
+  constructor(scene, tuning) {
     this.sc = scene;
+    this.T = tuning || currentTuning();
+    this.perkList = makePerks(this.T);
+    this.PERK = Object.fromEntries(this.perkList.map((p) => [p.id, p]));
     this.meta = rogueMeta();
     this.perks = {};
     this.picks = [];
@@ -98,22 +73,34 @@ export class Run {
 
   /** How far into the shift we are, 0–1. */
   progress() {
-    return clamp(1 - this.sc.timeLeft / RUN_TIME);
+    return clamp(1 - this.sc.timeLeft / this.T.runTime);
   }
 
   /** Called from startDay: the shift replaces the business day's clock, goal and customers. */
   setup() {
     const sc = this.sc;
+    const T = this.T;
     sc.timed = true;
     sc.tutorial = false;
-    sc.timeLeft = RUN_TIME;
+    sc.timeLeft = T.runTime;
     sc.challenge = null;
     sc.mods = {};
     sc.pending = [];
     sc.nextArrival = 0.4;
-    // the bar at the top races the best run so far
-    const goal = Math.max(200, this.meta.best);
-    sc.plan = { timed: true, time: RUN_TIME, goal, stars: [Math.round(goal * 0.6), goal, Math.round(goal * 1.4)], challenge: null };
+    // v4 races the best run so far (which makes the very first shift trivially easy and later
+    // ones swing wildly). v7 uses a slow, capped ladder so every run has a comparable target.
+    const G = T.goal;
+    const goal = G.mode === 'ladder'
+      ? Math.round(G.min + Math.min(G.maxAdd, G.step * this.meta.runs))
+      : Math.max(G.min, this.meta.best);
+    sc.plan = {
+      timed: true,
+      time: T.runTime,
+      goal,
+      stars: G.stars.map((m) => Math.round(goal * m)),
+      challenge: null,
+      deferThirdStar: !!G.deferThirdStar,
+    };
     sc.ui.setTimer(true, sc.timeLeft, sc.day);
     sc.ui.setGoal(sc.plan, 0);
     this.hud();
@@ -121,10 +108,10 @@ export class Run {
 
   hud() {
     const sc = this.sc;
-    sc.ui.setDay(this.meta.runs + 1, 0, MAX_BAD, sc.lost, '局');
+    sc.ui.setDay(this.meta.runs + 1, 0, this.T.maxBad, sc.lost, '局');
     const next = this.carsToPick();
     sc.ui.setPerks(
-      Object.keys(this.perks).map((id) => ({ icon: PERK[id].icon, lv: this.perks[id], tier: PERK[id].tier })),
+      Object.keys(this.perks).map((id) => ({ icon: this.PERK[id].icon, lv: this.perks[id], tier: this.PERK[id].tier })),
       next ? `再洗 ${next} 辆选强化` : '',
     );
   }
@@ -133,46 +120,47 @@ export class Run {
 
   arrivals(dt) {
     const sc = this.sc;
-    // three minutes in, the boss pushes to the front of the queue
-    if (!this.bossSpawned && RUN_TIME - sc.timeLeft >= BOSS_AT) {
+    const T = this.T;
+    // part-way through the shift, the boss pushes to the front of the queue
+    if (!this.bossSpawned && T.runTime - sc.timeLeft >= T.boss.at) {
       this.bossSpawned = true;
       sc.queue.unshift(this.makeCustomer(sc.custN++, 'boss'));
       sc.ui.setQueue(sc.queue, sc.nextPick);
-      sc.ui.banner('BOSS 来了！', `泥又厚又会甩 · ${BOSS_LIMIT} 秒内洗完换金色强化`, 'rush');
+      sc.ui.banner('BOSS 来了！', `泥又厚又会甩 · ${T.boss.limit} 秒内洗完换金色强化`, 'rush');
       sound.honk();
       sc.game.shake(6, 0.3);
     }
     // while the boss is in the bay nobody else pulls in: everyone is watching
     if (sc.cur?.boss) return;
     // now and then a convoy pulls in together
-    const elapsed = RUN_TIME - sc.timeLeft;
-    this.convoys = this.convoys ?? [...CONVOYS];
+    const elapsed = T.runTime - sc.timeLeft;
+    this.convoys = this.convoys ?? [...T.convoys];
     if (this.convoys.length && elapsed >= this.convoys[0].at) {
       const { n } = this.convoys.shift();
-      for (let i = 0; i < n && sc.queue.length < TUNING.queueMax + 1; i++) {
+      for (let i = 0; i < n && sc.queue.length < T.arrival.queueMax + 1; i++) {
         const c = this.makeCustomer(sc.custN++);
         // the cars at the back of the convoy know they are in for a wait
-        c.patience0 += 8 * i;
+        c.patience0 += T.convoy.patienceStep * i;
         c.patience = c.patience0;
         sc.queue.push(c);
       }
       // a burst, not extra cars: the regular arrivals wait for it to clear
-      sc.nextArrival += n * this.gap() * 0.8;
+      sc.nextArrival += n * this.gap() * T.convoy.delay;
       sc.ui.setQueue(sc.queue, sc.nextPick);
       sc.ui.banner('车队来了！', `${n} 辆车一起到，抓紧洗`, 'rush');
       sound.honk();
     }
     const idle = sc.state === 'idle' && !sc.queue.length;
     sc.nextArrival -= dt;
-    if ((sc.nextArrival <= 0 || idle) && sc.timeLeft > 12) {
-      if (sc.queue.length < TUNING.queueMax) sc.addToQueue(this.makeCustomer(sc.custN++));
-      sc.nextArrival = this.gap() * sc.rng.range(0.8, 1.2);
+    if ((sc.nextArrival <= 0 || idle) && sc.timeLeft > T.arrival.lastSecs) {
+      if (sc.queue.length < T.arrival.queueMax) sc.addToQueue(this.makeCustomer(sc.custN++));
+      sc.nextArrival = this.gap() * sc.rng.range(...T.arrival.jitter);
     }
   }
 
-  /** Seconds between arrivals: 14 at the start of the shift, 4 at the end. */
+  /** Seconds between arrivals: v4 14 -> 4, v7 13 -> 6.5. */
   gap() {
-    return lerp(14, 4, this.progress());
+    return lerp(this.T.arrival.from, this.T.arrival.to, this.progress());
   }
 
   /** How fast the queue loses patience: not at all while the boss is in the bay. */
@@ -182,41 +170,44 @@ export class Run {
 
   /** Cars still to wash before the next pick, or null when the run has no more picks. */
   carsToPick() {
-    const next = PICK_AT.find((n) => n > this.sc.served);
+    const next = this.T.pickAt.find((n) => n > this.sc.served);
     return next === undefined ? null : next - this.sc.served;
   }
 
-  makeCustomer(k, kind = k % 6 === 5 ? 'elite' : 'normal') {
+  makeCustomer(k, kind = k % this.T.eliteEvery === this.T.eliteEvery - 1 ? 'elite' : 'normal') {
     const sc = this.sc;
+    const T = this.T;
     const rng = sc.rng;
     const p = this.progress();
-    const stage = p < 0.2 ? 1 : p < 0.45 ? 2 : p < 0.7 ? 3 : 4;
+    const S = T.stages;
+    const stage = p < S[0] ? 1 : p < S[1] ? 2 : p < S[2] ? 3 : 4;
     const type = kind === 'boss' ? 'firetruck' : rng.pick(CARS_BY_STAGE.slice(0, stage).flat());
     const car = CARS[type];
     const species = rng.pick(Object.keys(SPECIES));
     const sp = SPECIES[species];
-    const golden = kind === 'normal' && rng.chance(0.05);
+    const golden = kind === 'normal' && rng.chance(T.price.goldenChance);
+    const mud = T.dirt.mud;
     const plan = {
-      mud: kind === 'boss' ? 1.9 : clamp((0.5 + 0.7 * p) * car.mud * rng.range(0.85, 1.15) * (kind === 'elite' ? 1.35 : 1), 0.45, 1.9),
-      leaves: rng.int(0, 4),
-      stickers: p > 0.15 && rng.chance(0.4) ? rng.int(2, 4) : 0,
-      caked: p > 0.3 && rng.chance(0.35) ? rng.int(2, 4) : 0,
-      poop: p > 0.35 && rng.chance(0.4) ? rng.int(1, 3) : 0,
-      oil: p > 0.55 && rng.chance(0.25) ? rng.int(1, 2) : 0,
-      ladybugs: p > 0.4 && rng.chance(0.25) ? rng.int(1, 2) : 0,
+      mud: kind === 'boss' ? T.boss.mud : clamp((mud.base + mud.gain * p) * car.mud * rng.range(...mud.jitter) * (kind === 'elite' ? mud.elite : 1), mud.min, mud.max),
+      leaves: rng.int(...T.dirt.leaves),
+      stickers: rollDirt(T.dirt.stickers, p, rng),
+      caked: rollDirt(T.dirt.caked, p, rng),
+      poop: rollDirt(T.dirt.poop, p, rng),
+      oil: rollDirt(T.dirt.oil, p, rng),
+      ladybugs: rollDirt(T.dirt.ladybugs, p, rng),
       dull: false,
-      treasures: rng.chance(0.42) ? [{ id: 'coin', value: rng.int(3, 9) }] : [],
+      treasures: rng.chance(T.dirt.treasure.chance) ? [{ id: 'coin', value: rng.int(...T.dirt.treasure.n) }] : [],
     };
     if (kind === 'elite') {
-      plan.stickers += 2;
-      plan.caked += 2;
+      plan.stickers += T.dirt.elite.stickers;
+      plan.caked += T.dirt.elite.caked;
     }
-    if (kind === 'boss') Object.assign(plan, { leaves: 5, stickers: 4, caked: 6, poop: 2, oil: 1 });
-    const price = Math.round(car.price * (1 + 0.8 * p) * (golden ? 3 : 1) * (kind === 'elite' ? 1.5 : kind === 'boss' ? 3 : 1));
+    if (kind === 'boss') Object.assign(plan, { leaves: T.boss.plan.leaves, stickers: T.boss.plan.stickers, caked: T.boss.plan.caked, poop: T.boss.plan.poop, oil: T.boss.plan.oil });
+    const price = Math.round(car.price * (1 + T.price.gain * p) * (golden ? T.price.golden : 1) * (kind === 'elite' ? T.price.elite : kind === 'boss' ? T.price.boss : 1));
     // customers get less patient as the shift wears on
-    const patience0 = kind === 'boss' ? 999 : lerp(40, 26, p) * (1 + 0.25 * this.level('coffee')) * rng.range(0.9, 1.1);
+    const patience0 = kind === 'boss' ? 999 : lerp(T.patience.from, T.patience.to, p) * (1 + T.patience.coffee * this.level('coffee')) * rng.range(...T.patience.jitter);
     const label = { boss: '👹 BOSS', elite: '💪 精英' }[kind];
-    const line = kind === 'boss' ? `刚从工地回来，全是泥！${BOSS_LIMIT} 秒内能洗完吗？` : kind === 'elite' ? '这车脏得我都不好意思开过来……' : golden ? rng.pick(LINES.golden) : rng.pick(LINES.arrive);
+    const line = kind === 'boss' ? `刚从工地回来，全是泥！${T.boss.limit} 秒内能洗完吗？` : kind === 'elite' ? '这车脏得我都不好意思开过来……' : golden ? rng.pick(LINES.golden) : rng.pick(LINES.arrive);
     return {
       id: k + 1,
       type,
@@ -240,10 +231,12 @@ export class Run {
 
   /** A customer walked out of the queue: one more bad review. */
   onLost() {
+    const T = this.T;
     // the others saw that and settle in for a bit, so walk-outs never come all at once
-    for (const c of this.sc.queue) c.patience = Math.min(c.patience0, c.patience + 6);
+    for (const c of this.sc.queue) c.patience = Math.min(c.patience0, c.patience + T.patience.lostRelief);
+    if (T.patience.lostArrivalGrace) this.sc.nextArrival += T.patience.lostArrivalGrace;
     this.hud();
-    if (this.sc.lost >= MAX_BAD) this.end(false);
+    if (this.sc.lost >= T.maxBad) this.end(false);
   }
 
   // ---------------------------------------------------------------- boosts
@@ -251,15 +244,16 @@ export class Run {
   /** Three cards to pick from: an evolution first when one is ready, gold ones after the boss. */
   offer(kind) {
     const rng = this.sc.rng;
+    const T = this.T;
     const can = (p) => this.level(p.id) < p.max;
-    const ready = PERKS.filter((p) => p.tier === 'evo' && can(p) && p.needs.every((n) => this.level(n) >= EVOLVE_AT));
-    const normal = PERKS.filter((p) => (p.tier === 'white' || p.tier === 'blue') && this.meta.unlocked.includes(p.id) && can(p));
-    const pool = kind === 'gold' ? PERKS.filter((p) => p.tier === 'gold' && can(p)) : normal;
+    const ready = this.perkList.filter((p) => p.tier === 'evo' && can(p) && p.needs.every((n) => this.level(n) >= T.evolveAt));
+    const normal = this.perkList.filter((p) => (p.tier === 'white' || p.tier === 'blue') && this.meta.unlocked.includes(p.id) && can(p));
+    const pool = kind === 'gold' ? this.perkList.filter((p) => p.tier === 'gold' && can(p)) : normal;
     const cards = ready.slice(0, 1);
     const draw = (from) => {
       const rest = from.filter((p) => !cards.includes(p));
       while (cards.length < 3 && rest.length) {
-        const p = rng.weighted(rest, (q) => (q.tier === 'blue' ? 0.65 : 1));
+        const p = rng.weighted(rest, (q) => (q.tier === 'blue' ? T.blueWeight : 1));
         cards.push(p);
         rest.splice(rest.indexOf(p), 1);
       }
@@ -273,42 +267,53 @@ export class Run {
 
   /** "进化还差 …" under a boost that is half of an evolution. */
   evoHint(p) {
-    const evo = PERKS.find((e) => e.tier === 'evo' && e.needs?.includes(p.id) && !this.level(e.id));
+    const T = this.T;
+    const evo = this.perkList.find((e) => e.tier === 'evo' && e.needs?.includes(p.id) && !this.level(e.id));
     if (!evo || !this.meta.unlocked.includes(evo.needs.find((n) => n !== p.id))) return '';
-    const missing = evo.needs.filter((n) => this.level(n) + (n === p.id ? 1 : 0) < EVOLVE_AT).map((n) => `${PERK[n].name} Lv.${EVOLVE_AT}`);
+    const missing = evo.needs.filter((n) => this.level(n) + (n === p.id ? 1 : 0) < T.evolveAt).map((n) => `${this.PERK[n].name} Lv.${T.evolveAt}`);
     return missing.length ? `进化「${evo.name}」还差：${missing.join('、')}` : `选了就能进化成「${evo.name}」！`;
   }
 
-  /** The opening boost, before the first car. */
+  /** The opening boost: v7 guarantees at least one perk that changes the feel of the spray. */
   offerStart() {
-    this.ask('开局强化', '先选一个，这局就靠它起步', 'normal');
+    const T = this.T;
+    const cards = this.offer('normal');
+    if (T.startGuarantee?.length && !cards.some((c) => T.startGuarantee.includes(c.id))) {
+      const pool = this.perkList.filter((p) => T.startGuarantee.includes(p.id) && this.level(p.id) < p.max);
+      if (pool.length) {
+        const p = this.sc.rng.pick(pool);
+        cards[cards.length - 1] = { ...p, lv: this.level(p.id), hint: this.evoHint(p) };
+      }
+    }
+    this.ask('开局强化', '先选一个，这局就靠它起步', 'normal', cards);
   }
 
-  ask(title, sub, kind) {
-    const cards = this.offer(kind);
-    this.sc.game.onPerkOffer({ title, sub, cards }, (id) => this.pick(id));
+  ask(title, sub, kind, cards) {
+    this.sc.game.onPerkOffer({ title, sub, cards: cards || this.offer(kind) }, (id) => this.pick(id));
   }
 
   pick(id) {
     const sc = this.sc;
+    const T = this.T;
     if (id === 'cash') {
-      sc.gain(50);
+      sc.gain(T.cash);
       sound.cash();
       return;
     }
-    const p = PERK[id];
+    const p = this.PERK[id];
     if (!p || this.level(id) >= p.max) return;
     this.perks[id] = this.level(id) + 1;
     this.picks.push(id);
     if (id === 'coffee') {
+      const mul = 1 + T.perks.coffee.per;
       for (const c of sc.queue) {
-        c.patience *= 1.25;
-        c.patience0 *= 1.25;
+        c.patience *= mul;
+        c.patience0 *= mul;
       }
     }
     if (id === 'rush') {
-      sc.stats.rushFill = this.base.rushFill * (1 + 0.3 * this.level('rush'));
-      sc.stats.rushTime = this.base.rushTime + this.level('rush');
+      sc.stats.rushFill = this.base.rushFill * (1 + T.perks.rush.per * this.level('rush'));
+      sc.stats.rushTime = this.base.rushTime + T.perks.rush.perSec * this.level('rush');
     }
     if (id === 'robot' || id === 'legion') this.makeRobots();
     if (p.tier === 'evo') {
@@ -323,16 +328,27 @@ export class Run {
 
   /** Spray strength and width from the boosts, read by the scene's tool code. */
   sprayMods() {
-    const flow = 1 + Math.min(0.6, 0.03 * this.level('flow') * Math.floor(this.sc.flow.n / 10));
-    const gold = this.level('goldgun') ? 1.5 : 1;
-    return { r: (1 + 0.18 * this.level('wide')) * flow * gold, rate: (1 + 0.25 * this.level('pump')) * gold };
+    const T = this.T;
+    const k = T.perks;
+    const flowBonus = Math.min(k.flow.cap, k.flow.per * this.level('flow') * Math.floor(this.sc.flow.n / 10));
+    const gold = this.level('goldgun') ? 1 : 0;
+    if (T.spray.multiplicative) {
+      const g = gold ? k.goldgun.r : 1;
+      return { r: (1 + k.wide.per * this.level('wide')) * (1 + flowBonus) * g, rate: (1 + k.pump.per * this.level('pump')) * g };
+    }
+    // v7: additive with ceilings, so a lucky hand cannot multiply into a one-tap clear.
+    return {
+      r: clamp(1 + k.wide.per * this.level('wide') + flowBonus + gold * (k.goldgun.r - 1), 1, T.spray.rCap),
+      rate: clamp(1 + k.pump.per * this.level('pump') + gold * (k.goldgun.rate - 1), 1, T.spray.rateCap),
+    };
   }
 
   update(dt) {
     const sc = this.sc;
+    const T = this.T;
     const m = this.sprayMods();
     sc.sprayRMul = m.r;
-    sc.sprayMul = m.rate * (sc.cur?.boss ? BOSS_ARMOR : 1);
+    sc.sprayMul = m.rate * (sc.cur?.boss ? T.boss.armor : 1);
     const washing = sc.state === 'washing' && sc.car && sc.slideT <= 0;
     // flying droplets, bubble bombs and chained blasts finish even between frames of input
     for (const d of this.drops) d.t += dt;
@@ -348,7 +364,7 @@ export class Run {
     const bomb = this.level('bomb');
     if (bomb) {
       this.bombT += dt;
-      if (this.bombT >= Math.max(4, 9 - bomb)) {
+      if (this.bombT >= Math.max(T.perks.bomb.min, T.perks.bomb.base - bomb)) {
         this.bombT = 0;
         const spot = sc.car.dirtiestSpot(...sc.visibleRange());
         if (spot) this.bombs.push({ x: spot[0], y: spot[1], t: 0, dur: 0.45, r: (48 + 6 * bomb) / sc.carScale });
@@ -358,7 +374,7 @@ export class Run {
     if (sc.cur?.boss) this.updateBoss(dt);
   }
 
-  /** v4 picks the tool for whatever is under the finger: a run is about the build, not the tool bar. */
+  /** v4/v7 pick the tool for whatever is under the finger: a run is about the build, not the tool bar. */
   autoTool(x, y, dt) {
     const sc = this.sc;
     const [cx, cy] = sc.toCar(x, y);
@@ -385,6 +401,7 @@ export class Run {
   /** After the main water spray: the side jets, flying droplets and the blasts it charges up. */
   onWater(x0, y0, x1, y1, r, rate, removed, dt) {
     const sc = this.sc;
+    const T = this.T;
     const car = sc.car;
     const s = sc.carScale;
     const fork = this.level('fork');
@@ -397,7 +414,7 @@ export class Run {
         this.dir = [dx / d, dy / d];
       }
       [dx, dy] = this.dir || [0, -1];
-      const k = 0.4 + 0.12 * (fork - 1);
+      const k = T.perks.fork.base + T.perks.fork.per * (fork - 1);
       this.forkPts = [-1, 1].map((side) => {
         const px = x1 - dy * side * r * 1.7;
         const py = y1 + dx * side * r * 1.7;
@@ -407,7 +424,7 @@ export class Run {
     }
     const splash = this.level('splash');
     if (splash) {
-      this.dropAcc += dt * 2 * splash;
+      this.dropAcc += dt * T.perks.splash.per * splash;
       const [sx, sy] = sc.toScreen(x1, y1);
       while (this.dropAcc >= 1) {
         this.dropAcc -= 1;
@@ -419,7 +436,7 @@ export class Run {
     const burst = this.level('burst');
     if (burst) {
       this.burstAcc += removed;
-      const need = 60 - 8 * burst;
+      const need = T.perks.burst.need - T.perks.burst.per * burst;
       if (this.burstAcc >= need) {
         this.burstAcc = 0;
         const spot = this.dirtiestNear(x1, y1, 90 / s) || [x1, y1];
@@ -431,9 +448,10 @@ export class Run {
   /** A droplet lands and rinses a small patch. */
   land(d) {
     const sc = this.sc;
+    const T = this.T;
     if (!sc.car || sc.state !== 'washing') return;
     const [cx, cy] = sc.toCar(d.x1, d.y1);
-    sc.car.water(cx, cy, 13 / sc.carScale, 0.5, sc.stats.waterRate * sc.sprayMul);
+    sc.car.water(cx, cy, T.land.r / sc.carScale, T.land.dur, sc.stats.waterRate * sc.sprayMul);
     sc.game.particles.spawn({ kind: 'drop', x: d.x1, y: d.y1, vx: sc.rng.range(-30, 30), vy: -sc.rng.range(20, 60), g: 300, size: 3, color: '#BDE8FF', life: 0.35 });
   }
 
@@ -497,8 +515,9 @@ export class Run {
   }
 
   makeRobots() {
+    const T = this.T;
     const n = this.level('legion') ? 3 : this.level('robot') ? 1 : 0;
-    const power = 0.35 + 0.1 * (this.level('robot') - 1);
+    const power = T.perks.robot.base + T.perks.robot.per * (this.level('robot') - 1);
     this.robots = Array.from({ length: n }, (_, k) => {
       const w = new Worker({ id: `robot${k}`, species: 'robot', name: '机器人', unlock: k * 2.3, tools: ['water'] });
       w.power = power;
@@ -510,14 +529,15 @@ export class Run {
 
   updateBoss(dt) {
     const sc = this.sc;
+    const T = this.T;
     this.bossT += dt;
     this.splatT += dt;
     // it keeps shaking fresh mud loose from its wheel arches
-    if (this.splatT >= 4) {
+    if (this.splatT >= T.boss.splatEvery) {
       this.splatT = 0;
       this.splat();
     }
-    if (this.bossT >= BOSS_LIMIT) {
+    if (this.bossT >= T.boss.limit) {
       // too slow: the truck drives off unwashed, and that is a bad review
       sc.pointerUp();
       sc.state = 'leaving';
@@ -562,6 +582,7 @@ export class Run {
   /** A car is ready to wash: the wash arch takes the first layer off. */
   onCarReady() {
     const sc = this.sc;
+    const T = this.T;
     if (sc.cur?.boss) {
       this.bossT = 0;
       this.splatT = 0;
@@ -569,7 +590,7 @@ export class Run {
     }
     const arch = this.level('arch');
     if (!arch || !sc.car) return;
-    const keep = 1 - Math.min(0.6, 0.12 * arch);
+    const keep = 1 - Math.min(T.perks.arch.cap, T.perks.arch.per * arch);
     const car = sc.car;
     for (const i of car.g.cells) {
       car.mud.set(i, car.mud.amt[i] * keep);
@@ -584,8 +605,9 @@ export class Run {
   /** Coins popping out of the dirt: maybe a critical hit. */
   onCoins(value, x, y) {
     const sc = this.sc;
+    const T = this.T;
     const crit = this.level('crit');
-    if (!crit || !sc.rng.chance(0.12 * crit)) return;
+    if (!crit || !sc.rng.chance(T.perks.crit.per * crit)) return;
     sc.gain(value);
     sc.burstCoins(x, y, value, 4, { vz: 260 });
     sc.game.floaters.add('暴击 ×2', x, y - 70, { size: 20, color: '#FFD35C', vy: -60, life: 0.9 });
@@ -595,15 +617,16 @@ export class Run {
   /** The car has gone: pay the rain of coins, then the next pick (gold after the boss). */
   afterCar(c) {
     const sc = this.sc;
+    const T = this.T;
     if (this.level('rain')) {
-      const v = Math.round(c.price * 0.3);
+      const v = Math.round(c.price * T.perks.rain.share);
       sc.gain(v);
       for (let i = 0; i < 4; i++) sc.burstCoins(sc.rng.range(60, sc.game.W - 60), 170, v / 4, 4, { vz: 80, spread: 120 });
       sc.game.floaters.add(`金币雨 +¥${v}`, sc.game.W / 2, 220, { size: 22, color: '#FFD35C', vy: -40, life: 1.2 });
     }
     if (this.ended) return;
     if (c.boss) this.ask('打败 BOSS！', '金色强化，只有这时候有', 'gold');
-    else if (PICK_AT.includes(sc.served)) {
+    else if (T.pickAt.includes(sc.served)) {
       const next = this.carsToPick();
       this.ask('选一个强化', `已经洗了 ${sc.served} 辆${next ? ` · 再洗 ${next} 辆选下一个` : ''}`, 'normal');
     }
@@ -614,6 +637,7 @@ export class Run {
 
   draw(ctx) {
     const sc = this.sc;
+    const T = this.T;
     const t = sc.time;
     // the extra jets from the fork
     if (this.forkPts && sc.pointer.down && sc.tool === 'water') {
@@ -699,7 +723,7 @@ export class Run {
     }
     // the boss's clock above the car
     if (sc.cur?.boss && sc.state === 'washing') {
-      const left = Math.max(0, Math.ceil(BOSS_LIMIT - this.bossT));
+      const left = Math.max(0, Math.ceil(T.boss.limit - this.bossT));
       const top = sc.ui.bayRect().top + 16;
       ctx.font = '900 18px ui-rounded,"PingFang SC",sans-serif';
       ctx.textAlign = 'center';
@@ -721,29 +745,37 @@ export class Run {
     if (this.ended) return;
     this.ended = true;
     const sc = this.sc;
+    const T = this.T;
     sc.closing = true;
     sc.pointerUp();
     sound.stopLoops();
     sound.setRushMusic(false);
     const meta = this.meta;
     const score = Math.floor(sc.earned);
+    // A closed-early shift is not graded. A cleared one is compared with the three marks;
+    // for v7 the third star is deliberately only handed out here, at closing time.
+    const stars = cleared ? sc.plan.stars.filter((v) => score >= v).length : 0;
     const record = score > meta.best;
     if (record) meta.best = score;
     meta.runs++;
-    const unlock = UNLOCK_ORDER.find((id) => !meta.unlocked.includes(id)) || null;
+    const unlock = T.unlockOrder.find((id) => !meta.unlocked.includes(id)) || null;
     if (unlock) meta.unlocked.push(unlock);
     store.save();
     sc.game.onRunEnd({
       cleared,
       score,
+      stars,
+      goal: sc.plan.goal,
+      goal3: sc.plan.stars[2],
+      deferThirdStar: !!sc.plan.deferThirdStar,
       record,
       best: meta.best,
       run: meta.runs,
       cars: sc.served,
       lost: sc.lost,
       bestFlow: sc.flow.best,
-      perks: Object.keys(this.perks).map((id) => ({ icon: PERK[id].icon, name: PERK[id].name, lv: this.perks[id], tier: PERK[id].tier })),
-      unlock: unlock ? PERK[unlock] : null,
+      perks: Object.keys(this.perks).map((id) => ({ icon: this.PERK[id].icon, name: this.PERK[id].name, lv: this.perks[id], tier: this.PERK[id].tier })),
+      unlock: unlock ? this.PERK[unlock] : null,
     });
   }
 }

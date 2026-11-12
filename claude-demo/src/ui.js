@@ -372,7 +372,9 @@ export class UI {
       u.style.left = `${(v / max) * 100}%`;
       u.classList.toggle('hit', e >= v);
     });
-    const n = plan.stars.filter((v) => e >= v).length;
+    // v7 keeps the third star grey until the closing screen, so crossing its mark mid-shift
+    // never reads as "already won".
+    const n = Math.min(plan.deferThirdStar ? 2 : 3, plan.stars.filter((v) => e >= v).length);
     const st = $('[data-goalstars]', bar);
     const txt = '★'.repeat(n) + '☆'.repeat(3 - n);
     if (st.textContent !== txt) {
@@ -794,15 +796,15 @@ export function perkPickHTML({ title, sub, cards }) {
   return `<div class="perk-pick"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}<div class="perk-cards">${cards.map(card).join('')}</div></div>`;
 }
 
-export function runIntroHTML(n, best) {
+export function runIntroHTML(n, best, defer = false) {
   return `<div class="run-intro"><span class="kicker">洗车肉鸽 · 第 ${n} 局</span><h2>撑到打烊！</h2>
     <ul>
-      <li>车会越来越多、越来越脏，3 分钟时来 <b>BOSS</b></li>
+      <li>车会越来越多、越来越脏，班次中段会来 <b>BOSS</b></li>
       <li>洗完车就能<b>三选一</b>强化，越往后隔得越久；强化能升级，凑齐还能进化</li>
       <li>排队的客人等太久会走，<b>3 个差评</b>就关门</li>
       <li>工具会自动切换，专心洗就好</li>
     </ul>
-    <p class="best">${best ? `最高纪录 ¥${fmtMoney(best)}` : '第一局，随便洗！'}</p>
+    <p class="best">${best ? `最高纪录 ¥${fmtMoney(best)}` : '第一局，随便洗！'}${defer ? '<br/><small>★★★ 按打烊时的总收入结算</small>' : ''}</p>
     <button class="btn primary wide" data-act="runGo">开始营业</button></div>`;
 }
 
@@ -812,6 +814,7 @@ export function runResultHTML(r) {
     <span class="kicker">第 ${r.run} 局</span>
     <h2>${r.cleared ? '撑到打烊！' : '3 个差评，今天关门了'}</h2>
     <div class="run-score">¥${fmtMoney(r.score)}</div>
+    ${typeof r.stars === 'number' ? `<div class="run-grade"><span class="stars">${'★'.repeat(r.stars)}<s>${'☆'.repeat(3 - r.stars)}</s></span><small>${r.cleared ? `本局目标 ¥${fmtMoney(r.goal)} · ★★★ 需 ¥${fmtMoney(r.goal3)}` : '提前关门 · 本局不评级'}</small></div>` : ''}
     ${r.record ? '<div class="run-record">新纪录！</div>' : `<p class="best">最高纪录 ¥${fmtMoney(r.best)}${r.best > r.score ? ` · 差 ¥${fmtMoney(r.best - r.score)}` : ''}</p>`}
     <p class="run-stats">洗了 ${r.cars} 辆 · 最高连洗 ${r.bestFlow} · 差评 ${r.lost}/3</p>
     ${chips ? `<div class="perk-row">${chips}</div>` : ''}
@@ -827,8 +830,9 @@ function versionButtons() {
 
 export function pauseHTML() {
   const v = playVersion();
+  if (v === 'v8') return `<div class="pause"><h2>街坊会等你</h2><p>已完成的委托会保留。中途回店后，这份委托从第一辆车重新开始。</p><div class="btn-col"><button class="btn primary wide" data-act="closeModal">继续帮忙</button><button class="btn ghost wide" data-act="quitDay">回到店里</button><button class="btn ghost wide" data-act="settings">设置</button></div><p class="ver-note">玩法版本（独立存档）</p>${versionButtons()}</div>`;
   const back = v === 'v5' ? '回到关卡页' : '回到店铺';
-  const cost = v === 'v4' ? '这局不算' : v === 'v5' ? '本关不算' : '本日进度不保存';
+  const cost = v === 'v4' || v === 'v7' ? '这局不算' : v === 'v5' ? '本关不算' : '本日进度不保存';
   return `<div class="pause"><h2>暂停中</h2><p>洗到一半的车会乖乖等你。</p>
     <div class="btn-col"><button class="btn primary wide" data-act="closeModal">继续洗车</button></div>
     <p class="ver-note">${versionLink() ? '玩法版本（每种有自己的存档，切换会打开那一版，今天的进度不保存）' : '玩法版本（工位数从下一天开始变）'}</p>${versionButtons()}

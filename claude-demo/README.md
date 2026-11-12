@@ -2,7 +2,15 @@
 
 竖屏、单手、触控的「解压洗车 + 轻经营」可玩 Demo（曾用名「泡泡湾洗车铺」「疯狂洗车行」，2026-10-26 定名「泡泡车行」，微信平台注册名已通过）。和 `kimi-demo/`、`codex-demo/` 完全独立，不依赖任何图片、音频或字体文件：车辆、顾客、店面全部用 Canvas 程序化绘制，音效和背景音乐用 Web Audio 实时合成。
 
-设计依据和对原规划的复核见 [`../docs/game-design-review-v0.2.md`](../docs/game-design-review-v0.2.md)；v0.3 的爽感、卡点、激励广告和多工位设计见 [`../docs/game-design-v0.3-juice-gates-bays.md`](../docs/game-design-v0.3-juice-gates-bays.md)；v0.4 经营 · 老板出手见 [`../docs/game-design-v0.4-shop-boss.md`](../docs/game-design-v0.4-shop-boss.md)；v0.5 洗车肉鸽见 [`../docs/game-design-v0.5-wash-roguelite.md`](../docs/game-design-v0.5-wash-roguelite.md)；v0.6 洗车动作机制研究见 [`../docs/game-design-v0.6-mechanics-research.md`](../docs/game-design-v0.6-mechanics-research.md)；v0.7「一笔洗净 · 关卡制」的完整实现规格见 [`../docs/game-design-v0.7-v5-web-demo.md`](../docs/game-design-v0.7-v5-web-demo.md)；正式版（微信 / 抖音小游戏）的技术架构与路线见 [`../docs/tech-architecture-v1.md`](../docs/tech-architecture-v1.md)。
+## v8 街坊洗车店（2026-11-10，本地可玩，尚未发布）
+
+启动后打开 `/?v=8`（默认开发地址 [本地 v8](http://127.0.0.1:5175/?v=8)）。方向是“经营一家逐渐被社区需要的洗车店”。第一章包含：街角第一天 → 街坊的顺路托付 → 放映夜出发，三份主线、两个可选心愿、四位重复来访的街坊。完成后依次修好招牌、挂上预约板、点亮彩旗；支线带来门前花盆、电影票根，以及范围/力度有取舍的喷头。洗净即可推进剧情，没有收入三星门槛；中途退出可重接委托，已完成内容自动保存。
+
+v8 用独立存档 `bubblebay.claude.v1.play8`，旧版本仍可对照。章节数据和解锁逻辑在 `src/community-data.js`，清洗控制在 `src/community-run.js`，店铺/委托/结算界面在 `src/community.js` 与 `src/community.css`。设计和边界见 [社区篇规格](../docs/community-chapter-v8.md)。
+
+验证：`npm run check:community`；先在 5198 端口启动开发服，再运行 `npm run verify:community`（或用 `COMMUNITY_URL` 指定地址）。浏览器脚本通过真实清洗逻辑走完主支线、验证可跳过支线的路径、三视口布局、存档和 v4/v7 隔离，截图与报告写到仓库 `output/playwright/community-v8/`。这不代替真人判断剧情是否有吸引力。
+
+设计依据和对原规划的复核见 [`../docs/game-design-review-v0.2.md`](../docs/game-design-review-v0.2.md)；v0.3 的爽感、卡点、激励广告和多工位设计见 [`../docs/game-design-v0.3-juice-gates-bays.md`](../docs/game-design-v0.3-juice-gates-bays.md)；v0.4 经营 · 老板出手见 [`../docs/game-design-v0.4-shop-boss.md`](../docs/game-design-v0.4-shop-boss.md)；v0.5 洗车肉鸽见 [`../docs/game-design-v0.5-wash-roguelite.md`](../docs/game-design-v0.5-wash-roguelite.md)；v0.6 洗车动作机制研究见 [`../docs/game-design-v0.6-mechanics-research.md`](../docs/game-design-v0.6-mechanics-research.md)；v0.7「一笔洗净 · 关卡制」的完整实现规格见 [`../docs/game-design-v0.7-v5-web-demo.md`](../docs/game-design-v0.7-v5-web-demo.md)；正式版（微信 / 抖音小游戏）的技术架构与路线见 [`../docs/tech-architecture-v1.md`](../docs/tech-architecture-v1.md)；v4 → v7 的平衡诊断、调整规格、预期体验变化与验证结论见 [`../docs/v4-to-v7-balance-2026-11-10.md`](../docs/v4-to-v7-balance-2026-11-10.md)。
 
 ## 运行
 
@@ -23,7 +31,7 @@ npm run build:single   # 额外生成 dist/bubble-bay.html，单文件 200 KB，
 npm run build:artifact # 生成 claude.ai 分享页用的版本 dist-artifact/bubble-bay.html（去掉下载按钮，不带 html/head 外壳）
 ```
 
-在线试玩（GitHub Pages，公开可直接打开）：<https://silence-de.github.io/crazy-car-wash-demo/>。首页是五种玩法的介绍页，五个版本各有自己的链接和存档：
+在线试玩（GitHub Pages，公开可直接打开）：<https://silence-de.github.io/crazy-car-wash-demo/>。以下为原有版本链接，实际内容以已部署版本为准；v8 本轮仅在本地实现和构建，没有推送发布：
 
 | 版本 | 链接 | 玩法 |
 |---|---|---|
@@ -32,10 +40,34 @@ npm run build:artifact # 生成 claude.ai 分享页用的版本 dist-artifact/bu
 | v3 | [`play.html?v=3`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=3) | 经营 · 老板出手（设计见 [`../docs/game-design-v0.4-shop-boss.md`](../docs/game-design-v0.4-shop-boss.md)） |
 | v4 | [`play.html?v=4`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=4) | 洗车肉鸽：一局 4 分半，三选一强化叠组合，3 分钟来 BOSS（设计见 [`../docs/game-design-v0.5-wash-roguelite.md`](../docs/game-design-v0.5-wash-roguelite.md)） |
 | v5 | [`play.html?v=5`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=5) | 一笔洗净 · 关卡制：30 关、画一笔松手自动洗、笔数标准杆三星、累计星数解锁新区（规格见 [`../docs/game-design-v0.7-v5-web-demo.md`](../docs/game-design-v0.7-v5-web-demo.md)） |
+| v6 | [`play.html?v=6`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=6) | 水路设计 · 离散导流：5 关，先摆导流槽设计水路、看预览，再放一次水连锁冲净；前三关有分步引导（机制调研见 [`../docs/game-design-v0.6-mechanics-research.md`](../docs/game-design-v0.6-mechanics-research.md)，可解性校验 `node scripts/v6-check.mjs`） |
+| **v7** | [`play.html?v=7`](https://silence-de.github.io/crazy-car-wash-demo/play.html?v=7) | **洗车肉鸽 · 平衡调优**：和 v4 同一套玩法与强化，只重排难度曲线 / 数值 / 反馈节奏，并重做水枪的发射、命中、水花与音效分层（推荐先玩这版，再回头和 v4 对比） |
 
-不带 `?v` 打开时用原来的存档；新存档默认进 v4，暂停菜单里可以切换玩法。v1–v4 的存档互不影响；v5 另外用 `bubblebay.v5.progress` 单独记录 30 关的星星和最少笔数，所以切换玩法不会污染关卡进度。
+不带 `?v` 打开时用原来的存档；新存档默认进 v4，暂停菜单里可以切换玩法。v1–v7 的存档互不影响（`?v=N` 用 `bubblebay.claude.v1.playN`），所以 v7 的调优不会污染 v4 的战绩；v5 另外用 `bubblebay.v5.progress` 单独记录 30 关的星星和最少笔数；v6 用 `bubblebay.v6.progress` 记录每关最高星、`bubblebay.v6.tutorial` 记录已看过的引导，所以切换玩法不会污染关卡进度。
 
-`npm run build:pages` 生成整个站点到 `dist-pages/`（介绍页 `pages/index.html` + 单文件游戏 `play.html`），再推到 [silence-de/crazy-car-wash-demo](https://github.com/silence-de/crazy-car-wash-demo) 的 `gh-pages` 分支。
+`npm run build:pages` 生成整个站点到 `dist-pages/`（介绍页 `pages/index.html` + 单文件游戏 `play.html` + 四版风格候选 `styles/`），再推到 [silence-de/crazy-car-wash-demo](https://github.com/silence-de/crazy-car-wash-demo) 的 `gh-pages` 分支。
+
+### 四种游戏风格候选（2026-11-09）
+
+`styles/index.html` 是对比入口，下面四个页面**各自完全独立**：单个 HTML 文件内联全部 CSS/JS，不引用 `src/`、`style.css` 或彼此的任何资产，`file://` 双击即可玩，各自独立存档。四版不只是换配色：底层操作逻辑、界面分区、信息层级与交互反馈都不同，每版 4 关。
+
+| 版本 | 文件 | 玩法 | 界面主视图 |
+|---|---|---|---|
+| S1 洗车隧道 | `styles/tunnel.html` | 编排 6 工位设备顺序，一次开线看整队车流过，禁忌车型绕行 | 横向流水线 + 工位槽 + 工艺速查 |
+| S2 脏车战棋 | `styles/tactics.html` | 6×5 格、每回合 3 行动点，污渍预告下一步再统一兑现 | 方格棋盘 + 预告徽标 + 图例 |
+| S3 工序格 | `styles/craft.html` | 每步一张工序卡，预洗/泡沫/擦干/打蜡相克，相邻面溢流连锁 | 车面展开 + 工序时间轴 + 三张手牌 |
+| S4 洗车节拍 | `styles/rhythm.html` | 三轨点按判定，连击即水压，增压与相邻轨溅射 | 三轨 + 判定线 + 三个大按钮 |
+
+方案记录：[`../docs/style-proposals-2026-11-09.md`](../docs/style-proposals-2026-11-09.md)；验证报告：[`../docs/style-proposals-2026-11-09-verification.md`](../docs/style-proposals-2026-11-09-verification.md)。
+
+```bash
+node scripts/visual-verify.cjs     # 三视口截图 + 几何断言，产物在 visual-check/
+node scripts/style-selftest.cjs    # 四版各 4 关的真实可通关自测
+node scripts/v7-balance-check.mjs  # v4/v7 难度曲线与强化数值断言（纯 Node，无浏览器）
+node scripts/v7-verify.cjs         # 三视口 × v4/v7 真实 Chromium 验证，产物在 visual-check/v7/
+```
+
+**交付前置规则**：每次交付前必须先跑完视觉验证（对齐、间距、层级、溢出、热区、交互态、人工看图），确认无异常后才能说「没问题」。详见方案文档第 0 节。
 
 另有一份 claude.ai 分享页：<https://claude.ai/artifact/9K1Zw2ZRzEh3UJe6fpFsaz>（旧名「泡泡湾洗车铺」版本，需在作者账号里更新）。默认只有你能打开，要在页面的分享菜单里开放后朋友才能访问。
 
@@ -63,7 +95,20 @@ npm run build:artifact # 生成 claude.ai 分享页用的版本 dist-artifact/bu
 
 **v4 洗车肉鸽**（`?v=4`）：一局是 4 分半的一个班次，只有一个洗车位，工具按手指下的污渍自动切换。开局先选一个强化，之后洗完车就三选一（前 5 辆每辆都选，越往后隔得越久）；同一个强化能升到 5 级，两个指定强化都到 3 级会出现进化卡。1:30、2:30、3:45 各来一个车队；3 分钟时大泥车 BOSS 插队，泥又厚又会甩，60 秒内洗完换金色强化（BOSS 在洗车位时别的车不来、排队的人也不扣耐心）。3 个差评关门，撑到时间就算通关；分数是这局赚的钱，钱照样进钱包，可以回店铺买永久升级。每打完一局解锁一个新强化。
 
+**v7 洗车肉鸽 · 平衡调优**（`?v=7`，2026-11-10）：**不换玩法、不换操作、不回退旧版**——和 v4 同一套 `WashScene` / `Run` / 三选一强化 / 进化 / 车队 / BOSS，v4 文件保持原数值与原声画路径。所有调优值集中在 `src/rogue-tuning.js`（`V4` 是原值转录、`V7` 是调优值），`rogue.js` 按 `playVersion()` 取表，强化卡文案由 `makePerks(T)` 按同一张表生成，所以「卡上写多少」和「实际给多少」永远一致。
+
+- **难度曲线**：到车间隔由 14→4 秒改为单调平滑的 13→6.5 秒，耐心由 40→26 秒改为 42→32 秒且抖动收窄；泥量增长放缓、上限 1.9→1.55。污渍类型不再在硬阈值上瞬间开启（v4 贴纸在 `p>0.15` 时概率 0→0.4），改成随进度渐开的 `ramp()`。差评后其余排队客人回补 10 秒耐心、下辆车晚到 2.5 秒，避免一次失误连锁崩盘。
+- **挑战强度**：BOSS 从 3:00 提前到 2:45，限时 60→70 秒，减伤系数 0.6→0.75、泥量 1.9→1.65、重新甩泥间隔 4→5 秒，让它成为可稳定完成的检定而不是「看这一局的 build 能不能一发清屏」；车队改为 1:18 / 2:20 / 3:40 三次，后排车额外加耐心，是爆发而不是额外压车。精英车由每 6 辆改为每 7 辆，蓝色强化出现权重 0.65→0.85。
+- **数值关系**：强化由乘法叠加改为加法叠加并封顶（水柱半径 ≤×2.1、力度 ≤×2.3；v4 满配可到 ×4.5 / ×3.3），宽口喷嘴 / 高压水泵 / 分叉水柱 / 连洗增幅 / 金色喷枪下调，金币暴击 / 耐心咖啡 / 进场冲洗 / 洒水机器人 / 水花溅射补强，车价涨幅 0.8→0.65；开局三选一保底至少一张改变水枪手感的卡（v4 可能三张都是被动卡）。
+- **反馈节奏**：强化点由「前 5 辆连给、之后断档」改为 2 / 4 / 7 / 10 / 13 …，前期 2–3 辆一次、后期逐步拉开到 4–7 辆；连洗里程碑由 20 / 50 / 100 / 200 / 400 改为 8 / 20 / 40 / 80 / 160，音阶更密但更轻。
+- **目标与星级**（真人反馈后补修）：v4 的班次目标是 `max(200, 历史最高分)`、三星只要 ¥280；真实浏览器实测第一局 **48–73 秒就点亮三星**并弹出「今天的目标全部完成」，剩下 3 分半完全失去目标。v7 改成按局数小幅封顶爬升的阶梯（第 1 局目标 ¥1,100、三星线 ¥1,485，最高 ¥1,475），不再被一次超常发挥拉爆；第三颗星改为**打烊结算**才给，中途最多亮两颗，结算页显示本局星级与门槛。v4 的 ¥280 原样保留。
+- **水枪表现**：`src/v7-jet.js` 只在 v7 构造，把「起喷 → 飞行水柱 → 命中 → 水花 → 停喷」拆成时序；水柱是雾化外锥 + 主体 + 亮色内芯 / 速度线 + 枪口气雾四层，命中按实际冲掉的泥量分轻 / 中 / 重三档，决定冲击环、水花粒子数与溅射冠的辐条数。`audio.js` 增加 `jetStart / jetHit / splash / jetStop` 四段音效，水声 loop 支持连续 `intensity` 与 `soft` 渐入渐出；v1–v6 不传新参数，原声画完全不变。
+
+完整诊断、逐项 v4→v7 对照与预期体验变化见 [`../docs/v4-to-v7-balance-2026-11-10.md`](../docs/v4-to-v7-balance-2026-11-10.md)。验证：`node scripts/v7-balance-check.mjs`（43 项纯数值 / 曲线断言，含目标阶梯不与前 60 秒收入相交）、`node scripts/v7-verify.cjs`（自启 Vite + 真实 Chromium，390/360/1280 三视口 × v4/v7，104 项断言含几何 / 声效调用 instrumentation / 目标星级 / 打烊结算 / BOSS 触发，42 张截图，产物在 `visual-check/v7/`）。
+
 **v5 一笔洗净 · 关卡制**（`?v=5`）：没有营业日、没有倒计时、没有排队。主页点「选择关卡」进入关卡页，30 关分成 5 个区（小区 / 工地 / 菜市场 / 公园 / 车展），区内逐关解锁，新区按累计星数开放。每关有一句明示规则和一条笔数标准杆：在车上画一笔、松手，水会自己沿这条线走完；轻点一下等于从下往上画一小笔。不超过标准杆 3 星，多 1 笔 2 星，再多 1 星；笔数用满会自动收尾，不会出现「找最后一点泥」的死局。HUD 常驻显示已用笔数 / 标准杆 / 历史最少，并提供「撤销」（不算笔数）和「重洗」（同一辆车、同一随机种子）。标准杆永久固定，商店升级与星数只解锁新笔法（刮刀笔、泡沫笔、扇喷宽笔、折线笔、抛光笔、预洗、缓干泡沫、温水、吹风机），让旧关更容易补到三星，而不是把每笔变强。关卡可无限重复挑战，重玩只给 30% 车费；关卡进度存在 `bubblebay.v5.progress`。完整规则、30 关节奏表和验收标准见 v0.7 规格文档。
+
+**v6 水路设计 · 离散导流**（`?v=6`）：没有营业日、没有画线、没有连续拖动。车身是 7×6 的格子，水从车顶出水口往低处自然散开；玩家先用有限的导流槽（点格子放置、再点换方向）和泡沫（软化油膜）设计水路，**放水前蓝色就标出整条会和水的格**，绿/红角标显示会被洗净 / 会出事的地方。按「放水」后水沿设计好的主干优先流动，一次冲完整台车。水量有限、导流槽有限，干泥块是坝、油膜被清水冲过会抹到下游、戒指和敞篷车厢不能沾水。5 关递进，星级按洗净率 + 无失误 + 省道具。预览、放水动画和离线校验用**同一个确定性求解器** `src/v6-flow.js:simulate()`，所以看到的和发生的是同一件事。`node scripts/v6-check.mjs` 会对比「不放片 / 随机放片 / 看预览」的洗净率，验证这一版确实存在可计算、有收益的决策（当前 5/5 关通过）。前三关有**分步引导**：每一步都要玩家真的摆一片、转一次方向或把预计洗净推到目标值才推进，卡片会指出「刚才那一下让数字涨了多少」；可随时「跳过」，也能在「? 玩法」里「重看本关引导」。玩法说明用四步讲清「喷头 → 摆片 → 看绿/红点 → 放水」。画面沿用 v1–v5 的 `--ink` 厚描边 / 米白纸 / 柠檬黄硬阴影卡通语言，车侧影、玻璃高光、轮胎胎纹、泥斑与油膜都是程序化绘制（`src/v6-art.js`），静态背景以 2x 光栅化缓存，只有 42 个格子和水流动画逐帧重绘。v6 是独立场景，不改 `wash.js`，因此不影响 v1–v5 和 parity 测试。
 
 Esc 暂停。切到后台会自动暂停。进度存在浏览器 localStorage（键 `bubblebay.claude.v1`，带 `?v=` 时是 `bubblebay.claude.v1.playN`）。
 
@@ -71,9 +116,9 @@ Esc 暂停。切到后台会自动暂停。进度存在浏览器 localStorage（
 
 开发服务器下在地址后加 `?debug`：左下角出现调试按钮（加钱、加经验、直接洗完、结束当天、模拟离线 2 小时、重置）。`?debug&speed=3` 让游戏时间加速 3 倍，方便快速看后期内容。调试面板和 `window.__bb` 只在 `import.meta.env.DEV` 下存在，不会打进公开的 Pages / 单文件构建。
 
-每天的营业时长、目标、挑战日在 `src/config.js` 的 `GOAL` / `dayPlan` / `CHALLENGES` 里调；v4 的班次长度、BOSS、强化出现的时机（`PICK_AT`）、车队（`CONVOYS`）和强化数值在 `src/rogue.js` 顶部；v5 的 30 关表、分区门槛、笔法解锁和标准杆在 `src/v5-levels.js`（所有数值集中在 `V5_TUNING`），一笔状态机、撤销 / 重洗和关卡进度在 `src/v5.js`；道具和升级礼包在 `PROPS` / `LEVEL_GIFTS`；工位在 `UPGRADES` 的 `bay2` / `bay3` 和 `TUNING.helper*`。
+每天的营业时长、目标、挑战日在 `src/config.js` 的 `GOAL` / `dayPlan` / `CHALLENGES` 里调；**v4 / v7 的班次长度、BOSS、强化时机、车队、污渍曲线和强化数值全部集中在 `src/rogue-tuning.js` 的 `V4` / `V7`**（`V4` 是原值转录，改 `V7` 不会影响 v4），`src/rogue.js` 只负责读取与执行；v7 水枪的视觉分层在 `src/v7-jet.js`；v5 的 30 关表、分区门槛、笔法解锁和标准杆在 `src/v5-levels.js`（所有数值集中在 `V5_TUNING`），一笔状态机、撤销 / 重洗和关卡进度在 `src/v5.js`；v6 的 5 关表在 `src/v6-levels.js`（水量 / 道具预算 / 高度剖面 / 污渍布局），确定性水流求解器与星级判定在 `src/v6-flow.js`，渲染与交互在 `src/v6.js`，可复用的程序化美术在 `src/v6-art.js`，引导步骤表与状态机在 `src/v6-tutorial.js`（DOM-free，后续版本可直接换表复用）；道具和升级礼包在 `PROPS` / `LEVEL_GIFTS`；工位在 `UPGRADES` 的 `bay2` / `bay3` 和 `TUNING.helper*`。
 
-浏览器控制台里的 `window.__bb` 可以读取状态，例如 `__bb.store.s`（存档）、`__bb.wash.car.progress()`（当前车清洁度）、`__bb.wash.level.strokes.used`（v5 已用笔数）。
+浏览器控制台里的 `window.__bb` 可以读取状态，例如 `__bb.store.s`（存档）、`__bb.wash.car.progress()`（当前车清洁度）、`__bb.wash.level.strokes.used`（v5 已用笔数）、`__bb.v6.pred`（v6 当前预览结果）、`__bb.wash.run.T.id`（当前生效的调参表）、`__bb.wash.jet.hit`（v7 水枪当前命中强度 0–1）。
 
 ## 代码结构
 
@@ -86,8 +131,15 @@ Esc 暂停。切到后台会自动暂停。进度存在浏览器 localStorage（
 | `src/wash.js` | 一个营业日：限时与目标、顾客到达与排队、多工位、工具作用、爆金币与连洗、道具、星级 / 小费 / 连击、超压、长车分段、结算 |
 | `src/nozzle.js` | v2 泡泡喷头：自己走的喷头、点击 / 拖动转向 |
 | `src/staff.js` | v3 员工：在工位上自动洗车的动物员工 |
-| `src/rogue.js` | v4 洗车肉鸽：一局的节奏（来车、车队、BOSS）、强化与进化、三选一、结算和局外解锁 |
+| `src/rogue-tuning.js` | v4 / v7 两张平衡表（纯数据、Node 安全）：难度曲线、BOSS、车队、污渍 `ramp()`、强化数值与卡面文案生成 `makePerks(T)` |
+| `src/rogue.js` | 洗车肉鸽：一局的节奏（来车、车队、BOSS）、强化与进化、三选一、结算和局外解锁；按 `playVersion()` 取 `V4` / `V7` |
+| `src/v7-jet.js` | v7 水枪反馈层：起喷 / 飞行 / 命中 / 水花 / 停喷时序，四层水柱与轻中重三档水花，只在 v7 构造 |
 | `src/v5-levels.js` | v5 纯数据：30 关手工节奏表、5 区累计星数门槛、笔法解锁表、固定清洁力 `V5_STATS` 和全部调参 `V5_TUNING`（无 DOM / 无 import，Node parity 测试可安全加载） |
+| `src/v6-levels.js` | v6 纯数据：5 关的 7×6 网格、车顶高度剖面、水量 / 道具预算、过关线与星级标准杆（零 DOM / 零 import，Node 可直接加载） |
+| `src/v6-flow.js` | v6 确定性水流求解器：主干优先的双队列传播、导流槽聚流、油膜抹开、失物 / 禁水区惩罚、星级判定；预览 / 动画 / 离线校验共用 |
+| `src/v6-art.js` | v6 可复用程序化美术：洗车房背景 / 车侧影（渐变车漆、玻璃条纹、胎纹、车灯）/ 车漆格子与泥斑油膜纹理 / 水流主干 / 水花 / 引导高亮；纯 Canvas，无 DOM |
+| `src/v6-tutorial.js` | v6 引导步骤表 + DOM-free 状态机：步骤只在真实操作后推进，支持跳过 / 重看 / 按预览数值达标推进 |
+| `src/v6.js` | v6 独立场景：格子渲染、实时预览高亮、放水动画、引导卡 / 玩法说明 / DOM HUD、独立进度存档 |
 | `src/v5.js` | v5 一笔状态机（`IDLE / DRAWING / PLAYING / SETTLE`）、关卡装配、撤销 / 重洗、独立关卡进度存档、关卡页 / 结算页数据 |
 | `src/home.js` | 店铺主页插画（随等级和升级变化） |
 | `src/ui.js` | DOM 界面：HUD、工具栏、顾客卡、排队、提示、所有弹窗（含 v5 关卡页、笔数 HUD、v5 模式切换） |
@@ -109,3 +161,21 @@ Esc 暂停。切到后台会自动暂停。进度存在浏览器 localStorage（
 - 数值用自动化机器人（强玩家和拟人玩家两档）跑营业日校准过（见 v0.3 文档的校准数据），没有做过真人试玩。
 - 广告位都是演示：点了 1.5 秒后直接发奖励，没有接任何广告 SDK。
 - 每辆新车生成纹理时会有一次 30–90 ms 的卡顿（发生在换车的过场里）。
+
+## v9 员工肉鸽试营业（2026-11-12，本地原型）
+
+启动开发服后打开 `/?v=9`。三位员工选择两位上岗，两个工位自动接车、处理全部基础工序。点队列指定下一辆，调换员工会交接 2 秒；拖动工位内的车身可支援，强冲蓄满后点按钮再点车身释放。每完成两单暂停三选一，后段停止发放没有发挥时间的强化。
+
+三个关卡为街角开业日、午间配送潮、雨后车队。结算资金可培训员工（每人最多三次、每次效率 +4%）或建咖啡角（耐心 +10 秒）；新版本使用独立存档。完整设计案中的十员工、30 关、完整培养分支与活动尚未实现。本轮用于检验双工位和局内构筑，当前普通通关压力偏温和，仍待真人调校。
+
+`node scripts/staff-rogue-verify.cjs` 使用 5198 开发服完成三视口的真实清洗、选卡、暂停、结算与刷新存档检查；报告在仓库 `output/playwright/staff-v9/`。本地构建已包含入口，尚未发布线上。
+
+### v9 扩张与随机合成更新
+
+仍使用 `/?v=9`，保留已有店铺培训、咖啡角和通关记录。每班从两工位、两位一星员工和 ¥90 当班资金开始。完成订单获得扩建许可（3/7/12/18/26/36 单），支付当班资金逐个扩至八工位；招聘 ¥25，自动补空岗，其余进入候补。
+
+营业管理会暂停全店。任选三位同星员工（可不同成员）确认合成，消耗三人、生成一位更高星员工，最高三星；结果等概率抽取本局曾获得的不同成员，不按持有数量加权。已消耗的成员仍在本局候选池内；没有获得过的成员不会凭合成出现。合成面板提前列出完整候选，取消不抽随机数。合成后原车进度保留，缺人岗位等待补员。
+
+每页展示四工位，切页不停止后台营业。员工模拟尺寸固定，缩小画面不会额外提高自动清洗效率。车流按预告从每 6 秒到每 1.7 秒来一辆，等待容量八辆。三关营业为 180/210/240 秒，目标 22/30/38 单。营业额的 30% 在结算进入永久店铺资金；当班资金、工位与升星在下一班重置。
+
+验证：`node scripts/expansion-check.mjs` 和 `node scripts/expansion-verify.cjs`。后者需要 5198 开发服，报告在 `output/playwright/expansion-v9/`，覆盖三视口实际清洗扩至八工位、随机合成、分页与后台处理。本轮尚未开放 12–20 工位、更多员工种类或完整活动系统。
