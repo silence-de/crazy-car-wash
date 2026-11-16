@@ -198,3 +198,12 @@
 .sr-stations [data-slot][data-phase=arrival] [data-work],
 .sr-stations [data-slot][data-phase=exit] [data-work]{color:#ffe18f}
 .sr-stations [data-slot][data-phase=idle]{background:#233430c9}
+
+.boost-picker header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.boost-picker h2{margin:0}
+.boost-picker header small{white-space:nowrap}
+.sr .boost-picker .sr-card{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;min-height:59px;padding:7px;margin:6px 0;border-width:1px;border-color:#b1c3b6}
+.boost-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#e9efe1;font-size:17px;font-style:normal}
+.sr-card .boost-info{margin:0}
+.boost-info small{font-size:10px;line-height:1.25}
+.boost-picker strong{color:#236a51;font-size:11px;background:#e2efdd;border-radius:6px;padding:4px;text-align:center}

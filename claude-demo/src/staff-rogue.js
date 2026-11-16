@@ -19,15 +19,16 @@ export const SHIFTS = [
   {name:'雨后车队',person:'老陈',story:'郊外回来一身泥。先预洗软化，再集中冲开厚泥，给最后的车队留点余力。',duration:120,gap:9,goal:11,mud:.85,award:'点亮街坊服务牌',seed:9103},
 ];
 export const BOOSTS = [
-  {id:'wide',name:'宽幅冲洗',text:'水枪覆盖半径 +15%，每级生效',icon:'💦'},
-  {id:'pressure',name:'定点增压',text:'全队冲洗力度 +20%',icon:'⚡'},
-  {id:'foam',name:'泡沫接力',text:'已软化污点附近的水枪力度额外 +45%',icon:'🫧'},
-  {id:'handoff',name:'快速交班',text:'完成一辆车，让另一工位加速 6 秒',icon:'🤝'},
-  {id:'turnover',name:'出站顺风',text:'缩短出站交接，并加快新车前 3 秒清洗',icon:'🚗'},
-  {id:'coffee',name:'热咖啡',text:'当前和后续顾客的等待时间 +12 秒',icon:'☕'},
-  {id:'prewash',name:'预洗水幕',text:'每辆车进站时清掉 15% 薄泥，最多 30%',icon:'🚿'},
-  {id:'burst',name:'泥壳爆裂',text:'刮碎干泥后，额外冲掉附近一片泥巴',icon:'💥'},
+  {id:'wide',name:'加宽水枪',effect:'冲洗范围',value:15,unit:'%',max:2,icon:'💦'},
+  {id:'pressure',name:'提高水压',effect:'冲洗力度',value:20,unit:'%',max:2,icon:'⚡'},
+  {id:'foam',name:'泡沫接力',effect:'冲洗已软化污渍',value:45,unit:'%',max:2,icon:'🫧'},
+  {id:'handoff',name:'洗完接力',effect:'洗完一辆，其他工位加速',impact:'+35% · 6 秒',max:1,icon:'🤝'},
+  {id:'turnover',name:'更快接车',effect:'出站 1.8 → 0.3 秒',impact:'新车加速 3 秒',max:1,icon:'🚗'},
+  {id:'coffee',name:'热咖啡',effect:'顾客等候耐心',value:12,unit:' 秒',max:2,icon:'☕'},
+  {id:'prewash',name:'进站预洗',effect:'新车先清掉薄泥',value:15,unit:'%',max:2,icon:'🚿'},
+  {id:'burst',name:'刮泥连击',effect:'刮掉厚泥时清洁周围',impact:'范围清洁',max:1,firstShift:2,icon:'💥'},
 ];
+const boostById = Object.fromEntries(BOOSTS.map(card=>[card.id,card]));
 
 export class Colleague extends Worker {
   constructor(def, run) { super({...def,unlock:0}); this.run=run; }
@@ -96,7 +97,24 @@ export class StaffRogue {
     this.paintHud();
   }
   panel(html){this.pointer=null;this.overlay=document.createElement('div');this.overlay.className='sr-overlay';this.overlay.innerHTML=`<div class="sr-panel">${html}</div>`;this.root.append(this.overlay);}
-  offer(){this.mode='pick';const pool=BOOSTS.filter(c=>(this.cards[c.id]||0)<2);this.offers=[];while(this.offers.length<3&&pool.length){const i=this.rng.int(0,pool.length-1);this.offers.push(pool.splice(i,1)[0].id);}this.panel('<small>营业强化 · 全店暂停</small><h2>这班，我们这样配合</h2>'+this.offers.map(id=>{const c=BOOSTS.find(x=>x.id===id);return this.button('pick',id,`<b>${c.icon} ${c.name} ${this.cards[id]?'Ⅱ':''}</b><span>${c.text}</span>`,'sr-card');}).join(''));}
+  offer(){
+    const pool=BOOSTS.filter(card=>this.index>=(card.firstShift||0)&&(this.cards[card.id]||0)<card.max);
+    if(!pool.length)return;
+    this.mode='pick';
+    this.offers=[];
+    while(this.offers.length<3&&pool.length){
+      const index=this.rng.int(0,pool.length-1);
+      this.offers.push(pool.splice(index,1)[0].id);
+    }
+    const options=this.offers.map(id=>{
+      const card=boostById[id],level=this.cards[id]||0;
+      const total=level?card.value*(level+1):card.value;
+      const impact=card.impact||(id==='prewash'?`${total}%`:`+${total}${card.unit}`);
+      const effect=level?`${card.effect} · 原 ${id==='prewash'?'':'+'}${card.value*level}${card.unit}`:card.effect;
+      return this.button('pick',id,`<i class="boost-icon" aria-hidden="true">${card.icon}</i><span class="boost-info"><b>${card.name}${level?' Ⅱ':''}</b><small>${effect}</small></span><strong>${impact}</strong>`,'sr-card');
+    });
+    this.panel(`<section class="boost-picker"><header><h2>选一项强化</h2><small>仅本轮 · 已暂停</small></header>${options.join('')}</section>`);
+  }
   arrive(){const id=++this.serial,type=this.index===2?this.rng.pick(['pickup','suv','mini']):this.index===1?this.rng.pick(['scooter','van','mini']):this.rng.pick(['mini','sedan','taxi']);this.queue.push({id,type,seed:this.rng.int(1,1e8),wait:this.patience(),plan:{mud:this.mission.mud,leaves:this.rng.int(0,2),stickers:this.index===1?1:0,caked:this.index===2?2:0,poop:this.index>0?1:0,oil:0,treasures:[]}});}
   patience(){return 45+(this.save.cafe?10:0)+12*(this.cards.coffee||0);}
   leave(customer){this.lost++;}
