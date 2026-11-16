@@ -135,7 +135,7 @@ export class ExpandingStaffRogue extends StaffRogue {
   begin(index){
     this.simulationScale=.55;this.units=null;this.lastSlots='';this.buttonsKey='';super.begin(index);this.mission={...this.mission,duration:180+index*30,goal:22+index*8,gap:6};
     this.playerWasher=new Colleague({id:'player',tools:['water','foam','scraper']},this);
-    this.root.querySelector('.sr-controls>small').textContent='拖动车身亲自支援 · 无人上岗时也能洗';
+    this.root.querySelector('.sr-controls>small').textContent='拖动车身洗车';
     this.shiftStats={peakQueue:0,reliefs:0,unstaffedSeconds:0,services:0,serviceSpend:0};
     this.queueAlertAt=-Infinity;this.staffMessage='选 3 位同星员工';this.managementUnit=null;
     this.marketingUnit=null;this.departures=[];this.impatient=0;this.bank=90;this.queueCapacity=8;this.page=0;this.unitSerial=2;this.mergeSelection=[];
@@ -546,7 +546,16 @@ export class ExpandingStaffRogue extends StaffRogue {
     this.paintRoster();
     const key=`${this.bays.length}:${this.page}`;
     if(this.lastSlots!==key){this.lastSlots=key;this.root.querySelector('.sr-stations').innerHTML=this.bays.map((b,i)=>`<div class="sr-station" data-slot="${i}"><b data-worker="${i}"></b><small data-work="${i}"></small><div class="sr-meter"><i data-progress="${i}"></i></div></div>`).join('');}
-    this.root.querySelector('.sr-hud').innerHTML=`<div><small>第 ${this.index+1} 关 · ${this.mission.name}</small>${this.button('pause','','Ⅱ','sr-pause')}</div><h2>${this.served}/${this.mission.goal} 单 <span>${Math.max(0,Math.ceil(this.mission.duration-this.time))}s</span></h2><p>当班 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap} · 流失 ${this.lost}</p><p>营业额 ¥${this.income} / ¥${starTargets(this.index).gross} · 接单率 ${Math.floor(this.served/Math.max(1,this.served+this.lost)*100)}%</p><small>${this.time>=this.mission.duration?'入口关闭 · 处理剩余车辆':!this.wave?`车队 ${Math.max(0,Math.ceil(this.mission.duration*.55-this.time))} 秒后到店`:'车队已到 · 留意排队'} · 车流 +${Math.round(this.marketingRate*100)}% · 离队 ${this.impatient} · 休息 ${this.units.filter(u=>u.resting).length}</small>`;
+    const hud=this.root.querySelector('.sr-hud');
+    hud.classList.add('se-compact-hud');
+    const remaining=Math.max(0,Math.ceil(this.mission.duration-this.time));
+    const wave=this.time>=this.mission.duration?'收尾':this.wave?'车队已到':`车队 ${Math.max(0,Math.ceil(this.mission.duration*.55-this.time))}s`;
+    const rate=Math.floor(this.served/Math.max(1,this.served+this.lost)*100);
+    hud.innerHTML=`<div><small>${this.index+1} · ${this.mission.name}</small>${this.button('pause','','Ⅱ','sr-pause')}</div>
+      <h2>${this.served}/${this.mission.goal} 单 <span>${remaining}s</span></h2>
+      <p>当班 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap} · 流失 ${this.lost}</p>
+      <p>¥${this.income}/${starTargets(this.index).gross} · 接单 ${rate}% <span>${wave}</span></p>`;
+
     const rects=this.rects();this.bays.forEach((b,i)=>{const el=this.root.querySelector(`[data-slot="${i}"]`),r=rects[i];el.hidden=r.right<0;el.classList.toggle('device-worn',!b.build&&!b.serviceLeft&&(b.wear||0)>=MAINTENANCE.due);el.classList.toggle('device-critical',!b.build&&!b.serviceLeft&&(b.wear||0)>=MAINTENANCE.critical);el.style.cssText=`left:${r.left}px;top:${r.top-47}px;width:${r.right-r.left}px`;el.querySelector('[data-worker]').textContent=`${i+1}号 Lv.${b.level||1} · ${b.worker?b.worker.def.name+' '+ '★'.repeat(b.worker.stars||1):'空岗 · 请招聘'}`;el.querySelector('[data-work]').textContent=b.serviceLeft?`保养 ${Math.ceil(b.serviceLeft)}s`:b.build?`装修 ${Math.ceil(b.build)}s`:b.change>0?'替班交接中…':b.car?`${b.worker?{water:'冲洗',foam:'软化',scraper:'刮除'}[b.worker.tool]||'清洗':'空岗 · 可手洗'} ${Math.floor(b.car.progress()*100)}%`:'准备接车';const stamina=this.units.find(u=>u.uid===b.unit)?.stamina??100;el.querySelector('[data-work]').textContent+=b.worker?` · ⚡${Math.floor(stamina)}%`:'';if(b.serviceQueued)el.querySelector('[data-work]').textContent+=' · 已约保养';else if(!b.serviceLeft&&(b.wear||0)>=MAINTENANCE.due)el.querySelector('[data-work]').textContent+=` · 状态 ${100-Math.round(b.wear*100)}%`;el.querySelector('[data-progress]').style.width=`${b.car?b.car.progress()*100:0}%`;});
     const queue=this.root.querySelector('.sr-queue');
     queue.style.top=`${garageGeometry(this.game,this.bays,this.page).road+13}px`;
@@ -565,7 +574,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     const pageKey=`${this.bays.length}:${this.page}:${this.pickN}`;
     if(pages.dataset.key!==pageKey){
       pages.dataset.key=pageKey;
-      pages.innerHTML=Array.from({length:Math.ceil(this.bays.length/4)},(_,p)=>this.button('page',p,`工位 ${p*4+1}–${Math.min(this.bays.length,p*4+4)}`,p===this.page?'chosen':'')).join('')+`<span>${this.pickN? '已选强化 '+(this.pickN-Number(this.mode==='pick')):'每两单选强化'}</span>`;
+      pages.innerHTML=Array.from({length:Math.ceil(this.bays.length/4)},(_,p)=>this.button('page',p,`工位 ${p*4+1}–${Math.min(this.bays.length,p*4+4)}`,p===this.page?'chosen':'')).join('')+`<span>${this.pickN? '已选强化 '+(this.pickN-Number(this.mode==='pick')):'2 单选强化'}</span>`;
     }
   }
 }

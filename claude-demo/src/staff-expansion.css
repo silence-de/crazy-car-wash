@@ -164,3 +164,9 @@
 .sr-stations [data-slot].device-worn{border-color:#edbd67}
 .sr-stations [data-slot].device-critical{border-color:#f29982}
 .sr-stations [data-slot].device-critical [data-work]{color:#ffd3bb}
+
+.sr .se-compact-hud{padding:5px 10px;background:#172b38;border-color:#4f7076}
+.se-compact-hud p{line-height:1.4}
+.se-compact-hud p>span{float:right;color:#aad8bd}
+.sr .sr-controls{background:#172b38;border-color:#517076}
+.sr-stations [data-slot]{background:#253733ee}

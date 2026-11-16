@@ -1,4 +1,17 @@
 import {avatarURL} from './avatar.js';
+import materialsUrl from './art/garage-materials.jpg?inline';
+
+const materials = new Image();
+materials.src = materialsUrl;
+
+function material(ctx,index,x,y,width,height,opacity=1){
+  if(!materials.naturalWidth||width<=0||height<=0)return false;
+  const side=materials.naturalWidth/2;
+  ctx.save();ctx.globalAlpha=opacity;
+  ctx.drawImage(materials,(index%2)*side+1,Math.floor(index/2)*side+1,side-2,side-2,x,y,width,height);
+  ctx.restore();
+  return true;
+}
 
 const portraits=new Map();
 const PALETTES=[
@@ -11,11 +24,11 @@ const COLORS=['#f99172','#67c9ee','#f4ca63','#ab9bee','#70d4a7','#f3ede0'];
 export function garageGeometry({W,H},bays,page){
   const rows=bays.length-page*4>2?2:1;
   const road=H-278;
-  const height=(road-178)/rows,width=(W-36)/2;
+  const height=(road-162)/rows,width=(W-36)/2;
   const rects=bays.map((b,i)=>{
     const left=Math.floor(i/4)===page?14+(i%2)*(width+8):-10000;
-    const top=175+Math.floor(i%4/2)*height+49;
-    const bottom=175+(Math.floor(i%4/2)+1)*height-3;
+    const top=159+Math.floor(i%4/2)*height+49;
+    const bottom=159+(Math.floor(i%4/2)+1)*height-3;
     const scale=Math.min((width-39)/(b.model?.cw||270),(bottom-top-8)/(b.model?.ch||510));
     return {left,right:left+width,top,bottom,cx:left+width/2,cy:(top+bottom)/2,scale};
   });
@@ -58,13 +71,17 @@ function prop(ctx,x,y,w,h,top,front,depth=5){
 }
 
 function garageShell(ctx,W,road,p){
-  const wallY=145, floorY=178, wallH=road-wallY;
+  const wallY=126, floorY=160, wallH=road-wallY;
   box(ctx,3,wallY+8,W-6,wallH,'#1e2429',6);
   box(ctx,12,wallY,W-24,wallH,p.floor);
   // Broad light pools and offset joints keep this floor continuous between bays.
   const warmth=ctx.createLinearGradient(0,wallY,0,road);
   warmth.addColorStop(0,'#52352645');warmth.addColorStop(.34,'#ffd99542');
   warmth.addColorStop(.72,'#ffe4aa20');warmth.addColorStop(1,'#4b372c55');
+  ctx.save();
+  ctx.beginPath();ctx.rect(12,floorY,W-24,road-floorY);ctx.clip();
+  for(let y=floorY;y<road;y+=96)material(ctx,2,12,y,W-24,96,.68);
+  ctx.restore();
   box(ctx,12,floorY,W-24,road-floorY,warmth);
   for(let y=floorY;y<road;y+=25){
     box(ctx,12,y,W-24,1,'#573f372b');
@@ -72,7 +89,22 @@ function garageShell(ctx,W,road,p){
       box(ctx,x,y,1,Math.min(25,road-y),'#573f3726');
     }
   }
-  polygon(ctx,[[8,wallY],[W-8,wallY],[W-17,floorY],[17,floorY]],p.wall);
+  ctx.save();
+  const wall=[[8,wallY],[W-8,wallY],[W-17,floorY],[17,floorY]];
+  polygon(ctx,wall,p.wall);
+  ctx.clip();
+  const wallShade=ctx.createLinearGradient(0,wallY,0,floorY);
+  wallShade.addColorStop(0,'#ffcf9b2b');wallShade.addColorStop(1,'#301d1a73');
+  const hasBricks=material(ctx,0,8,wallY,W-16,(floorY-wallY)*2,.86);
+  for(let row=0;!hasBricks&&row<5;row++){
+    for(let x=8-13*(row%2);x<W;x+=26){
+      const y=wallY+row*9;
+      box(ctx,x+1,y+1,25,8,(row+x)%3===0?'#f0a37c62':'#bd785568',1);
+      box(ctx,x+3,y+1,21,1,'#ffd0a643');
+    }
+  }
+  box(ctx,8,wallY,W-16,floorY-wallY,wallShade);
+  ctx.restore();
   polygon(ctx,[[8,wallY],[W-8,wallY],[W-12,wallY+7],[12,wallY+7]],p.cap);
   polygon(ctx,[[8,wallY],[17,floorY],[17,road],[7,road+6]],p.wall);
   polygon(ctx,[[W-8,wallY],[W-17,floorY],[W-17,road],[W-7,road+6]],p.wall);
@@ -80,13 +112,13 @@ function garageShell(ctx,W,road,p){
   box(ctx,W-11,floorY,4,road-floorY,p.cap);
 
   // Garage door, wall lights and shelving read as room furniture at phone size.
-  const door=W*.3;
+  const door=W*.27;
   prop(ctx,(W-door)/2,wallY+6,door,23,'#33424a','#272b2e',4);
   for(let y=wallY+9;y<wallY+27;y+=4)box(ctx,(W-door)/2+3,y,door-6,1,'#617276');
   for(const x of [W*.14,W*.78]){
-    const glow=ctx.createRadialGradient(x+12,wallY+21,2,x+12,wallY+21,56);
+    const glow=ctx.createRadialGradient(x+12,wallY+21,2,x+12,wallY+21,66);
     glow.addColorStop(0,'#ffe29a99');glow.addColorStop(1,'#ffe29a00');
-    box(ctx,x-44,wallY+14,112,65,glow);
+    box(ctx,x-54,wallY+12,132,80,glow);
     prop(ctx,x,wallY+12,24,7,p.light,'#67412d',3);
   }
 }
@@ -95,7 +127,17 @@ function bay(ctx,r,b,p,time){
   const {left:x,right,top:y,bottom}=r,w=right-x,h=bottom-y;
   const left=x+19, matW=w-38;
   box(ctx,left+4,y+5,matW,h-6,'#47362970',5);
-  box(ctx,left,y,matW,h-8,p.tile,4);
+  const wet=ctx.createLinearGradient(left,y,right,bottom);
+  wet.addColorStop(0,'#70858a');wet.addColorStop(.33,'#53646d');
+  wet.addColorStop(.48,'#657b82');wet.addColorStop(.55,'#425962');wet.addColorStop(1,'#3a4852');
+  box(ctx,left,y,matW,h-8,wet,4);
+  material(ctx,1,left+2,y+2,matW-4,h-12,.62);
+  for(const [px,py,w,h] of [[.24,.30,23,7],[.75,.54,19,10],[.40,.81,24,8]]){
+    const cx=left+matW*px,cy=y+(bottom-y-12)*py;
+    ctx.beginPath();ctx.ellipse(cx,cy,w/2,h/2,-.25,0,Math.PI*2);
+    ctx.fillStyle='#adcbd148';ctx.fill();
+    box(ctx,cx-w/4,cy,w/2,1,'#e5f3f849',1);
+  }
   for(let ty=y+4;ty<bottom-9;ty+=13){
     box(ctx,left+2,ty,matW-4,1,'#243f4540');
     box(ctx,left+2,ty+1,matW-4,1,'#ffffff13');
@@ -169,6 +211,9 @@ function drawBayCar(ctx,r,b,time){
   ctx.save();
   ctx.beginPath();ctx.rect(r.left,r.top,r.right-r.left,r.bottom-r.top);ctx.clip();
   ctx.translate(r.cx,r.cy+slide*(r.bottom-r.top)*.65);
+  ctx.beginPath();
+  ctx.ellipse(2,4,b.model.cw*r.scale*.36,b.model.ch*r.scale*.43,0,0,Math.PI*2);
+  ctx.fillStyle='#14242a77';ctx.fill();
   ctx.scale(r.scale,r.scale);
   if(b.car)b.car.render(ctx,time,'idle');
   else {
@@ -181,13 +226,16 @@ function drawBayCar(ctx,r,b,time){
 function spray(ctx,x,y,fromX,fromY,time,tool){
   const foam=tool==='foam';
   const color=foam?'#fff5e8':'#a2ebff';
-  ctx.strokeStyle=color;ctx.lineWidth=1.7;
+  const dx=x-fromX,dy=y-fromY,length=Math.hypot(dx,dy)||1;
+  const spread=foam?5:4;
+  polygon(ctx,[[fromX,fromY],[x-dy*spread/length,y+dx*spread/length],[x+dy*spread/length,y-dx*spread/length]],foam?'#fff3dfb0':'#68d9ff8a');
+  ctx.strokeStyle=color;ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(fromX,fromY);ctx.lineTo(x,y);ctx.stroke();
   for(let j=0;j<7;j++){
     const age=(time*3+j/7)%1,angle=j*2.4;
     const dx=Math.cos(angle)*age*17,dy=Math.sin(angle)*age*12;
     ctx.globalAlpha=(1-age)*.9;
-    box(ctx,x+dx,y+dy,foam?5:3,foam?5:2,color,2);
+    ctx.beginPath();ctx.arc(x+dx,y+dy,foam?3.6-age:1.7-age*.6,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
   }
   ctx.globalAlpha=1;
 }
@@ -218,10 +266,19 @@ export function drawGarage(ctx,run){
       const nozzleX=r.cx+b.worker.x*r.scale,nozzleY=r.cy+b.worker.y*r.scale;
       const x=b.car?Math.max(r.left+8,Math.min(r.right-30,nozzleX+(nozzleX>r.cx?12:-32))):r.right-31;
       const y=b.car?Math.max(r.top+5,Math.min(r.bottom-29,nozzleY+13)):r.bottom-36;
-      box(ctx,x-2,y+15,29,12,'#23252a65',6);
-      box(ctx,x+2,y+15,22,11,p.steel,5);
-      if(image.complete&&image.naturalWidth)ctx.drawImage(image,x,y,26,26);
-      if(b.car&&b.age>=.32&&b.change<=0)spray(ctx,nozzleX,nozzleY,x+13,y+19,run.time,b.worker.tool);
+      const wash=b.car&&b.age>=.32&&b.change<=0;
+      const bob=wash?Math.sin(run.time*15)*.7:0;
+      box(ctx,x-3,y+20,31,10,'#15232972',7);
+      box(ctx,x+5,y+20+bob,6,8,def.color,3);
+      box(ctx,x+16,y+20-bob,6,8,def.color,3);
+      prop(ctx,x+4,y+13,19,10,'#48a7a0','#226875',3);
+      if(image.complete&&image.naturalWidth)ctx.drawImage(image,x+1,y-5+bob,25,25);
+      if(wash){
+        const side=nozzleX>x+13?1:-1;
+        const handleX=x+13+side*9,handleY=y+16;
+        box(ctx,handleX-4,handleY-2,9,6,'#233940',2);
+        spray(ctx,nozzleX,nozzleY,handleX,handleY,run.time,b.worker.tool);
+      }
     }
     if(b.reliefAt!=null&&run.time-b.reliefAt<2){
       label(ctx,b.worker?'替班接手':'等待替班',r.cx-25,r.cy+21,11,'#ffdc8d');
@@ -252,6 +309,8 @@ export function drawGarage(ctx,run){
   const accent=level==='urgent'?'#ff8f78':'#ffcf76';
   prop(ctx,9,road,W-18,65,activeWarning?'#583c37':'#41484a','#242d32',5);
   box(ctx,14,road+20,W-28,34,'#333b40',4);
+  material(ctx,3,14,road+20,W-28,34,.65);
+  for(let x=22;x<W-19;x+=22)box(ctx,x,road+33,10,1,'#b7ac8875',1);
   stripes(ctx,12,road+13,W-24,activeWarning?3:2,activeWarning?accent:'#d9b36b');
   label(ctx,`入口  ›  排队 ${run.queue.length}/8`,17,road+10,9);
   if(activeWarning){
