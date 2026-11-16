@@ -1,0 +1,101 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const { chromium } = require('playwright-core');
+
+async function verify() {
+  const out = path.resolve('output/playwright/shop-v9');
+  fs.mkdirSync(out, {recursive:true});
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || path.join(process.env.HOME,
+      'Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell'),
+  });
+  try {
+    for (const [width,height] of [[360,780],[390,844],[1280,900]]) {
+      const page = await browser.newPage({viewport:{width,height}});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto('http://127.0.0.1:5198/?v=9');
+      const facility = id => page.locator(`[data-sr=facility][data-arg=${id}]`);
+      await facility('pump').waitFor();
+      assert(await facility('pump').isDisabled());
+      await page.evaluate(() => {
+        const run = window.__bb.game.staffRogue;
+        Object.assign(run.save,{coins:4000,cafe:true,pumpLevel:2});
+        run.home();
+      });
+      assert.match(await facility('pump').locator('..').locator('small').innerText(), /店铺 3 级/);
+      assert.match(await facility('cafe').locator('../..').innerText(), /咖啡角 · 1\/3/);
+      assert(await page.locator('[data-sr=renovate]').isDisabled());
+      await page.evaluate(() => {
+        const run = window.__bb.game.staffRogue;
+        run.save.cleared = 2;
+        run.home();
+      });
+      await page.locator('[data-sr=renovate]').click();
+      await page.locator('[data-sr=renovate]').click();
+      await facility('pump').click();
+      await facility('workshop').click();
+      await facility('lounge').click();
+      assert(await facility('pump').isDisabled());
+      await page.reload();
+      await facility('pump').waitFor();
+      const facilities = await page.evaluate(() => {
+        const run = window.__bb.game.staffRogue;
+        return {coins:run.save.coins,cap:run.tier.cap,pump:run.pumpBonus,
+          cafe:run.facilityBonus('cafe'),wear:Number(run.orderWear().toFixed(4)),lounge:run.facilityBonus('lounge')};
+      });
+      assert.deepEqual(facilities,{coins:2450,cap:12,pump:36,cafe:10,wear:.0238,lounge:15});
+      await page.screenshot({path:path.join(out,`${width}-facilities.png`)});
+      await page.locator('[data-sr=begin][data-arg="0"]').click();
+      await page.evaluate(() => {
+        const run = window.__bb.game.staffRogue;
+        run.game.speed = 0;
+        run.arrive();
+        run.update(.05);
+        run.bays[0].wear = .20;
+        run.bank = 90;
+      });
+      await page.locator('[data-sr=manage]').click();
+      const service = page.locator('[data-sr=service][data-arg="0"]');
+      await service.click();
+      await page.locator('[data-sr=cancelService][data-arg="0"]').click();
+      assert.equal(await page.evaluate(() => window.__bb.game.staffRogue.bank),90);
+      await service.click();
+      await page.screenshot({path:path.join(out,`${width}-reservation.png`)});
+      await page.locator('[data-sr=manageClose]').click();
+      const maintenance = await page.evaluate(() => {
+        const run = window.__bb.game.staffRogue, bay = run.bays[0];
+        const car = bay.car;
+        const tick = () => {
+          if (run.mode==='pick') run.action('pick',run.offers[0]);
+          run.update(.05);
+        };
+        tick();
+        if (!car || bay.car!==car || !bay.serviceQueued || bay.serviceLeft) throw Error('保养中断了在洗订单');
+        for(let i=0;i<1500&&!bay.serviceLeft;i++)tick();
+        if(!bay.serviceLeft || bay.car) throw Error('订单结束后未停机保养');
+        const wearAtStart=bay.wear;
+        run.arrive();
+        for(let i=0;i<30;i++)tick();
+        if(bay.car||!bay.serviceLeft||bay.wear!==wearAtStart) throw Error('保养未完工就恢复接车');
+        for(let i=0;i<100&&bay.serviceLeft;i++)tick();
+        if(bay.serviceLeft||bay.wear!==0) throw Error('保养后状态未恢复');
+        run.arrive();
+        tick();
+        return {served:run.served,services:run.shiftStats.services,spend:run.shiftStats.serviceSpend,
+          reopened:!!bay.car};
+      });
+      assert.equal(maintenance.services,1);
+      assert.equal(maintenance.spend,12);
+      assert(maintenance.reopened);
+      assert.deepEqual(errors,[]);
+      console.log(width, facilities, maintenance);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+verify().catch(error=>{console.error(error);process.exitCode=1;});

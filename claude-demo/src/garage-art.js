@@ -125,6 +125,11 @@ function bay(ctx,r,b,p,time){
     box(ctx,right-19,y+45,3,Math.max(5,h-64),p.light,2);
   }
   if(b.level===3)prop(ctx,x+5,y+48,16,12,'#a7dd9d',p.steel,4);
+  if(b.serviceLeft){
+    box(ctx,left,y,matW,h-8,'#173741b8',4);
+    stripes(ctx,left+3,y+3,matW-6,5,'#7fd7d7');
+    label(ctx,'设备保养中',r.cx-30,r.cy,12,'#baf7ef');
+  }
   if(b.build){
     box(ctx,x+3,y,w-6,h,'#17232ddb',3);
     stripes(ctx,x+5,y+5,w-10,7,'#fbb849');

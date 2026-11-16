@@ -36,7 +36,7 @@ export class Colleague extends Worker {
     this.tool=this.toolHere(car,r);
     const lv=run.save.training[this.def.id]||0;
     const speed=(.58+.04*lv)*(1+.65*((this.stars||1)-1))*(this.boost>0?1.35:1)*(1+.25*((this.stationLevel||1)-1));
-    const water=7.5*speed*(1+.12*(run.pumpLevel||0))*(1-(this.equipmentWear||0))*(1+.2*(k.pressure||0))*(this.def.id==='dog'?1.3:1);
+    const water=7.5*speed*(1+(run.pumpBonus||0)/100)*(1-(this.equipmentWear||0))*(1+.2*(k.pressure||0))*(this.def.id==='dog'?1.3:1);
     if(this.tool==='foam') car.foamSpray(this.x,this.y,32/s*(this.def.id==='rabbit'?1.25:1),dt,3.4*speed*(this.def.id==='rabbit'?1.8:this.def.id==='dog'?.8:1));
     else if(this.tool==='scraper') {
       const before=car.objects.filter(o=>o.kind==='caked'&&!o.dead);
@@ -98,6 +98,7 @@ export class StaffRogue {
   }
   carPaint(){return '#67C2EE';}
   nextCustomerIndex(){return Math.max(0,this.queue.findIndex(c=>c.id===this.selected));}
+  addWear(b){b.wear=Math.min(.36,(b.wear||0)+.028);}
   seat(b,c){b.customer=c;b.model=buildCar(c.type,{paint:this.carPaint(c)});b.car=new WashCar(b.model,c.plan,c.seed,1);b.age=0;b.tail=0;b.carScale=this.rects()[this.bays.indexOf(b)].scale;b.worker.car=null;
     const keep=1-Math.min(.3,.15*(this.cards.prewash||0));for(const i of b.car.g.cells){b.car.mud.set(i,b.car.mud.amt[i]*keep);b.car.film.set(i,b.car.film.amt[i]*keep);}b.car.mud.markAll();b.car.film.markAll();if(this.cards.turnover)b.worker.boost=3;
   }
@@ -113,7 +114,7 @@ export class StaffRogue {
       b.car.update(dt,this.time);b.car.events.length=0;
       if(b.car.progress()>.96){b.tail+=dt;if(b.tail>1.5)b.car.sweepUp();}
       if(b.car.isComplete()){
-        b.wear=Math.min(.36,(b.wear||0)+.028);b.paidAt=this.time;sound.coinTick();this.served++;this.income+=20+(this.index*5);this.energy=Math.min(1,this.energy+.2);
+        this.addWear(b);b.paidAt=this.time;sound.coinTick();this.served++;this.income+=20+(this.index*5);this.energy=Math.min(1,this.energy+.2);
         if(b.worker?.def.id==='duck'||this.cards.handoff)for(const other of this.bays)if(other!==b&&other.worker)other.worker.boost=6;
         if(this.pointer?.bay===i)this.pointer=null;
         b.car.dispose();b.car=null;b.turn=this.cards.turnover ? .3 : 1.8;

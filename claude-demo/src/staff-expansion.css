@@ -42,3 +42,9 @@
 .sr .se-roster-units img{width:22px;height:22px;margin:0}
 .se-roster-units b,.sr .se-roster-units small{display:block;color:#23374d;line-height:1.25;font-size:9px}
 #stage:has(.se-roster){touch-action:auto}
+
+.shop-facilities,.shop-maintenance{display:grid;gap:6px;margin:12px 0}
+.shop-facilities h2,.shop-maintenance h3{margin:0}
+.shop-facilities article,.shop-maintenance article{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid #b4c8c1;border-radius:9px;background:#fffdf6}
+.shop-facilities article>div:last-child{text-align:right}
+.shop-facilities b,.shop-maintenance b{font-size:13px}
