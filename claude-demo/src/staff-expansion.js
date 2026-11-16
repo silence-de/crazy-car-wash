@@ -1,9 +1,9 @@
 import {FACILITIES,facilityLevel,facilityValue,MAINTENANCE} from './shop-rules.js';
-import {StaffRogue,Colleague,CREW} from './staff-rogue.js';
+import {StaffRogue,Colleague,CREW,SHIFTS} from './staff-rogue.js';
 import {BAY_EXTENSION,SHOP_TIERS,starTargets,HIRE_COST,mergeCandidates,mergeUnits} from './expansion-rules.js';
 import {sound} from './audio.js';
 import {store} from './save.js';
-import {drawGarage,garageGeometry,customerPaint} from './garage-art.js';
+import {drawGarage,garageGeometry,customerPaint,drawLobby} from './garage-art.js';
 import {Rng} from './util.js';
 import './staff-expansion.css';
 
@@ -18,33 +18,72 @@ export class ExpandingStaffRogue extends StaffRogue {
     const unit=this.marketer;
     return unit ? CREW.find(c=>c.id===unit.id).marketing*(1+.4*(unit.stars-1)) : 0;
   }
-  home(){
-    super.home();
+  home(){this.showHomePage('lobby');}
+  showHomePage(page){
+    this.mode='home';
+    this.homePage=page;
+    const titles={shop:'店铺升级',crew:'员工安排',levels:'社区关卡'};
+    if(page!=='lobby'){
+      const content=page==='shop'?this.shopPage():page==='crew'?this.crewPage():this.levelsPage();
+      this.root.innerHTML=`<div class="sr-scroll lobby-sub"><header>${this.button('homePage','lobby','‹ 返回大厅')}<span>店铺资金 ¥${this.save.coins}</span></header><h1>${titles[page]}</h1>${content}</div>`;
+      if(page==='shop')this.setShopButtonStates();
+      return;
+    }
+    const index=Math.min(this.save.cleared,SHIFTS.length-1);
+    const done=this.save.cleared>=SHIFTS.length;
+    const mission=SHIFTS[index],target=starTargets(index);
+    const tier=this.save.shopTier||0;
+    const stars=this.save.bestStars?.[index]||0;
+    this.root.innerHTML=`<div class="sr-scroll lobby-home">
+      <header class="lobby-top"><h1>泡泡车行</h1><span>店铺资金 <b>¥${this.save.coins}</b></span></header>
+      <section class="lobby-store" aria-label="${this.tier.name}">
+        <canvas width="680" height="320" aria-hidden="true"></canvas>
+        <div class="lobby-store-info"><small>店铺 Lv.${tier+1}</small><b>${this.tier.name}</b><span>开场 ${this.save.team.length} 工位 · 单班上限 ${this.tier.cap} 工位</span></div>
+      </section>
+      <section class="lobby-shift">
+        <div class="lobby-shift-label"><small>${done?'主线已通关 · 重温营业':`下一关 · 第 ${index+1} 关`}</small>${done?`<span aria-label="最佳 ${stars} 星">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`:''}</div>
+        <h2>${mission.name}</h2><p>${mission.story}</p>
+        <small>${180+index*30} 秒 · 完成 ${target.orders} 单过关</small>
+        ${this.button('begin',index,done?'重玩这一班':'开始营业','primary')}
+      </section>
+      <nav class="lobby-nav" aria-label="营业大厅导航">
+        ${this.button('homePage','levels',`<b>关卡</b><small>${this.save.cleared}/${SHIFTS.length} 已通关</small>`)}
+        ${this.button('homePage','shop','<b>店铺</b><small>升级与设施</small>')}
+        ${this.button('homePage','crew','<b>员工</b><small>阵容与培训</small>')}
+      </nav>
+    </div>`;
+    drawLobby(this.root.querySelector('canvas'),tier,this.save.team,this.facilityBonus('cafe')>0);
+  }
+  levelsPage(){
+    return SHIFTS.map((mission,index)=>{
+      const target=starTargets(index),stars=this.save.bestStars?.[index]||0;
+      const status=index>this.save.cleared?'未解锁':index<this.save.cleared?`已通关 · ${'★'.repeat(stars)}${'☆'.repeat(3-stars)}`:'可挑战';
+      return `<article class="sr-mission"><small>第 ${index+1} 关 · ${status}</small><h3>${mission.name}</h3><p>${mission.story}</p><small>${180+index*30} 秒 · ${target.orders} 单过关 · 三星营业额 ¥${target.gross}、接单率 82%</small>${this.button('begin',index,index>this.save.cleared?'完成前一关后开放':index<this.save.cleared?'再营业一次':'开始营业','primary')}</article>`;
+    }).join('');
+  }
+  crewPage(){
+    return `<small>选择两位开场员工。点击已上岗员工对调岗位，选择候补换入一号工位。培训每级提高基础效率。</small><div class="sr-crew">${CREW.map(c=>{
+      const index=this.save.team.indexOf(c.id),level=this.save.training[c.id]||0;
+      return `<article>${this.avatar(c.id)}<b>${c.name} · Lv.${level+1}</b><small>${c.desc}</small>${this.button('team',c.id,index>=0?`✓ ${index+1}号工位`:'换入一号工位',index>=0?'chosen':'')}${this.button('train',c.id,level>=3?'已完成培训':'培训 ¥60','minor')}</article>`;
+    }).join('')}</div>`;
+  }
+  shopPage(){
     const next=SHOP_TIERS[(this.save.shopTier||0)+1];
-    this.root.querySelector('header small').textContent='泡泡车行 · 街坊营业记';
-    this.root.querySelector('header p').textContent='接住街坊的来车。招人清洗、招揽顾客，或把店扩大一点。';
-    const shop=this.root.querySelector('.sr-shop');
-    shop.querySelector('b').textContent=this.tier.name+' · 上限 '+this.tier.cap+' 工位';
-    if(next){
-      const gate=this.save.cleared<next.clears?`需完成第 ${next.clears} 关`:this.save.coins<next.cost?`还差 ¥${next.cost-this.save.coins}`:'可升级';
-      shop.insertAdjacentHTML('beforeend',`<small>下一等级 · ${next.name} · 最高 ${next.cap} 工位 · ${gate}</small>${this.button('renovate','',`升级店铺 ¥${next.cost}`)}`);
-      shop.querySelector('[data-sr=renovate]').disabled=this.save.coins<next.cost||this.save.cleared<next.clears;
-    }else shop.insertAdjacentHTML('beforeend','<small>已达到最高店铺等级</small>');
-    this.root.querySelector('.sr-cafe').remove();
-    shop.insertAdjacentHTML('afterend',`<section class="shop-facilities" aria-label="永久设施"><h2>店铺设施</h2>${Object.entries(FACILITIES).map(([id,def])=>{
+    const gate=!next?'已达到最高店铺等级':this.save.cleared<next.clears?`需完成第 ${next.clears} 关`:this.save.coins<next.cost?`还差 ¥${next.cost-this.save.coins}`:'可升级';
+    return `<div class="sr-shop"><b>${this.tier.name} · 上限 ${this.tier.cap} 工位</b><small>${next?`下一等级 · ${next.name} · 最高 ${next.cap} 工位 · `:''}${gate}</small>${next?this.button('renovate','',`升级店铺 ¥${next.cost}`):''}</div>
+    <section class="shop-facilities" aria-label="永久设施"><h2>店铺设施</h2>${Object.entries(FACILITIES).map(([id,def])=>{
       const level=facilityLevel(this.save,id),upgrade=def.levels[level];
       const reason=!upgrade?'已满级':(this.save.shopTier||0)<upgrade.tier?`需达到店铺 ${upgrade.tier+1} 级`:this.save.coins<upgrade.cost?`还差 ¥${upgrade.cost-this.save.coins}`:'可升级';
       return `<article><div><b>${def.name} · ${level}/3</b><small>${def.effect} +${facilityValue(id,level)}${def.unit}${upgrade?` → +${upgrade.value}${def.unit}`:''}</small></div><div>${this.button('facility',id,upgrade?`升级 ¥${upgrade.cost}`:'已满级')}<small>${reason}</small></div></article>`;
-    }).join('')}</section>`);
+    }).join('')}</section>`;
+  }
+  setShopButtonStates(){
+    const next=SHOP_TIERS[(this.save.shopTier||0)+1];
+    if(next)this.root.querySelector('[data-sr=renovate]').disabled=this.save.coins<next.cost||this.save.cleared<next.clears;
     this.root.querySelectorAll('[data-sr=facility]').forEach(button=>{
-      const id=button.dataset.arg,next=FACILITIES[id].levels[facilityLevel(this.save,id)];
-      button.disabled=!next||(this.save.shopTier||0)<next.tier||this.save.coins<next.cost;
+      const id=button.dataset.arg,upgrade=FACILITIES[id].levels[facilityLevel(this.save,id)];
+      button.disabled=!upgrade||(this.save.shopTier||0)<upgrade.tier||this.save.coins<upgrade.cost;
     });
-    this.root.querySelectorAll('.sr-mission').forEach((el,i)=>{
-      const target=starTargets(i),best=this.save.bestStars?.[i];
-      el.querySelector('small:last-of-type').textContent=`${180+i*30} 秒 · ${target.orders} 单过关 · 三星营业额 ¥${target.gross}、接单率 82%${best?' · 最佳 '+ '★'.repeat(best):''}`;
-    });
-    this.root.querySelector('.sr-note').textContent='每班从 2 个工位开始。店铺等级、设施、培训和最佳星级永久保留。';
   }
   begin(index){
     this.simulationScale=.55;this.units=null;this.lastSlots='';this.buttonsKey='';super.begin(index);this.mission={...this.mission,duration:180+index*30,goal:22+index*8,gap:6};
@@ -94,6 +133,26 @@ export class ExpandingStaffRogue extends StaffRogue {
     this.overlay.querySelector('.sr-panel').scrollTop=scroll;
   }
   action(a,arg){
+    if(a==='homePage'&&this.mode==='home'&&['lobby','shop','crew','levels'].includes(arg)){
+      this.showHomePage(arg);
+      this.root.querySelector('h1')?.setAttribute('tabindex','-1');
+      this.root.querySelector('h1')?.focus({preventScroll:true});
+      return;
+    }
+    if((a==='team'||a==='train')&&this.mode==='home'&&this.homePage==='crew'){
+      const member=CREW.find(c=>c.id===arg);
+      if(!member)return;
+      if(a==='team'){
+        if(this.save.team.includes(arg))this.save.team.reverse();
+        else this.save.team[0]=arg;
+      }else{
+        const level=this.save.training[arg]||0;
+        if(this.save.coins<60||level>=3)return;
+        this.save.coins-=60;this.save.training[arg]=level+1;
+      }
+      store.save();this.showHomePage('crew');return;
+    }
+
     if(a==='cafe'||a==='pump'||a==='facility'){
       const id=a==='facility'?arg:a;
       if(this.mode==='home'&&Object.hasOwn(FACILITIES,id)){
@@ -102,7 +161,7 @@ export class ExpandingStaffRogue extends StaffRogue {
         if(next&&(this.save.shopTier||0)>=next.tier&&this.save.coins>=next.cost){
           this.save.coins-=next.cost;
           (this.save.facilities||={})[id]=level+1;
-          store.save();sound.milestone();this.home();
+          store.save();sound.milestone();this.showHomePage('shop');
         }
       }
       return;
@@ -131,7 +190,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     if(a==='renovate'&&this.mode==='home'){
       const level=(this.save.shopTier||0)+1,next=SHOP_TIERS[level];
       if(next&&this.save.coins>=next.cost&&this.save.cleared>=next.clears){
-        this.save.coins-=next.cost;this.save.shopTier=level;store.save();this.home();
+        this.save.coins-=next.cost;this.save.shopTier=level;store.save();this.showHomePage('shop');
       }
       return;
     }

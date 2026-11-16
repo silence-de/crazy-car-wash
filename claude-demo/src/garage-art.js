@@ -281,3 +281,44 @@ export function drawGarage(ctx,run){
     ctx.globalAlpha=1;
   }
 }
+
+export function drawLobby(canvas,tier,team,cafe){
+  const ctx=canvas.getContext('2d');
+  const p=PALETTES[tier]||PALETTES[0];
+  const sky=ctx.createLinearGradient(0,0,0,320);
+  sky.addColorStop(0,'#d7eee8');sky.addColorStop(1,'#83b5a9');
+  box(ctx,0,0,680,320,sky);
+  box(ctx,0,224,680,96,'#526a6d');
+  box(ctx,0,215,680,18,'#d3c3a0');
+  for(let x=24;x<680;x+=52)box(ctx,x,270,28,3,'#f4dab0',1);
+  polygon(ctx,[[144,98],[619,98],[662,128],[662,213],[144,247]],'#243b42');
+  polygon(ctx,[[626,115],[662,139],[662,212],[626,227]],p.wall);
+  box(ctx,180,100,448,126,p.wall,5);
+  box(ctx,173,92,464,23,p.cap,6);
+  box(ctx,179,115,449,5,'#182e37');
+  box(ctx,388,46,182,43,p.steel,10);
+  box(ctx,395,51,168,29,'#173d4e',6);
+  label(ctx,'泡 泡 车 行',423,73,21,'#ffebac');
+  for(let i=0;i<team.length;i++){
+    const x=380+i*107;
+    box(ctx,x,129,94,100,'#263f45',5);
+    box(ctx,x+4,134,86,14,p.steel,3);
+    box(ctx,x+7,152,80,77,p.tile);
+    stripes(ctx,x+10,220,74,6,p.light);
+    ctx.save();
+    ctx.translate(x+47,185);ctx.scale(1.7,1.7);
+    carIcon(ctx,0,0,i===0?'#67c9ee':'#f99172');
+    ctx.restore();
+    box(ctx,x+20,122,54,4,p.light,2);
+  }
+  if(cafe){
+    box(ctx,330,147,33,54,'#3b5b58',4);
+    box(ctx,334,153,25,25,'#ffda9e',4);
+    label(ctx,'☕',336,172,19,'#724634');
+    box(ctx,333,186,27,5,p.cap,2);
+  }
+  for(const x of [375,623]){
+    box(ctx,x,206,10,19,'#6c503a',4);
+    box(ctx,x-2,194,14,15,'#86aa63',6);
+  }
+}

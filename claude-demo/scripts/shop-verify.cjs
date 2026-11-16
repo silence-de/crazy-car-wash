@@ -17,12 +17,24 @@ async function verify() {
       page.on('pageerror', e => errors.push(e.message));
       await page.goto('http://127.0.0.1:5198/?v=9');
       const facility = id => page.locator(`[data-sr=facility][data-arg=${id}]`);
-      await facility('pump').waitFor();
+      const lobby = page.locator('.lobby-home');
+      const openPage = id => page.locator(`[data-sr=homePage][data-arg=${id}]`).click();
+      await lobby.waitFor();
+      assert.equal(await page.locator('[data-sr=begin]').count(), 1);
+      assert.equal(await facility('pump').count(), 0);
+      await page.screenshot({path:path.join(out,`${width}-lobby.png`)});
+      await openPage('levels');
+      assert.equal(await page.locator('[data-sr=begin]:disabled').count(), 2);
+      await openPage('lobby');
+      await openPage('crew');
+      assert.equal(await page.locator('[data-sr=train]').count(), 3);
+      await openPage('lobby');
+      await openPage('shop');
       assert(await facility('pump').isDisabled());
       await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;
         Object.assign(run.save,{coins:4000,cafe:true,pumpLevel:2});
-        run.home();
+        run.showHomePage('shop');
       });
       assert.match(await facility('pump').locator('..').locator('small').innerText(), /店铺 3 级/);
       assert.match(await facility('cafe').locator('../..').innerText(), /咖啡角 · 1\/3/);
@@ -30,7 +42,7 @@ async function verify() {
       await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;
         run.save.cleared = 2;
-        run.home();
+        run.showHomePage('shop');
       });
       await page.locator('[data-sr=renovate]').click();
       await page.locator('[data-sr=renovate]').click();
@@ -39,7 +51,10 @@ async function verify() {
       await facility('lounge').click();
       assert(await facility('pump').isDisabled());
       await page.reload();
-      await facility('pump').waitFor();
+      await lobby.waitFor();
+      assert.equal(await lobby.locator('[data-sr=begin]').getAttribute('data-arg'),'2');
+      assert.match(await lobby.locator('.lobby-store-info').innerText(),/上限 12 工位/);
+      await openPage('shop');
       const facilities = await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;
         return {coins:run.save.coins,cap:run.tier.cap,pump:run.pumpBonus,
@@ -47,6 +62,8 @@ async function verify() {
       });
       assert.deepEqual(facilities,{coins:2450,cap:12,pump:36,cafe:10,wear:.0238,lounge:15});
       await page.screenshot({path:path.join(out,`${width}-facilities.png`)});
+      await openPage('lobby');
+      await openPage('levels');
       await page.locator('[data-sr=begin][data-arg="0"]').click();
       await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;
