@@ -28,6 +28,17 @@ async function verify() {
       await openPage('lobby');
       await openPage('crew');
       assert.equal(await page.locator('[data-sr=train]').count(), 3);
+      const trainDuck = page.locator('[data-sr=train][data-arg=duck]');
+      assert(await trainDuck.isDisabled());
+      await page.evaluate(() => {
+        const run = window.__bb.game.staffRogue;
+        run.save.coins=60;
+        run.showHomePage('crew');
+      });
+      assert.match(await trainDuck.locator('../..').innerText(), /100% → 112%/);
+      await trainDuck.click();
+      assert.match(await trainDuck.locator('../..').innerText(), /112% → 124%/);
+      assert(await trainDuck.isDisabled());
       await openPage('lobby');
       await openPage('shop');
       assert(await facility('pump').isDisabled());
@@ -54,6 +65,9 @@ async function verify() {
       await lobby.waitFor();
       assert.equal(await lobby.locator('[data-sr=begin]').getAttribute('data-arg'),'2');
       assert.match(await lobby.locator('.lobby-store-info').innerText(),/上限 12 工位/);
+      await openPage('crew');
+      assert.match(await trainDuck.locator('../..').innerText(), /112% → 124%/);
+      await openPage('lobby');
       await openPage('shop');
       const facilities = await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;
@@ -74,6 +88,14 @@ async function verify() {
         run.bank = 90;
       });
       await page.locator('[data-sr=manage]').click();
+      await page.locator('[data-sr=manageUnit][data-arg="1"]').click();
+      assert.match(await page.locator('.crew-active-profile').innerText(), /112%/);
+      await page.evaluate(() => {window.orderBeforeSwap=window.__bb.game.staffRogue.bays[0].car;});
+      await page.locator('[data-sr=assignUnit][data-arg="1"]').click();
+      assert(await page.evaluate(() => {
+        const [first,second]=window.__bb.game.staffRogue.bays;
+        return first.unit===2&&second.unit===1&&first.car===window.orderBeforeSwap;
+      }));
       const service = page.locator('[data-sr=service][data-arg="0"]');
       await service.click();
       await page.locator('[data-sr=cancelService][data-arg="0"]').click();

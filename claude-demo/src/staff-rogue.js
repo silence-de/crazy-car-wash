@@ -1,3 +1,4 @@
+import {crewStats,trainingLevel} from './crew-rules.js';
 import './staff-rogue.css';
 import { buildCar } from './carArt.js';
 import { WashCar } from './dirt.js';
@@ -8,9 +9,9 @@ import { Rng } from './util.js';
 import { sound } from './audio.js';
 
 export const CREW = [
-  {id:'duck',name:'小黄',species:'duck',color:'#FFD95A',marketing:.27,desc:'街坊熟面孔 · 招揽来车最多，洗完车会给伙伴加速',tools:['water','foam','scraper']},
-  {id:'rabbit',name:'棉棉',species:'rabbit',color:'#F7F2EC',marketing:.12,desc:'泡沫专家 · 软化更快，泡沫覆盖更广',tools:['water','foam','scraper']},
-  {id:'dog',name:'阿旺',species:'dog',color:'#E3A35F',marketing:.08,desc:'强冲专家 · 冲洗更快，准备工序较慢',tools:['water','foam','scraper']},
+  {id:'duck',name:'小黄',species:'duck',color:'#FFD95A',desc:'街坊熟面孔 · 招揽来车最多，洗完车会给伙伴加速',tools:['water','foam','scraper']},
+  {id:'rabbit',name:'棉棉',species:'rabbit',color:'#F7F2EC',desc:'泡沫专家 · 软化更快，泡沫覆盖更广',tools:['water','foam','scraper']},
+  {id:'dog',name:'阿旺',species:'dog',color:'#E3A35F',desc:'强冲专家 · 冲洗更快，准备工序较慢',tools:['water','foam','scraper']},
 ];
 export const SHIFTS = [
   {name:'街角开业日',person:'阿橘',story:'先让街坊记住这家店。小车为主，试试两位员工怎么配合。',duration:75,gap:9,goal:7,mud:.5,award:'修好店铺招牌',seed:9101},
@@ -31,16 +32,24 @@ export const BOOSTS = [
 export class Colleague extends Worker {
   constructor(def, run) { super({...def,unlock:0}); this.run=run; }
   can() { return true; }
+  get stats(){
+    const id=this.def.id,training=trainingLevel(this.run.save,id),stars=this.stars||1;
+    if(this.statsTraining!==training||this.statsStars!==stars){
+      this.statsTraining=training;this.statsStars=stars;
+      this.cachedStats=crewStats(id,training,stars);
+    }
+    return this.cachedStats;
+  }
   wash(car,s,dt) {
     const run=this.run,k=run.cards,r=25/s*(1+.15*(k.wide||0));
     this.tool=this.toolHere(car,r);
-    const lv=run.save.training[this.def.id]||0;
-    const speed=(.58+.04*lv)*(1+.65*((this.stars||1)-1))*(this.boost>0?1.35:1)*(1+.25*((this.stationLevel||1)-1));
-    const water=7.5*speed*(1+(run.pumpBonus||0)/100)*(1-(this.equipmentWear||0))*(1+.2*(k.pressure||0))*(this.def.id==='dog'?1.3:1);
-    if(this.tool==='foam') car.foamSpray(this.x,this.y,32/s*(this.def.id==='rabbit'?1.25:1),dt,3.4*speed*(this.def.id==='rabbit'?1.8:this.def.id==='dog'?.8:1));
+    const stats=this.stats;
+    const speed=.58*(this.boost>0?1.35:1)*(1+.25*((this.stationLevel||1)-1));
+    const water=7.5*speed*(1+(run.pumpBonus||0)/100)*(1-(this.equipmentWear||0))*(1+.2*(k.pressure||0))*stats.water/100;
+    if(this.tool==='foam') car.foamSpray(this.x,this.y,32/s*(this.def.id==='rabbit'?1.25:1),dt,3.4*speed*stats.foam/100);
     else if(this.tool==='scraper') {
       const before=car.objects.filter(o=>o.kind==='caked'&&!o.dead);
-      car.scrape(this.px,this.py,this.x,this.y,20/s,speed*1.6);
+      car.scrape(this.px,this.py,this.x,this.y,20/s,speed*1.6*stats.scrape/100);
       if(k.burst)for(const o of before)if(o.dead)car.water(o.x,o.y,55/s,.6,6);
     } else {
       const soft=car.objects.some(o=>!o.dead&&o.softened&&Math.hypot(o.x-this.x,o.y-this.y)<r+o.r);
