@@ -1,6 +1,19 @@
 const {chromium}=require('../../node_modules/playwright-core');const fs=require('fs'),path=require('path'),assert=require('assert');
-(async()=>{const out=path.resolve('output/playwright/expansion-v9');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({executablePath:path.join(process.env.HOME,'Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell')});const report={errors:[],runs:[]};try{for(const[name,w,h]of[['mobile',390,844],['narrow',360,780],['desktop',1280,900]]){const ctx=await browser.newContext({viewport:{width:w,height:h}}),p=await ctx.newPage();p.on('pageerror',e=>report.errors.push(e.message));await p.goto('http://127.0.0.1:5198/?v=9');await p.locator('.lobby-home').waitFor();await p.locator('[data-sr=begin][data-arg="0"]').click();await p.evaluate(()=>window.__bb.game.speed=0);await p.screenshot({path:path.join(out,name+'-start.png')});const pressure=await p.evaluate(()=>{
+(async()=>{const out=path.resolve('output/playwright/expansion-v9');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({executablePath:path.join(process.env.HOME,'Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell')});const report={errors:[],runs:[]};try{for(const[name,w,h]of[['mobile',390,844],['narrow',360,780],['desktop',1280,900]]){const ctx=await browser.newContext({viewport:{width:w,height:h}}),p=await ctx.newPage();p.on('pageerror',e=>report.errors.push(e.message));await p.goto('http://127.0.0.1:5198/?v=9');await p.locator('.lobby-home').waitFor();await p.locator('[data-sr=begin][data-arg="0"]').click();const opening=await p.evaluate(()=>{
   const r=window.__bb.game.staffRogue;
+  r.game.speed=0;r.begin(0);r.update(.05);
+  const both=r.bays.every(b=>!!b.car), tools=new Set(), cars=r.bays.map(b=>b.car);
+  for(let i=0;i<120&&r.mode==='run';i++){
+    r.update(.05);
+    for(const b of r.bays)if(b.car)tools.add(b.worker?.tool);
+  }
+  return {both,foam:tools.has('foam'),progress:cars.every(car=>car.progress()>0)};
+});
+assert.deepEqual(opening,{both:true,foam:true,progress:true});
+await p.screenshot({path:path.join(out,name+'-start.png')});
+const pressure=await p.evaluate(()=>{
+  const r=window.__bb.game.staffRogue;
+  r.begin(0);
   const current=r.queue.slice(), turns=r.bays.map(b=>b.turn);
   r.queue.length=0;r.arrive();r.queue[0].wait=3;
   const calm=r.queuePressure().level;

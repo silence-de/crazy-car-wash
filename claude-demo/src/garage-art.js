@@ -317,6 +317,10 @@ export function drawGarage(ctx,run){
     const warning=level==='urgent'?`快走了 · ${Math.ceil(next.wait)} 秒`:run.queue.length===8?'入口已满':'工位忙 · 车辆积压';
     label(ctx,warning,Math.max(110,W-117),road+10,10,accent);
   }else if(run.marketer&&!run.departures.length)label(ctx,'招揽中',W-55,road+10,9,'#a6e98f');
+  if(!run.queue.length&&run.time<run.mission.duration){
+    const remaining=Math.ceil(run.next);
+    label(ctx,`下辆车 ${Math.max(1,remaining)}s`,23,road+40,11,'#dee8df');
+  }
   const step=(W-28)/8;
   for(const [i,c] of run.queue.entries()){
     const x=14+(i+.5)*step,y=road+33;

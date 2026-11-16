@@ -191,3 +191,10 @@
 .se-result dl{margin:4px 0;display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
 .se-result dl>div{display:flex;justify-content:space-between;gap:4px;padding:3px 4px;background:#eee7d4;border-radius:4px}
 .se-result dd{margin:0;font-weight:700;white-space:nowrap}
+
+.sr-stations [data-slot][data-phase=water] .sr-meter i{background:#78cff4}
+.sr-stations [data-slot][data-phase=foam] .sr-meter i{background:#f5e5fa}
+.sr-stations [data-slot][data-phase=scraper] .sr-meter i{background:#ffc77b}
+.sr-stations [data-slot][data-phase=arrival] [data-work],
+.sr-stations [data-slot][data-phase=exit] [data-work]{color:#ffe18f}
+.sr-stations [data-slot][data-phase=idle]{background:#233430c9}
