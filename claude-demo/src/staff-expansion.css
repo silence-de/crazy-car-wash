@@ -123,3 +123,44 @@
 .level-stars{color:#85521c;font-size:14px;letter-spacing:1px}
 .level-lock{position:relative;width:15px;height:12px;margin-top:5px;background:currentColor;border-radius:3px}
 .level-lock::before{content:'';position:absolute;bottom:9px;left:3px;width:9px;height:9px;border:2px solid currentColor;border-radius:6px 6px 0 0}
+
+.shop-screen{background:#f3ead6}
+.shop-overview{border:1px solid #99b4a8;border-radius:15px;overflow:hidden;background:#fffdf4}
+.shop-scene{position:relative}
+.shop-scene canvas{display:block;width:100%;height:auto}
+.shop-tier-track{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:8px 9px 0;text-align:center;gap:3px}
+.shop-tier-track li{position:relative;display:grid;justify-items:center;gap:2px;color:#4e685e}
+.shop-tier-track li:not(:last-child)::after{content:'';position:absolute;top:29px;left:75%;width:50%;border-top:2px dashed #bdc9bb}
+.shop-tier-track li span{font-size:10px;font-weight:800}
+.shop-tier-track li b{width:38px;height:38px;line-height:36px;border-radius:50%;border:1px solid #a8b8ac;background:#ebeee4;font-size:17px}
+.shop-tier-track li.reached b{background:#b7debd;border-color:#7aaf8a;color:#174738}
+.shop-tier-track li[aria-current] b{background:#ffd475;border-color:#9f7439;color:#47362e}
+.shop-tier-track li small{font-size:9px}
+.shop-tier-action{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px 12px}
+.shop-tier-action small:empty{display:none}
+.sr .shop-tier-action .primary{width:auto;margin:0 0 0 auto;min-height:36px}
+.shop-facility-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.shop-facilities .facility-card{display:block;padding:8px;background:#fffdf6}
+.shop-facilities .facility-card header{justify-content:flex-start;gap:5px}
+.facility-icon{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;background:#f5e2c7;font-size:15px}
+.facility-pump .facility-icon{background:#dceef1}
+.facility-workshop .facility-icon{background:#e8e5f2}
+.facility-lounge .facility-icon{background:#dfeddb}
+.facility-track{display:flex;gap:4px;margin:6px 0}
+.facility-track i{flex:1;height:5px;background:#e4e9e1;border-radius:4px}
+.facility-track .filled{background:#40916f}
+.facility-track .upcoming{background:#e7bf70}
+.facility-value{display:flex;gap:5px;align-items:baseline;white-space:nowrap}
+.facility-value strong{font-size:11px;color:#236a51}
+.facility-card footer{margin-top:6px}
+.sr .facility-card footer button{width:100%;min-height:32px;border-radius:7px;padding:3px}
+.facility-card footer small{text-align:center;font-size:9px}
+.shop-condition{display:block;width:min(140px,100%);height:9px;--condition-color:#439576}
+.shop-condition.worn{--condition-color:#ac721b}
+.shop-condition.critical{--condition-color:#b65046}
+.shop-condition::-webkit-meter-bar{border:0;background:#e0e9e4;border-radius:6px}
+.shop-condition::-webkit-meter-optimum-value{background:var(--condition-color);border-radius:6px}
+.shop-condition::-moz-meter-bar{background:var(--condition-color);border-radius:6px}
+.sr-stations [data-slot].device-worn{border-color:#edbd67}
+.sr-stations [data-slot].device-critical{border-color:#f29982}
+.sr-stations [data-slot].device-critical [data-work]{color:#ffd3bb}

@@ -9,6 +9,7 @@ import {Rng} from './util.js';
 import './staff-expansion.css';
 import {crewRadar} from './crew-radar.js';
 
+const FACILITY_ICONS={cafe:'☕',pump:'💧',workshop:'🔧',lounge:'🛋️'};
 const LEVEL_STOPS = [[27,77],[72,48],[36,20]];
 
 export class ExpandingStaffRogue extends StaffRogue {
@@ -29,8 +30,11 @@ export class ExpandingStaffRogue extends StaffRogue {
     const titles={shop:'店铺升级',crew:'员工安排',levels:'社区关卡'};
     if(page!=='lobby'){
       const content=page==='shop'?this.shopPage():page==='crew'?this.crewPage():this.levelsPage();
-      this.root.innerHTML=`<div class="sr-scroll lobby-sub"><header>${this.button('homePage','lobby','‹ 返回大厅')}${page==='levels'?'':`<span>店铺资金 ¥${this.save.coins}</span>`}</header><h1>${titles[page]}</h1>${content}</div>`;
-      if(page==='shop')this.setShopButtonStates();
+      this.root.innerHTML=`<div class="sr-scroll lobby-sub ${page==='shop'?'shop-screen':''}"><header>${this.button('homePage','lobby','‹ 返回大厅')}${page==='levels'?'':`<span>店铺资金 ¥${this.save.coins}</span>`}</header><h1>${titles[page]}</h1>${content}</div>`;
+      if(page==='shop'){
+        this.setShopButtonStates();
+        drawLobby(this.root.querySelector('.shop-scene canvas'),this.save.shopTier||0,this.save.team,this.facilityBonus('cafe')>0);
+      }
       if(page==='levels')drawLevelMap(this.root.querySelector('.level-map canvas'),LEVEL_STOPS);
       return;
     }
@@ -96,14 +100,29 @@ export class ExpandingStaffRogue extends StaffRogue {
     }).join('')}</div>`;
   }
   shopPage(){
-    const next=SHOP_TIERS[(this.save.shopTier||0)+1];
-    const gate=!next?'已达到最高店铺等级':this.save.cleared<next.clears?`需完成第 ${next.clears} 关`:this.save.coins<next.cost?`还差 ¥${next.cost-this.save.coins}`:'可升级';
-    return `<div class="sr-shop"><b>${this.tier.name} · 上限 ${this.tier.cap} 工位</b><small>${next?`下一等级 · ${next.name} · 最高 ${next.cap} 工位 · `:''}${gate}</small>${next?this.button('renovate','',`升级店铺 ¥${next.cost}`):''}</div>
-    <section class="shop-facilities" aria-label="永久设施"><h2>店铺设施</h2>${Object.entries(FACILITIES).map(([id,def])=>{
+    const tier=this.save.shopTier||0,next=SHOP_TIERS[tier+1];
+    const gate=!next?'已满级':this.save.cleared<next.clears?`通关第 ${next.clears} 关解锁`:this.save.coins<next.cost?`还差 ¥${next.cost-this.save.coins}`:'';
+    const tiers=SHOP_TIERS.map(({cap,name},index)=>`<li class="${index<=tier?'reached':''}" ${index===tier?'aria-current="step"':''} aria-label="${name}，最多 ${cap} 工位">
+      <span>Lv.${index+1}</span><b>${cap}</b><small>工位上限</small></li>`).join('');
+    return `<section class="shop-overview" aria-label="店铺进度">
+      <div class="shop-scene">
+        <canvas width="680" height="320" aria-hidden="true"></canvas>
+        <div class="lobby-store-info"><small>店铺 Lv.${tier+1}</small><b>${this.tier.name}</b></div>
+      </div>
+      <ol class="shop-tier-track">${tiers}</ol>
+      <div class="shop-tier-action"><small>${gate}</small>${next?this.button('renovate','',`扩店 ¥${next.cost}`,'primary'):''}</div>
+    </section>
+    <section class="shop-facilities" aria-label="永久设施"><h2>设施</h2><div class="shop-facility-grid">${Object.entries(FACILITIES).map(([id,def])=>{
       const level=facilityLevel(this.save,id),upgrade=def.levels[level];
-      const reason=!upgrade?'已满级':(this.save.shopTier||0)<upgrade.tier?`需达到店铺 ${upgrade.tier+1} 级`:this.save.coins<upgrade.cost?`还差 ¥${upgrade.cost-this.save.coins}`:'可升级';
-      return `<article><div><b>${def.name} · ${level}/3</b><small>${def.effect} +${facilityValue(id,level)}${def.unit}${upgrade?` → +${upgrade.value}${def.unit}`:''}</small></div><div>${this.button('facility',id,upgrade?`升级 ¥${upgrade.cost}`:'已满级')}<small>${reason}</small></div></article>`;
-    }).join('')}</section>`;
+      const reason=!upgrade?'':tier<upgrade.tier?`店铺 ${upgrade.tier+1} 级解锁`:this.save.coins<upgrade.cost?`还差 ¥${upgrade.cost-this.save.coins}`:'';
+      const progress=def.levels.map((_,index)=>`<i class="${index<level?'filled':index===level?'upcoming':''}"></i>`).join('');
+      const value=facilityValue(id,level);
+      return `<article class="facility-card facility-${id}"><header><span class="facility-icon" aria-hidden="true">${FACILITY_ICONS[id]}</span><b>${def.name}</b></header>
+        <div class="facility-track" role="img" aria-label="当前等级 ${level}，最高 3">${progress}</div>
+        <small>${def.effect}</small><div class="facility-value"><b>+${value}${def.unit}</b>${upgrade?`<strong>→ +${upgrade.value}${def.unit}</strong>`:''}</div>
+        <footer>${this.button('facility',id,upgrade?`升级 ¥${upgrade.cost}`:'已满级')}${reason?`<small>${reason}</small>`:''}</footer>
+      </article>`;
+    }).join('')}</div></section>`;
   }
   setShopButtonStates(){
     const next=SHOP_TIERS[(this.save.shopTier||0)+1];
@@ -175,12 +194,13 @@ export class ExpandingStaffRogue extends StaffRogue {
       this.overlay.querySelector('.se-units').insertAdjacentHTML('afterend',`<section class="crew-profile crew-active-profile"><b>${CREW.find(c=>c.id===candidate.id).name} ${'★'.repeat(candidate.stars)}</b>${this.statChart(candidate)}${assignments}</section>`);
     }
     this.overlay.querySelector(candidate?'.crew-active-profile':'.se-units').insertAdjacentHTML('afterend',`<div class="se-toolbar se-marketing">${this.marketingUnit?this.button('market',0,'停止揽客'):''}${marketing}${!candidate?'<small>点员工查看能力、换工位或安排休息</small>':''}${candidate&&!candidate.resting&&(candidate.stamina??100)<95?this.button('rest',candidate.uid,'休息至满体力'):''}</div><div class="se-bays">${this.bays.map((b,i)=>this.button('upgrade',i,`${i+1}号 · ${b.build?'施工中':b.level===3?'满级':`Lv.${b.level||1} → ${(b.level||1)+1} · ¥${this.upgradeCost(b)}`}`)).join('')}</div>`);
-    this.overlay.querySelector('.se-bays').insertAdjacentHTML('afterend',`<section class="shop-maintenance" aria-label="设备维护"><h3>设备维护</h3><small>磨损降低冲洗力度。保养可预约，洗完当前车辆再停机。</small>${this.bays.map((bay,i)=>{
+    this.overlay.querySelector('.se-bays').insertAdjacentHTML('afterend',`<section class="shop-maintenance" aria-label="设备维护"><h3>设备维护</h3><small>洗完再保养 · 停机 ${MAINTENANCE.seconds} 秒</small>${this.bays.map((bay,i)=>{
       const wear=Math.round((bay.wear||0)*100);
       const status=bay.serviceLeft?`保养中 · ${Math.ceil(bay.serviceLeft)} 秒`:bay.serviceQueued?'已预约 · 洗完开工':bay.build?'施工中':(bay.wear||0)>=MAINTENANCE.critical?'磨损严重':(bay.wear||0)>=MAINTENANCE.due?'建议保养':'运转正常';
       const shortage=!bay.build&&!bay.serviceQueued&&!bay.serviceLeft&&(bay.wear||0)>=MAINTENANCE.due&&this.bank<MAINTENANCE.cost;
+      const condition=100-wear, health=(bay.wear||0)>=MAINTENANCE.critical?'critical':(bay.wear||0)>=MAINTENANCE.due?'worn':'ready';
       const control=bay.serviceQueued?this.button('cancelService',i,'取消预约'):this.button('service',i,`保养 ¥${MAINTENANCE.cost}`);
-      return `<article><div><b>${i+1}号 · 状态 ${100-wear}%</b><small>${status}${shortage?' · 当班资金不足':''}</small></div>${control}</article>`;
+      return `<article><div><b>${i+1}号 · 设备 ${condition}%</b><meter class="shop-condition ${health}" min="0" max="100" value="${condition}" aria-label="${i+1} 号设备状态"></meter><small>${status}${shortage?' · 当班资金不足':''}</small></div>${control}</article>`;
     }).join('')}</section>`);
     this.overlay.querySelectorAll('[data-sr=service]').forEach(button=>{
       button.disabled=!this.canService(this.bays[Number(button.dataset.arg)]);
@@ -527,7 +547,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     const key=`${this.bays.length}:${this.page}`;
     if(this.lastSlots!==key){this.lastSlots=key;this.root.querySelector('.sr-stations').innerHTML=this.bays.map((b,i)=>`<div class="sr-station" data-slot="${i}"><b data-worker="${i}"></b><small data-work="${i}"></small><div class="sr-meter"><i data-progress="${i}"></i></div></div>`).join('');}
     this.root.querySelector('.sr-hud').innerHTML=`<div><small>第 ${this.index+1} 关 · ${this.mission.name}</small>${this.button('pause','','Ⅱ','sr-pause')}</div><h2>${this.served}/${this.mission.goal} 单 <span>${Math.max(0,Math.ceil(this.mission.duration-this.time))}s</span></h2><p>当班 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap} · 流失 ${this.lost}</p><p>营业额 ¥${this.income} / ¥${starTargets(this.index).gross} · 接单率 ${Math.floor(this.served/Math.max(1,this.served+this.lost)*100)}%</p><small>${this.time>=this.mission.duration?'入口关闭 · 处理剩余车辆':!this.wave?`车队 ${Math.max(0,Math.ceil(this.mission.duration*.55-this.time))} 秒后到店`:'车队已到 · 留意排队'} · 车流 +${Math.round(this.marketingRate*100)}% · 离队 ${this.impatient} · 休息 ${this.units.filter(u=>u.resting).length}</small>`;
-    const rects=this.rects();this.bays.forEach((b,i)=>{const el=this.root.querySelector(`[data-slot="${i}"]`),r=rects[i];el.hidden=r.right<0;el.style.cssText=`left:${r.left}px;top:${r.top-47}px;width:${r.right-r.left}px`;el.querySelector('[data-worker]').textContent=`${i+1}号 Lv.${b.level||1} · ${b.worker?b.worker.def.name+' '+ '★'.repeat(b.worker.stars||1):'空岗 · 请招聘'}`;el.querySelector('[data-work]').textContent=b.serviceLeft?`保养 ${Math.ceil(b.serviceLeft)}s`:b.build?`装修 ${Math.ceil(b.build)}s`:b.change>0?'替班交接中…':b.car?`${b.worker?{water:'冲洗',foam:'软化',scraper:'刮除'}[b.worker.tool]||'清洗':'空岗 · 可手洗'} ${Math.floor(b.car.progress()*100)}%`:'准备接车';const stamina=this.units.find(u=>u.uid===b.unit)?.stamina??100;el.querySelector('[data-work]').textContent+=b.worker?` · ⚡${Math.floor(stamina)}%`:'';if(b.serviceQueued)el.querySelector('[data-work]').textContent+=' · 已约保养';else if(!b.serviceLeft&&(b.wear||0)>=MAINTENANCE.due)el.querySelector('[data-work]').textContent+=` · 状态 ${100-Math.round(b.wear*100)}%`;el.querySelector('[data-progress]').style.width=`${b.car?b.car.progress()*100:0}%`;});
+    const rects=this.rects();this.bays.forEach((b,i)=>{const el=this.root.querySelector(`[data-slot="${i}"]`),r=rects[i];el.hidden=r.right<0;el.classList.toggle('device-worn',!b.build&&!b.serviceLeft&&(b.wear||0)>=MAINTENANCE.due);el.classList.toggle('device-critical',!b.build&&!b.serviceLeft&&(b.wear||0)>=MAINTENANCE.critical);el.style.cssText=`left:${r.left}px;top:${r.top-47}px;width:${r.right-r.left}px`;el.querySelector('[data-worker]').textContent=`${i+1}号 Lv.${b.level||1} · ${b.worker?b.worker.def.name+' '+ '★'.repeat(b.worker.stars||1):'空岗 · 请招聘'}`;el.querySelector('[data-work]').textContent=b.serviceLeft?`保养 ${Math.ceil(b.serviceLeft)}s`:b.build?`装修 ${Math.ceil(b.build)}s`:b.change>0?'替班交接中…':b.car?`${b.worker?{water:'冲洗',foam:'软化',scraper:'刮除'}[b.worker.tool]||'清洗':'空岗 · 可手洗'} ${Math.floor(b.car.progress()*100)}%`:'准备接车';const stamina=this.units.find(u=>u.uid===b.unit)?.stamina??100;el.querySelector('[data-work]').textContent+=b.worker?` · ⚡${Math.floor(stamina)}%`:'';if(b.serviceQueued)el.querySelector('[data-work]').textContent+=' · 已约保养';else if(!b.serviceLeft&&(b.wear||0)>=MAINTENANCE.due)el.querySelector('[data-work]').textContent+=` · 状态 ${100-Math.round(b.wear*100)}%`;el.querySelector('[data-progress]').style.width=`${b.car?b.car.progress()*100:0}%`;});
     const queue=this.root.querySelector('.sr-queue');
     queue.style.top=`${garageGeometry(this.game,this.bays,this.page).road+13}px`;
     const queueKey=this.queue.map(c=>c.id).join(',');

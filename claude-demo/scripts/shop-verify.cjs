@@ -61,7 +61,8 @@ async function verify() {
         run.showHomePage('shop');
       });
       assert.match(await facility('pump').locator('..').locator('small').innerText(), /店铺 3 级/);
-      assert.match(await facility('cafe').locator('../..').innerText(), /咖啡角 · 1\/3/);
+      assert.equal(await page.locator('.facility-cafe .facility-track .filled').count(),1);
+      assert.equal(await page.locator('.shop-tier-track [aria-current] b').textContent(),'4');
       assert(await page.locator('[data-sr=renovate]').isDisabled());
       await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;
@@ -74,6 +75,8 @@ async function verify() {
       await facility('pump').click();
       await facility('workshop').click();
       await facility('lounge').click();
+      assert.equal(await page.locator('.shop-tier-track [aria-current] b').textContent(),'12');
+      assert.equal(await page.locator('.facility-pump .facility-track .filled').count(),3);
       assert(await facility('pump').isDisabled());
       await page.reload();
       await lobby.waitFor();
@@ -114,6 +117,7 @@ async function verify() {
         const [first,second]=window.__bb.game.staffRogue.bays;
         return first.unit===2&&second.unit===1&&first.car===window.orderBeforeSwap;
       }));
+      assert.equal(await page.locator('.shop-condition.worn').getAttribute('value'),'80');
       const service = page.locator('[data-sr=service][data-arg="0"]');
       await service.click();
       await page.locator('[data-sr=cancelService][data-arg="0"]').click();
