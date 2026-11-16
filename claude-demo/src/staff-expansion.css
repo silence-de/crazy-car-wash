@@ -221,3 +221,13 @@
 .sr-stations [data-slot][data-phase=arrival] [data-work],
 .sr-stations [data-slot][data-phase=exit] [data-work]{color:#ffe18f}
 .sr-stations [data-slot].device-critical [data-work]{color:#ffd3bb}
+
+.sr .bay-readout [data-condition]{color:#c8dfd6;flex:none;font-size:9px}
+.sr-stations [data-slot].device-worn [data-condition]{color:#ffda90}
+.sr-stations [data-slot].device-critical [data-condition]{color:#ffad99}
+.sr .sr-buttons button:first-child{flex:1}
+.se-roster-units{position:relative}
+.sr .se-roster-units button.new-unit{background:#fff2bc;border-color:#da9c3b;box-shadow:inset 0 0 0 1px #ffcf70;animation:crew-arrival .35s ease-out}
+@keyframes crew-arrival{from{transform:translateY(5px);opacity:.55}to{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.sr .se-roster-units button.new-unit{animation:none}}
+.sr .se-units img{display:block;width:27px;height:27px;margin:0 auto 2px}

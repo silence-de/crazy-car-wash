@@ -1,4 +1,5 @@
 import {avatarURL} from './avatar.js';
+import {CREW} from './staff-rogue.js';
 import materialsUrl from './art/garage-materials.jpg?inline';
 
 const materials = new Image();
@@ -237,6 +238,24 @@ function drawBayCar(ctx,r,b,time){
   ctx.restore();
 }
 
+function portrait(def){
+  if(!portraits.has(def.id)){
+    const image=new Image();
+    image.src=avatarURL(def.species,def.color,'happy',48);
+    portraits.set(def.id,image);
+  }
+  return portraits.get(def.id);
+}
+
+function drawMarketer(ctx,run,road,width){
+  const marketer=run.marketer;
+  if(!marketer)return;
+  const def=CREW.find(c=>c.id===marketer.id), image=portrait(def);
+  const x=width/2-47,y=road-28;
+  prop(ctx,x,y,94,23,'#264a46','#153033',3);
+  if(image.complete&&image.naturalWidth)ctx.drawImage(image,x+3,y+1,20,20);
+  label(ctx,`${def.name} 揽客 +${Math.round(run.marketingRate*100)}%`,x+23,y+15,9,'#c2f5d2');
+}
 function spray(ctx,x,y,fromX,fromY,time,tool){
   const foam=tool==='foam';
   const color=foam?'#fff5e8':tool==='scraper'?'#ffd28b':'#a2ebff';
@@ -271,12 +290,7 @@ export function drawGarage(ctx,run){
     const b=run.bays[i];
     if(b.worker&&!b.build){
       const def=b.worker.def;
-      if(!portraits.has(def.id)){
-        const image=new Image();
-        image.src=avatarURL(def.species,def.color,'happy',48);
-        portraits.set(def.id,image);
-      }
-      const image=portraits.get(def.id);
+      const image=portrait(def);
       const nozzleX=r.cx+b.worker.x*r.scale,nozzleY=r.cy+b.worker.y*r.scale;
       const x=b.car?Math.max(r.left+8,Math.min(r.right-30,nozzleX+(nozzleX>r.cx?12:-32))):r.right-31;
       const y=b.car?Math.max(r.top+5,Math.min(r.bottom-29,nozzleY+13)):r.bottom-36;
@@ -346,6 +360,7 @@ export function drawGarage(ctx,run){
       spray(ctx,x,y,x+22,y+23,run.time,run.playerWasher.tool);
     }
   }
+  drawMarketer(ctx,run,road,W);
   const {level,next}=run.queuePressure();
   const activeWarning=level!=='calm';
   const accent=level==='urgent'?'#ff8f78':'#ffcf76';
@@ -358,7 +373,7 @@ export function drawGarage(ctx,run){
   if(activeWarning){
     const warning=level==='urgent'?`快走了 · ${Math.ceil(next.wait)} 秒`:run.queue.length===8?'入口已满':'工位忙 · 车辆积压';
     label(ctx,warning,Math.max(110,W-117),road+10,10,accent);
-  }else if(run.marketer&&!run.departures.length)label(ctx,'招揽中',W-55,road+10,9,'#a6e98f');
+  }
   if(!run.queue.length&&run.time<run.mission.duration){
     const remaining=Math.ceil(run.next);
     label(ctx,`下辆车 ${Math.max(1,remaining)}s`,23,road+40,11,'#dee8df');

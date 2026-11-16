@@ -107,7 +107,8 @@ async function verify() {
         run.bays[0].wear = .20;
         run.bank = 90;
       });
-      await page.locator('[data-sr=manage]').click();
+      await page.locator('[data-sr=staffing]').click();
+      assert.equal(await page.locator('.sr-overlay [data-sr=expand]').count(),0);
       await page.locator('[data-sr=manageUnit][data-arg="1"]').click();
       assert.match(await page.locator('.crew-active-profile').innerText(), /112%/);
       assert.equal(await page.locator('.crew-active-profile .crew-radar .preview').count(),0);
@@ -117,6 +118,10 @@ async function verify() {
         const [first,second]=window.__bb.game.staffRogue.bays;
         return first.unit===2&&second.unit===1&&first.car===window.orderBeforeSwap;
       }));
+      await page.locator('[data-sr=manageClose]').click();
+      assert.match(await page.locator('[data-slot="0"] [data-condition]').innerText(),/80%/);
+      await page.locator('[data-sr=manage]').click();
+      assert.equal(await page.locator('.sr-overlay [data-sr=manageUnit]').count(),0);
       assert.equal(await page.locator('.shop-condition.worn').getAttribute('value'),'80');
       const service = page.locator('[data-sr=service][data-arg="0"]');
       await service.click();
@@ -150,12 +155,26 @@ async function verify() {
       assert.equal(maintenance.services,1);
       assert.equal(maintenance.spend,12);
       assert(maintenance.reopened);
+      await page.locator('[data-sr=staffing]').click();
+      await page.locator('[data-sr=manageUnit][data-arg="1"]').click();
+      await page.locator('[data-sr=market][data-arg="1"]').click();
+      await page.locator('[data-sr=manageClose]').click();
+      assert(await page.evaluate(() => {
+        const run=window.__bb.game.staffRogue;
+        return run.marketer?.uid===1&&run.marketingRate>0&&run.bays.every(b=>b.unit!==1);
+      }));
+      assert.match(await page.locator('.se-roster [data-arg="1"]').innerText(), /揽客中/);
+      await page.screenshot({path:path.join(out,`${width}-marketer.png`)});
+      await page.locator('[data-sr=staffing]').click();
+      await page.locator('[data-sr=market][data-arg="0"]').click();
+      await page.locator('[data-sr=manageClose]').click();
       await page.evaluate(() => {
         const run=window.__bb.game.staffRogue;
         const employee=run.units.find(u=>u.uid===1);
         employee.stamina=90;
       });
-      await page.locator('[data-sr=manage]').click();
+      await page.locator('[data-sr=staffing]').click();
+      assert.equal(await page.locator('.sr-overlay [data-sr=expand]').count(),0);
       await page.locator('[data-sr=manageUnit][data-arg="1"]').click();
       await page.getByRole('button',{name:'休息至满体力'}).click();
       await page.locator('[data-sr=manageClose]').click();

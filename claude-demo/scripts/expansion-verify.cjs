@@ -54,6 +54,7 @@ const pressure=await p.evaluate(()=>{
 });
 assert.deepEqual(pressure,{calm:'calm',urgent:'urgent',busy:'busy'});
 await p.locator('.se-roster [data-sr=hire]').click();
+assert.equal(await p.locator('.se-roster .new-unit').count(),1);
 const before=await p.evaluate(()=>{
   const r=window.__bb.game.staffRogue;
   r.update(.05);window.__mergeCars=r.bays.map(b=>b.car);
@@ -70,6 +71,7 @@ const merge=await p.evaluate(()=>{
 });
 assert(merge.unit&&before.owned.includes(merge.unit.id)&&merge.after===before.count-2);
 assert.equal(merge.mode,'run');assert(merge.carsPreserved);
+assert.match(await p.locator('.se-roster .new-unit').innerText(),/★★/);
 assert(Math.abs(merge.water-({duck:100,rabbit:95,dog:130}[merge.unit.id]*1.65))<1e-8);
 await p.screenshot({path:path.join(out,name+'-merge.png')});
 await p.evaluate(()=>{const r=window.__bb.game.staffRogue;r.save.shopTier=1;r.begin(2);});
