@@ -30,6 +30,10 @@ async function verify() {
       assert.equal(await page.locator('[data-sr=train]').count(), 3);
       const trainDuck = page.locator('[data-sr=train][data-arg=duck]');
       assert(await trainDuck.isDisabled());
+      const radar = trainDuck.locator('../..').locator('.crew-radar');
+      assert.equal(await radar.locator('dt').count(),6);
+      assert.notEqual(await radar.locator('.current .crew-radar-area').getAttribute('style'),await radar.locator('.preview .crew-radar-area').getAttribute('style'));
+      await page.screenshot({path:path.join(out,`${width}-crew-radar.png`)});
       await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;
         run.save.coins=60;
@@ -90,6 +94,7 @@ async function verify() {
       await page.locator('[data-sr=manage]').click();
       await page.locator('[data-sr=manageUnit][data-arg="1"]').click();
       assert.match(await page.locator('.crew-active-profile').innerText(), /112%/);
+      assert.equal(await page.locator('.crew-active-profile .crew-radar .preview').count(),0);
       await page.evaluate(() => {window.orderBeforeSwap=window.__bb.game.staffRogue.bays[0].car;});
       await page.locator('[data-sr=assignUnit][data-arg="1"]').click();
       assert(await page.evaluate(() => {

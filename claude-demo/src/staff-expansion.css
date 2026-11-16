@@ -82,12 +82,32 @@
 .crew-profile h2 span{color:#516b5b;font-size:12px}
 .crew-profile header img{flex:none}
 .crew-profile header>span{white-space:nowrap}
-.crew-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}
-.crew-metrics div{padding:4px 6px;background:#edf3e8;border-radius:5px}
-.crew-metrics dt{font-size:10px;color:#4a6559}
-.crew-metrics dd{margin:0;font-size:12px;font-weight:700}
-.crew-metrics strong{color:#256f53}
 .crew-actions,.crew-assign{display:flex;gap:6px;flex-wrap:wrap}
 .crew-actions button{flex:1}
 .crew-assign button{font-size:10px;padding:4px}
 .crew-active-profile{margin:8px 0}
+
+.crew-radar{position:relative;margin:6px 0 10px;padding-top:185px}
+.crew-radar-plot{position:absolute;left:50%;top:27px;transform:translateX(-50%);width:114px;aspect-ratio:1;color:#a7bab0}
+.crew-radar-line{position:absolute;height:0;border-top:1px solid currentColor;transform-origin:left center}
+.crew-radar-layer,.crew-radar-area{position:absolute;inset:0}
+.crew-radar-area{clip-path:var(--shape);background:#26805e35}
+.crew-radar-layer.current{color:#26775a}
+.crew-radar-layer.current .crew-radar-line{border-width:2px}
+.crew-radar-layer.preview{color:#99660c}
+.crew-radar-layer.preview .crew-radar-area{background:none}
+.crew-radar-layer.preview .crew-radar-line{border-top-style:dashed}
+.crew-radar-labels{position:absolute;inset:0 0 auto;height:177px;margin:0}
+.crew-radar-labels>div{position:absolute;text-align:center;left:50%;transform:translateX(-50%);white-space:nowrap}
+.crew-radar-labels>div:nth-child(1){top:0}
+.crew-radar-labels>div:nth-child(2),.crew-radar-labels>div:nth-child(3){left:auto;right:0;transform:none;text-align:right}
+.crew-radar-labels>div:nth-child(2),.crew-radar-labels>div:nth-child(6){top:43px}
+.crew-radar-labels>div:nth-child(3),.crew-radar-labels>div:nth-child(5){top:105px}
+.crew-radar-labels>div:nth-child(4){top:143px}
+.crew-radar-labels>div:nth-child(5),.crew-radar-labels>div:nth-child(6){left:0;transform:none;text-align:left}
+.crew-radar-labels dt{font-size:11px;color:#3a6253}
+.crew-radar-labels dd{margin:1px 0 0;font-size:12px;font-weight:800}
+.crew-radar-labels strong{color:#86590e;font-size:10px}
+.crew-radar figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 8px;font-size:9px;color:#4a6559}
+.crew-radar-current::before,.crew-radar-preview::before{content:'';display:inline-block;width:9px;margin-right:3px;vertical-align:middle;border-top:2px solid #26775a}
+.crew-radar-preview::before{border-top:2px dashed #99660c}

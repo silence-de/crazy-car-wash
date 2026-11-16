@@ -7,6 +7,7 @@ import {store} from './save.js';
 import {drawGarage,garageGeometry,customerPaint,drawLobby} from './garage-art.js';
 import {Rng} from './util.js';
 import './staff-expansion.css';
+import {crewRadar} from './crew-radar.js';
 
 export class ExpandingStaffRogue extends StaffRogue {
   get tier(){return SHOP_TIERS[this.save.shopTier||0];}
@@ -65,17 +66,17 @@ export class ExpandingStaffRogue extends StaffRogue {
   unitStats(unit){
     return crewStats(unit.id,trainingLevel(this.save,unit.id),unit.stars||1);
   }
-  statTable(unit,nextTraining){
+  statChart(unit,nextTraining){
     const level=trainingLevel(this.save,unit.id),lounge=this.facilityBonus('lounge');
     const current=crewMetrics(this.unitStats(unit),lounge);
     const preview=nextTraining==null?null:crewMetrics(crewStats(unit.id,nextTraining,unit.stars||1),lounge);
-    return `<dl class="crew-metrics">${current.map(([label,value,suffix],i)=>`<div><dt>${label}</dt><dd>${value}${suffix}${preview&&preview[i][1]!==value?` <strong>→ ${preview[i][1]}${suffix}</strong>`:''}</dd></div>`).join('')}</dl>`;
+    return crewRadar(current,preview);
   }
   crewPage(){
     return `<p class="crew-intro">培训永久生效，同一角色当班招募后也享受加成。清洗指标以标准员工为 100%，作业时长按满体力计算。</p><div class="crew-profiles">${CREW.map(c=>{
       const index=this.save.team.indexOf(c.id),level=trainingLevel(this.save,c.id),cost=TRAINING_COSTS[level];
       return `<article class="crew-profile"><header>${this.avatar(c.id)}<div><h2>${c.name} <span>Lv.${level+1}</span></h2><small>${c.desc}</small></div><span>${index>=0?`${index+1}号位`:'候补'}</span></header>
-      ${this.statTable(c,cost==null?null:level+1)}
+      ${this.statChart(c,cost==null?null:level+1)}
       <div class="crew-actions">${this.button('team',c.id,index>=0?'与另一位对调':'换入一号位')}
       <button data-sr="train" data-arg="${c.id}" ${cost==null||this.save.coins<cost?'disabled':''}>${cost==null?'培训满级':`培训 ¥${cost}`}</button></div>
       ${cost!=null&&this.save.coins<cost?`<small>还差 ¥${cost-this.save.coins}</small>`:''}</article>`;
@@ -153,7 +154,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     const marketing=candidate&&!candidate.resting?this.button('market',candidate.uid,`派 ${CREW.find(c=>c.id===candidate.id).name} 招揽 · 车流 +${Math.round(rate)}%`):'<small>选择一位员工安排招揽。招揽期间离开清洗工位。</small>';
     if(candidate){
       const assignments=candidate.resting?'':`<div class="crew-assign">${this.bays.map((bay,i)=>bay.build||bay.unit===candidate.uid?'':this.button('assignUnit',i,`派至 ${i+1} 号位`)).join('')}</div>`;
-      this.overlay.querySelector('.se-units').insertAdjacentHTML('afterend',`<section class="crew-profile crew-active-profile"><b>${CREW.find(c=>c.id===candidate.id).name} ${'★'.repeat(candidate.stars)}</b>${this.statTable(candidate)}${assignments}</section>`);
+      this.overlay.querySelector('.se-units').insertAdjacentHTML('afterend',`<section class="crew-profile crew-active-profile"><b>${CREW.find(c=>c.id===candidate.id).name} ${'★'.repeat(candidate.stars)}</b>${this.statChart(candidate)}${assignments}</section>`);
     }
     this.overlay.querySelector(candidate?'.crew-active-profile':'.se-units').insertAdjacentHTML('afterend',`<div class="se-toolbar se-marketing">${this.marketingUnit?this.button('market',0,'召回招揽员工'):''}${marketing}${candidate&&!candidate.resting?this.button('rest',candidate.uid,'安排休息'):''}</div><div class="se-bays">${this.bays.map((b,i)=>this.button('upgrade',i,`${i+1}号 · ${b.build?'施工中':b.level===3?'满级':`Lv.${b.level||1} → ${(b.level||1)+1} · ¥${this.upgradeCost(b)}`}`)).join('')}</div>`);
     this.overlay.querySelector('.se-bays').insertAdjacentHTML('afterend',`<section class="shop-maintenance" aria-label="设备维护"><h3>设备维护</h3><small>磨损降低冲洗力度。保养可预约，洗完当前车辆再停机。</small>${this.bays.map((bay,i)=>{
