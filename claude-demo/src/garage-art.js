@@ -152,7 +152,42 @@ function carIcon(ctx,x,y,color){
   }
 }
 
-export function drawGarage(ctx,run,foreground){
+export function customerPaint(customer){
+  return COLORS[customer.id%COLORS.length];
+}
+
+function drawBayCar(ctx,r,b,time){
+  const sincePaid=time-(b.paidAt??-Infinity);
+  const outgoing=!b.car&&sincePaid<.42;
+  if(!b.car&&!outgoing)return;
+  const slide=b.car?Math.max(0,1-b.age/.32)**2:Math.min(1,sincePaid/.42)**2;
+  ctx.save();
+  ctx.beginPath();ctx.rect(r.left,r.top,r.right-r.left,r.bottom-r.top);ctx.clip();
+  ctx.translate(r.cx,r.cy+slide*(r.bottom-r.top)*.65);
+  ctx.scale(r.scale,r.scale);
+  if(b.car)b.car.render(ctx,time,'idle');
+  else {
+    b.model.drawBase(ctx);
+    b.model.drawOverlay?.(ctx,time,'happy');
+  }
+  ctx.restore();
+}
+
+function spray(ctx,x,y,fromX,fromY,time,tool){
+  const foam=tool==='foam';
+  const color=foam?'#fff5e8':'#a2ebff';
+  ctx.strokeStyle=color;ctx.lineWidth=1.7;
+  ctx.beginPath();ctx.moveTo(fromX,fromY);ctx.lineTo(x,y);ctx.stroke();
+  for(let j=0;j<7;j++){
+    const age=(time*3+j/7)%1,angle=j*2.4;
+    const dx=Math.cos(angle)*age*17,dy=Math.sin(angle)*age*12;
+    ctx.globalAlpha=(1-age)*.9;
+    box(ctx,x+dx,y+dy,foam?5:3,foam?5:2,color,2);
+  }
+  ctx.globalAlpha=1;
+}
+
+export function drawGarage(ctx,run){
   const {W,H}=run.game;
   const active=run.running||run.mode==='result';
   const p=PALETTES[run.save.shopTier||0];
@@ -163,7 +198,7 @@ export function drawGarage(ctx,run,foreground){
   for(const [i,r] of rects.entries()){
     if(r.right>0)bay(ctx,r,run.bays[i],p,run.time);
   }
-  foreground();
+  for(const [i,r] of rects.entries())if(r.right>0)drawBayCar(ctx,r,run.bays[i],run.time);
   for(const [i,r] of rects.entries()){
     if(r.right<0)continue;
     const b=run.bays[i];
@@ -181,11 +216,7 @@ export function drawGarage(ctx,run,foreground){
       box(ctx,x-2,y+15,29,12,'#23252a65',6);
       box(ctx,x+2,y+15,22,11,p.steel,5);
       if(image.complete&&image.naturalWidth)ctx.drawImage(image,x,y,26,26);
-      if(b.car&&b.change<=0){
-        ctx.strokeStyle=b.worker.tool==='foam'?'#fff3e9':'#93eaff';
-        ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+13,y+19);
-        ctx.lineTo(nozzleX,nozzleY);ctx.stroke();
-      }
+      if(b.car&&b.age>=.32&&b.change<=0)spray(ctx,nozzleX,nozzleY,x+13,y+19,run.time,b.worker.tool);
     }
     if(b.reliefAt!=null&&run.time-b.reliefAt<2){
       label(ctx,b.worker?'替班接手':'等待替班',r.cx-25,r.cy+21,11,'#ffdc8d');
@@ -203,6 +234,12 @@ export function drawGarage(ctx,run,foreground){
       }
       label(ctx,`+¥${20+run.index*5}`,r.cx-19,r.cy-age*26,17,'#ffe074');
       ctx.globalAlpha=1;
+    }
+  }
+  if(run.pointer){
+    const {x,y,bay}=run.pointer,r=rects[bay];
+    if(r&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){
+      spray(ctx,x,y,x+22,y+23,run.time,run.playerWasher.tool);
     }
   }
   const {level,next}=run.queuePressure();
@@ -225,7 +262,7 @@ export function drawGarage(ctx,run,foreground){
     }
     if(c.id===run.selected)box(ctx,x-12,y-15,24,42,'#5e7887',4);
     const age=run.time-c.entered;
-    carIcon(ctx,x,y+Math.max(0,1-age*4)*5,COLORS[c.id%COLORS.length]);
+    carIcon(ctx,x,y+Math.max(0,1-age*4)*5,customerPaint(c));
     const color=next&&c.wait<=4?'#ff8f78':next&&c.wait<=8?'#ffcf68':'#93e6b9';
     box(ctx,x-12,y+17,24,3,'#101f2b',1);
     box(ctx,x-12,y+17,24*Math.min(1,c.wait/c.patience),3,color,1);
@@ -234,7 +271,7 @@ export function drawGarage(ctx,run,foreground){
   for(const departure of run.departures.slice(-1)){
     const age=run.time-departure.time;
     ctx.globalAlpha=Math.min(1,2.2-age);
-    carIcon(ctx,W-18+age*28,road+31,'#ed8e7b');
+    carIcon(ctx,W-18+age*28,road+31,customerPaint(departure.customer));
     if(!activeWarning)label(ctx,'等太久，离开了',W-94,road+11,10,'#ff9a85');
     ctx.globalAlpha=1;
   }

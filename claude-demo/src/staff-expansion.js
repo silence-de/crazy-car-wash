@@ -2,7 +2,7 @@ import {StaffRogue,Colleague,CREW} from './staff-rogue.js';
 import {BAY_EXTENSION,SHOP_TIERS,starTargets,HIRE_COST,mergeCandidates,mergeUnits} from './expansion-rules.js';
 import {sound} from './audio.js';
 import {store} from './save.js';
-import {drawGarage,garageGeometry} from './garage-art.js';
+import {drawGarage,garageGeometry,customerPaint} from './garage-art.js';
 import {Rng} from './util.js';
 import './staff-expansion.css';
 
@@ -35,6 +35,8 @@ export class ExpandingStaffRogue extends StaffRogue {
   }
   begin(index){
     this.simulationScale=.55;this.units=null;this.lastSlots='';this.buttonsKey='';super.begin(index);this.mission={...this.mission,duration:180+index*30,goal:22+index*8,gap:6};
+    this.playerWasher=new Colleague({id:'player',tools:['water','foam','scraper']},this);
+    this.root.querySelector('.sr-controls>small').textContent='拖动车身亲自支援 · 无人上岗时也能洗';
     this.shiftStats={peakQueue:0,reliefs:0,unstaffedSeconds:0};
     this.queueAlertAt=-Infinity;this.staffMessage='选三位同星员工可合成';this.managementUnit=null;
     this.marketingUnit=null;this.departures=[];this.impatient=0;this.bank=90;this.queueCapacity=8;this.page=0;this.unitSerial=2;this.mergeSelection=[];
@@ -193,6 +195,13 @@ export class ExpandingStaffRogue extends StaffRogue {
       this.shiftStats.reliefs+=swaps.filter(b=>b.worker).length;
     }
   }
+  carPaint(customer){return customerPaint(customer);}
+  nextCustomerIndex(){
+    const selected=this.queue.findIndex(c=>c.id===this.selected);
+    if(selected>=0)return selected;
+    const urgent=this.queue.reduce((index,c,i)=>c.wait<=4&&(index<0||c.wait<this.queue[index].wait)?i:index,-1);
+    return Math.max(0,urgent);
+  }
   queuePressure(){
     if(!this.queue.length||this.bays.some(b=>b.worker&&!b.car&&!b.build&&b.turn<=.25)){
       return {level:'calm',next:null};
@@ -223,7 +232,26 @@ export class ExpandingStaffRogue extends StaffRogue {
       sound.clockTick(true);
     }
   }
-  support(b,dt){if(b.worker)super.support(b,dt);}
+  down(x,y){
+    const index=this.rects().findIndex(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);
+    if(index>=0&&this.bays[index].age<.32)return;
+    super.down(x,y);
+  }
+  support(b,dt){
+    if(b.age<.32)return;
+    const p=this.pointer,r=this.rects()[p.bay],washer=this.playerWasher;
+    if(p.x<r.left||p.x>r.right||p.y<r.top||p.y>r.bottom){
+      p.px=p.x;p.py=p.y;return;
+    }
+    washer.x=(p.x-r.cx)/r.scale;washer.y=(p.y-r.cy)/r.scale;
+    washer.px=(Math.max(r.left,Math.min(r.right,p.px))-r.cx)/r.scale;
+    washer.py=(Math.max(r.top,Math.min(r.bottom,p.py))-r.cy)/r.scale;
+    washer.stationLevel=b.level||1;washer.equipmentWear=b.wear||0;
+    const before=b.car.progress();
+    washer.wash(b.car,this.simulationScale,dt);
+    p.px=p.x;p.py=p.y;
+    if(b.car.progress()>before)this.energy=Math.min(1,this.energy+dt*.015);
+  }
   finish(){
     const gross=this.income, target=starTargets(this.index);
     const rate=this.served/Math.max(1,this.served+this.lost+this.queue.length+this.bays.filter(b=>b.car).length);
@@ -255,10 +283,7 @@ export class ExpandingStaffRogue extends StaffRogue {
   }
   rects(){return garageGeometry(this.game,this.bays||[],this.page||0).rects;}
   render(ctx){
-    drawGarage(ctx,this,()=>{
-      this.garageLayer=true;
-      try{super.render(ctx);}finally{this.garageLayer=false;}
-    });
+    drawGarage(ctx,this);
   }
   unitStatus(u){
     if(u.resting)return '休息';
@@ -301,7 +326,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     const key=`${this.bays.length}:${this.page}`;
     if(this.lastSlots!==key){this.lastSlots=key;this.root.querySelector('.sr-stations').innerHTML=this.bays.map((b,i)=>`<div class="sr-station" data-slot="${i}"><b data-worker="${i}"></b><small data-work="${i}"></small><div class="sr-meter"><i data-progress="${i}"></i></div></div>`).join('');}
     this.root.querySelector('.sr-hud').innerHTML=`<div><small>第 ${this.index+1} 关 · ${this.mission.name}</small>${this.button('pause','','Ⅱ','sr-pause')}</div><h2>${this.served}/${this.mission.goal} 单 <span>${Math.max(0,Math.ceil(this.mission.duration-this.time))}s</span></h2><p>当班 ¥${this.bank} · 工位 ${this.bays.length}/${this.tier.cap} · 流失 ${this.lost}</p><p>营业额 ¥${this.income} / ¥${starTargets(this.index).gross} · 接单率 ${Math.floor(this.served/Math.max(1,this.served+this.lost)*100)}%</p><small>${this.time>=this.mission.duration?'入口关闭 · 处理剩余车辆':!this.wave?`车队 ${Math.max(0,Math.ceil(this.mission.duration*.55-this.time))} 秒后到店`:'车队已到 · 留意排队'} · 车流 +${Math.round(this.marketingRate*100)}% · 离队 ${this.impatient} · 休息 ${this.units.filter(u=>u.resting).length}</small>`;
-    const rects=this.rects();this.bays.forEach((b,i)=>{const el=this.root.querySelector(`[data-slot="${i}"]`),r=rects[i];el.hidden=r.right<0;el.style.cssText=`left:${r.left}px;top:${r.top-47}px;width:${r.right-r.left}px`;el.querySelector('[data-worker]').textContent=`${i+1}号 Lv.${b.level||1} · ${b.worker?b.worker.def.name+' '+ '★'.repeat(b.worker.stars||1):'空岗 · 请招聘'}`;el.querySelector('[data-work]').textContent=b.build?`装修 ${Math.ceil(b.build)}s`:b.change>0?'替班交接中…':b.car?`${b.worker?{water:'冲洗',foam:'软化',scraper:'刮除'}[b.worker.tool]||'清洗':'等待员工'} ${Math.floor(b.car.progress()*100)}%`:'准备接车';const stamina=this.units.find(u=>u.uid===b.unit)?.stamina??100;el.querySelector('[data-work]').textContent+=b.worker?` · ⚡${Math.floor(stamina)}%`:'';if((b.wear||0)>=.3)el.querySelector('[data-work]').textContent+=' · 待保养';el.querySelector('[data-progress]').style.width=`${b.car?b.car.progress()*100:0}%`;});
+    const rects=this.rects();this.bays.forEach((b,i)=>{const el=this.root.querySelector(`[data-slot="${i}"]`),r=rects[i];el.hidden=r.right<0;el.style.cssText=`left:${r.left}px;top:${r.top-47}px;width:${r.right-r.left}px`;el.querySelector('[data-worker]').textContent=`${i+1}号 Lv.${b.level||1} · ${b.worker?b.worker.def.name+' '+ '★'.repeat(b.worker.stars||1):'空岗 · 请招聘'}`;el.querySelector('[data-work]').textContent=b.build?`装修 ${Math.ceil(b.build)}s`:b.change>0?'替班交接中…':b.car?`${b.worker?{water:'冲洗',foam:'软化',scraper:'刮除'}[b.worker.tool]||'清洗':'空岗 · 可手洗'} ${Math.floor(b.car.progress()*100)}%`:'准备接车';const stamina=this.units.find(u=>u.uid===b.unit)?.stamina??100;el.querySelector('[data-work]').textContent+=b.worker?` · ⚡${Math.floor(stamina)}%`:'';if((b.wear||0)>=.3)el.querySelector('[data-work]').textContent+=' · 待保养';el.querySelector('[data-progress]').style.width=`${b.car?b.car.progress()*100:0}%`;});
     const queue=this.root.querySelector('.sr-queue');
     queue.style.top=`${garageGeometry(this.game,this.bays,this.page).road+13}px`;
     const queueKey=this.queue.map(c=>c.id).join(',');

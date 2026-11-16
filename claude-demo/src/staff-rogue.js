@@ -96,7 +96,9 @@ export class StaffRogue {
     if(this.queue.length<(this.queueCapacity||4))this.arrive();
     else this.lost++;
   }
-  seat(b,c){b.customer=c;b.model=buildCar(c.type,{paint:'#67C2EE'});b.car=new WashCar(b.model,c.plan,c.seed,1);b.age=0;b.tail=0;b.carScale=this.rects()[this.bays.indexOf(b)].scale;b.worker.car=null;
+  carPaint(){return '#67C2EE';}
+  nextCustomerIndex(){return Math.max(0,this.queue.findIndex(c=>c.id===this.selected));}
+  seat(b,c){b.customer=c;b.model=buildCar(c.type,{paint:this.carPaint(c)});b.car=new WashCar(b.model,c.plan,c.seed,1);b.age=0;b.tail=0;b.carScale=this.rects()[this.bays.indexOf(b)].scale;b.worker.car=null;
     const keep=1-Math.min(.3,.15*(this.cards.prewash||0));for(const i of b.car.g.cells){b.car.mud.set(i,b.car.mud.amt[i]*keep);b.car.film.set(i,b.car.film.amt[i]*keep);}b.car.mud.markAll();b.car.film.markAll();if(this.cards.turnover)b.worker.boost=3;
   }
   update(dt){if(!this.running||this.mode!=='run')return;this.time+=dt;
@@ -104,7 +106,7 @@ export class StaffRogue {
     for(let i=this.queue.length-1;i>=0;i--)if((this.queue[i].wait-=dt)<=0){this.leave(this.queue.splice(i,1)[0]);}
     for(const [i,b]of this.bays.entries()){
       b.change=Math.max(0,b.change-dt);b.turn=Math.max(0,b.turn-dt);
-      if(!b.car&&b.worker&&b.turn<=0&&this.queue.length){let q=this.queue.findIndex(c=>c.id===this.selected);if(q<0)q=0;const c=this.queue.splice(q,1)[0];if(c.id===this.selected)this.selected=0;this.seat(b,c);}
+      if(!b.car&&b.worker&&b.turn<=0&&this.queue.length){const c=this.queue.splice(this.nextCustomerIndex(),1)[0];if(c.id===this.selected)this.selected=0;this.seat(b,c);}
       if(!b.car)continue;b.carScale=this.simulationScale||this.rects()[i].scale;b.age+=dt;
       if(b.change<=0&&b.worker){b.worker.stationLevel=b.level||1;b.worker.equipmentWear=b.wear||0;b.worker.update(b,dt,this.time);}
       if(this.pointer?.bay===i)this.support(b,dt);
@@ -113,6 +115,7 @@ export class StaffRogue {
       if(b.car.isComplete()){
         b.wear=Math.min(.36,(b.wear||0)+.028);b.paidAt=this.time;sound.coinTick();this.served++;this.income+=20+(this.index*5);this.energy=Math.min(1,this.energy+.2);
         if(b.worker?.def.id==='duck'||this.cards.handoff)for(const other of this.bays)if(other!==b&&other.worker)other.worker.boost=6;
+        if(this.pointer?.bay===i)this.pointer=null;
         b.car.dispose();b.car=null;b.turn=this.cards.turnover ? .3 : 1.8;
         if(this.served%2===0&&this.pickN<6&&this.time<this.mission.duration-8){this.pickN++;this.offer();break;}
       }
