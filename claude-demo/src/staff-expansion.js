@@ -480,26 +480,37 @@ export class ExpandingStaffRogue extends StaffRogue {
     this.save.bestStars||={};
     this.save.bestStars[this.index]=Math.max(stars,this.save.bestStars[this.index]||0);
     this.income=Math.floor(gross*.3);
-    super.finish();
-    this.overlay.querySelector('p').insertAdjacentHTML('afterend',`<p class="se-rating">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p>营业额 ¥${gross} / ¥${target.gross} · 接单率 ${Math.floor(rate*100)}% / 82% · 等不及离开 ${this.impatient} 辆</p><p>¥${this.income} 存入店铺 · 本班建成 ${this.bays.filter(b=>!b.build).length} 个工位</p>`);
-    this.shiftDebrief(gross,target);
+    super.finish(this.resultCard(stars,gross,rate,target));
   }
-  shiftDebrief(gross,target){
-    const {peakQueue,reliefs,unstaffedSeconds}=this.shiftStats;
-    const waiting=Math.round(unstaffedSeconds);
-    const capacityLoss=this.lost-this.impatient;
-    let advice='下一班可以换一种员工组合，试试不同的开店节奏。';
-    if(waiting>=5)advice='工位有车却没人洗。可以先招一位候补，或趁车流少时安排员工休息。';
-    else if(this.lost>0)advice='有客人没等到工位。可以在车队到店前扩建、保养设备，或在店里建咖啡角。';
-    else if(gross<target.gross)advice='车基本接住了。可以派候补员工招揽顾客，提高营业额。';
-    const next=SHOP_TIERS[(this.save.shopTier||0)+1];
-    const growth=next&&this.save.cleared>=next.clears
-      ? this.save.coins>=next.cost
-        ? `回店可以装修为「${next.name}」，单局最多 ${next.cap} 个工位。`
-        : `再存 ¥${next.cost-this.save.coins} 可装修店铺，单局上限升到 ${next.cap} 个工位。`
-      : '回店可以用店铺资金培训员工、升级水枪或建设咖啡角。';
-    this.overlay.querySelector('.sr-panel>button').insertAdjacentHTML('beforebegin',
-      `<div class="se-debrief"><b>这一班怎么运转</b><p>峰值排队 ${peakQueue} 辆 · 候补接手 ${reliefs} 次 · 有车空岗 ${waiting} 秒 · 队满未入场 ${capacityLoss} 辆</p><p>保养完成 ${this.shiftStats.services} 次 · 当班维护支出 ¥${this.shiftStats.serviceSpend}</p><p>${advice}</p><p>${growth}</p></div>`);
+  resultCard(stars,gross,rate,target){
+    const metrics=[
+      {label:'完成订单',value:this.served,goal:target.orders,format:n=>`${n} 单`},
+      {label:'营业额',value:gross,goal:target.gross,format:n=>`¥${n}`},
+      {label:'接单率',value:Math.floor(rate*100),goal:Math.round(target.retention*100),format:n=>`${n}%`},
+    ];
+    const {peakQueue,reliefs,unstaffedSeconds,services,serviceSpend}=this.shiftStats;
+    const details=[
+      ['排队峰值',`${peakQueue} 辆`],['等不及离开',`${this.impatient} 辆`],
+      ['入口满位',`${this.lost-this.impatient} 辆`],['替班接手',`${reliefs} 次`],
+      ['有车空岗',`${Math.round(unstaffedSeconds)} 秒`],['可用工位',`${this.bays.filter(b=>!b.build).length} 个`],
+      ['保养完成',`${services} 次`],['维护支出',`¥${serviceSpend}`],
+    ];
+    return `<section class="se-result">
+      <header class="se-result-head"><small>${this.mission.name}</small><h2>${stars?'营业完成':'未达目标'}</h2>
+        <div class="se-result-stars" role="img" aria-label="${stars} 星，共 3 星">${[1,2,3].map(rank=>`<span class="${rank<=stars?'earned':''}" aria-hidden="true">${rank<=stars?'★':'☆'}</span>`).join('')}</div>
+      </header>
+      <div class="se-result-metrics">${metrics.map(({label,value,goal,format})=>`<div class="se-result-metric ${value>=goal?'reached':''}">
+        <div><b>${label}</b><strong>${format(value)}</strong></div>
+        <progress aria-label="${label}目标进度" max="${goal}" value="${Math.min(value,goal)}"></progress>
+        <small><span>目标 ${format(goal)}</span>${value>=goal?'<span>✓ 达标</span>':''}</small>
+      </div>`).join('')}</div>
+      <div class="se-result-summary">
+        <div><small>存入店铺</small><b>+¥${this.income}</b></div>
+        <div><small>流失订单</small><b>${this.lost} 单</b></div>
+      </div>
+      <details><summary>营业明细</summary><dl>${details.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></details>
+      ${this.button('home','','返回店铺','primary')}
+    </section>`;
   }
   rects(){return garageGeometry(this.game,this.bays||[],this.page||0).rects;}
   render(ctx){
