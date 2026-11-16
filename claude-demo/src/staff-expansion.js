@@ -467,7 +467,19 @@ export class ExpandingStaffRogue extends StaffRogue {
     const before=b.car.progress();
     washer.wash(b.car,this.simulationScale,dt);
     p.px=p.x;p.py=p.y;
-    if(b.car.progress()>before)this.energy=Math.min(1,this.energy+dt*.015);
+    const after=b.car.progress(), delta=after-before;
+    if(delta<=0)return;
+    this.energy=Math.min(1,this.energy+dt*.015);
+    const step=Math.min(3,Math.floor(after*4));
+    const milestone=step>Math.floor(before*4)?step*25:0;
+    if(milestone){
+      b.cleanMilestone={order:b.customer.id,at:this.time,value:milestone};
+      sound.ding(step-1);
+    }
+    if(!b.cleanImpact||this.time-b.cleanImpact.at>=.075){
+      b.cleanImpact={order:b.customer.id,at:this.time,x:washer.x,y:washer.y,tool:washer.tool};
+      if(!milestone&&washer.tool==='water')sound.jetHit(Math.min(1,delta*55));
+    }
   }
   finish(){
     const gross=this.income, target=starTargets(this.index);
@@ -579,14 +591,17 @@ export class ExpandingStaffRogue extends StaffRogue {
     label.dataset.phase=phase;
     const stamina=this.units.find(u=>u.uid===bay.unit)?.stamina??100;
     const condition=wear>=MAINTENANCE.due&&operational?` · 设备 ${100-Math.round(wear*100)}%`:'';
-    label.querySelector('[data-work]').textContent=status+(bay.car?` ${Math.floor(progress*100)}%`:'')+(bay.worker?` · ⚡${Math.floor(stamina)}%`:'')+condition;
+        label.querySelector('[data-work]').textContent=status+condition;
+    label.querySelector('[data-stamina]').textContent=bay.worker?`⚡${Math.floor(stamina)}%`:'';
+    label.querySelector('[data-percent]').textContent=bay.car?`${Math.floor(progress*100)}%`:'';
+    label.classList.toggle('manual-focus',this.pointer?.bay===index);
     label.querySelector('[data-progress]').style.width=`${progress*100}%`;
   }
   paintHud(){
     if(!this.units){super.paintHud();return;}if(!this.running)return;
     this.paintRoster();
     const key=`${this.bays.length}:${this.page}`;
-    if(this.lastSlots!==key){this.lastSlots=key;this.root.querySelector('.sr-stations').innerHTML=this.bays.map((b,i)=>`<div class="sr-station" data-slot="${i}"><b data-worker="${i}"></b><small data-work="${i}"></small><div class="sr-meter"><i data-progress="${i}"></i></div></div>`).join('');}
+    if(this.lastSlots!==key){this.lastSlots=key;this.root.querySelector('.sr-stations').innerHTML=this.bays.map((b,i)=>`<div class="sr-station" data-slot="${i}"><div class="bay-title"><b data-worker="${i}"></b><small data-stamina></small></div><div class="bay-readout"><small data-work="${i}"></small><small data-percent></small></div><div class="sr-meter"><i data-progress="${i}"></i></div></div>`).join('');}
     const hud=this.root.querySelector('.sr-hud');
     hud.classList.add('se-compact-hud');
     const remaining=Math.max(0,Math.ceil(this.mission.duration-this.time));
@@ -611,7 +626,7 @@ export class ExpandingStaffRogue extends StaffRogue {
       button.setAttribute('aria-label',label);
       button.setAttribute('aria-pressed',String(this.queue[i].id===this.selected));
     });
-    const buttons=this.root.querySelector('.sr-buttons');const buttonsKey=`${this.bank}:${this.armed}:${Math.floor(this.energy*100)}`;if(this.buttonsKey!==buttonsKey){this.buttonsKey=buttonsKey;buttons.innerHTML=this.button('manage','',`工位 / 排班 ¥${this.bank}`)+this.button('skill','',this.armed?'点车身释放':`⚡${Math.floor(this.energy*100)}%`,this.armed?'chosen':'');}
+    const buttons=this.root.querySelector('.sr-buttons');const buttonsKey=`${this.bank}:${this.armed}:${Math.floor(this.energy*100)}`;if(this.buttonsKey!==buttonsKey){this.buttonsKey=buttonsKey;buttons.innerHTML=this.button('manage','',`工位 / 排班 ¥${this.bank}`)+this.button('skill','',this.armed?'点车强冲':this.energy>=1?'⚡ 强冲就绪':`⚡ 强冲 ${Math.floor(this.energy*100)}%`,this.armed?'chosen':'');}
     const pages=this.root.querySelector('.sr-cards');
     const pageKey=`${this.bays.length}:${this.page}:${this.pickN}`;
     if(pages.dataset.key!==pageKey){

@@ -207,3 +207,17 @@
 .sr-card .boost-info{margin:0}
 .boost-info small{font-size:10px;line-height:1.25}
 .boost-picker strong{color:#236a51;font-size:11px;background:#e2efdd;border-radius:6px;padding:4px;text-align:center}
+
+.sr-stations [data-slot] .bay-title,.sr-stations [data-slot] .bay-readout{display:flex;justify-content:space-between;align-items:center;gap:3px}
+.bay-title b{min-width:0}
+.bay-title [data-stamina],.bay-readout [data-percent]{flex:none;color:#d4efd8;font-size:9px;font-variant-numeric:tabular-nums}
+.bay-readout [data-percent]{color:#fff0b5;font-weight:800}
+.sr-stations [data-slot].manual-focus{box-shadow:0 0 0 1px #6ae0fa,0 2px #392d2b57}
+.bay-title b,.sr .bay-title small,.sr .bay-readout small{line-height:13px}
+.bay-readout [data-work]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr .bay-title small,.sr .bay-readout small{margin:0}
+.bay-title b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr .bay-readout [data-work]{color:#c6dfde}
+.sr-stations [data-slot][data-phase=arrival] [data-work],
+.sr-stations [data-slot][data-phase=exit] [data-work]{color:#ffe18f}
+.sr-stations [data-slot].device-critical [data-work]{color:#ffd3bb}

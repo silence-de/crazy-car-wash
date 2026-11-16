@@ -10,6 +10,23 @@ const {chromium}=require('../../node_modules/playwright-core');const fs=require(
   return {both,foam:tools.has('foam'),progress:cars.every(car=>car.progress()>0)};
 });
 assert.deepEqual(opening,{both:true,foam:true,progress:true});
+const impact=await p.evaluate(()=>{
+  const run=window.__bb.game.staffRogue;
+  run.begin(0);
+  for(let j=0;j<10;j++)run.update(.05);
+  const bay=run.bays[0], rect=run.rects()[0];
+  bay.worker=null;
+  run.down(rect.cx,rect.cy);
+  const before=bay.car.progress();
+  for(let j=0;j<8;j++)run.update(.05);
+  const card=run.root.querySelector('[data-slot="0"]');
+  return {
+    progress:bay.car.progress()>before,impact:!!bay.cleanImpact,focus:card.classList.contains('manual-focus'),
+    fits:card.querySelector('.sr-meter').getBoundingClientRect().bottom<=card.getBoundingClientRect().bottom,
+  };
+});
+assert.deepEqual(impact,{progress:true,impact:true,focus:true,fits:true});
+await p.screenshot({path:path.join(out,name+'-wash-polish.png')});
 const cardPool=await p.evaluate(()=>{
   const run=window.__bb.game.staffRogue;
   run.begin(0);
