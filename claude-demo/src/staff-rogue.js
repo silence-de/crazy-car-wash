@@ -9,9 +9,9 @@ import { Rng } from './util.js';
 import { sound } from './audio.js';
 
 export const CREW = [
-  {id:'duck',name:'小黄',species:'duck',color:'#FFD95A',desc:'街坊熟面孔 · 招揽来车最多，洗完车会给伙伴加速',tools:['water','foam','scraper']},
-  {id:'rabbit',name:'棉棉',species:'rabbit',color:'#F7F2EC',desc:'泡沫专家 · 软化更快，泡沫覆盖更广',tools:['water','foam','scraper']},
-  {id:'dog',name:'阿旺',species:'dog',color:'#E3A35F',desc:'强冲专家 · 冲洗更快，准备工序较慢',tools:['water','foam','scraper']},
+  {id:'duck',name:'小黄',species:'duck',color:'#FFD95A',desc:'擅长揽客 · 洗完车给同事加速',tools:['water','foam','scraper']},
+  {id:'rabbit',name:'棉棉',species:'rabbit',color:'#F7F2EC',desc:'擅长泡沫 · 覆盖更广',tools:['water','foam','scraper']},
+  {id:'dog',name:'阿旺',species:'dog',color:'#E3A35F',desc:'擅长冲洗和刮厚泥',tools:['water','foam','scraper']},
 ];
 export const SHIFTS = [
   {name:'街角开业日',person:'阿橘',story:'先让街坊记住这家店。小车为主，试试两位员工怎么配合。',duration:75,gap:9,goal:7,mud:.5,award:'修好店铺招牌',seed:9101},

@@ -30,6 +30,13 @@ async function verify() {
       await openPage('lobby');
       await openPage('crew');
       assert.equal(await page.locator('[data-sr=train]').count(), 3);
+      await page.getByRole('button',{name:'换到2号工位'}).first().click();
+      assert.deepEqual(await page.evaluate(()=>window.__bb.game.staffRogue.save.team),['rabbit','duck']);
+      await page.locator('[data-sr=team][data-arg="dog:1"]').click();
+      assert.deepEqual(await page.evaluate(()=>window.__bb.game.staffRogue.save.team),['rabbit','dog']);
+      await page.locator('[data-sr=team][data-arg="duck:0"]').click();
+      await page.locator('[data-sr=team][data-arg="rabbit:1"]').click();
+      assert.deepEqual(await page.evaluate(()=>window.__bb.game.staffRogue.save.team),['duck','rabbit']);
       const trainDuck = page.locator('[data-sr=train][data-arg=duck]');
       assert(await trainDuck.isDisabled());
       const radar = trainDuck.locator('../..').locator('.crew-radar');
@@ -139,6 +146,25 @@ async function verify() {
       assert.equal(maintenance.services,1);
       assert.equal(maintenance.spend,12);
       assert(maintenance.reopened);
+      await page.evaluate(() => {
+        const run=window.__bb.game.staffRogue;
+        const employee=run.units.find(u=>u.uid===1);
+        employee.stamina=90;
+      });
+      await page.locator('[data-sr=manage]').click();
+      await page.locator('[data-sr=manageUnit][data-arg="1"]').click();
+      await page.getByRole('button',{name:'休息至满体力'}).click();
+      await page.locator('[data-sr=manageClose]').click();
+      assert(await page.evaluate(() => {
+        const run=window.__bb.game.staffRogue, employee=run.units.find(u=>u.uid===1);
+        run.update(.05);
+        if(!employee.resting||employee.restUntil!==100||run.bays.some(b=>b.unit===1))return false;
+        for(let i=0;i<40&&employee.resting;i++){
+          if(run.mode==='pick')run.action('pick',run.offers[0]);
+          run.update(.05);
+        }
+        return !employee.resting&&run.bays.some(b=>b.unit===1);
+      }));
       assert.deepEqual(errors,[]);
       console.log(width, facilities, maintenance);
       await page.close();

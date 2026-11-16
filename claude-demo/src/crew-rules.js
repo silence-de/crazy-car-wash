@@ -30,10 +30,10 @@ export function crewStats(id,training=0,stars=1){
 export function crewMetrics(stats,lounge=0){
   return [
     ['冲洗力度',Math.round(stats.water),'%'],
-    ['泡沫软化',Math.round(stats.foam),'%'],
-    ['刮除效率',Math.round(stats.scrape),'%'],
-    ['招揽车流',Math.round(stats.marketing),'%'],
-    ['连续作业',Math.round(100/stats.drain),'秒'],
-    ['休息至返岗',Number((RETURN_STAMINA/(stats.recovery*(1+lounge/100))).toFixed(1)),'秒'],
+    ['打泡沫',Math.round(stats.foam),'%'],
+    ['刮厚泥',Math.round(stats.scrape),'%'],
+    ['揽客加成',Math.round(stats.marketing),'%'],
+    ['满体力可洗',Math.round(100/stats.drain),'秒'],
+    ['耗尽后休息',Number((RETURN_STAMINA/(stats.recovery*(1+lounge/100))).toFixed(1)),'秒'],
   ];
 }
