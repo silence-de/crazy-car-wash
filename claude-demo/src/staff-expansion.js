@@ -4,10 +4,12 @@ import {StaffRogue,Colleague,CREW,SHIFTS} from './staff-rogue.js';
 import {BAY_EXTENSION,SHOP_TIERS,starTargets,HIRE_COST,mergeCandidates,mergeUnits} from './expansion-rules.js';
 import {sound} from './audio.js';
 import {store} from './save.js';
-import {drawGarage,garageGeometry,customerPaint,drawLobby} from './garage-art.js';
+import {drawGarage,garageGeometry,customerPaint,drawLobby,drawLevelMap} from './garage-art.js';
 import {Rng} from './util.js';
 import './staff-expansion.css';
 import {crewRadar} from './crew-radar.js';
+
+const LEVEL_STOPS = [[27,77],[72,48],[36,20]];
 
 export class ExpandingStaffRogue extends StaffRogue {
   get tier(){return SHOP_TIERS[this.save.shopTier||0];}
@@ -27,8 +29,9 @@ export class ExpandingStaffRogue extends StaffRogue {
     const titles={shop:'店铺升级',crew:'员工安排',levels:'社区关卡'};
     if(page!=='lobby'){
       const content=page==='shop'?this.shopPage():page==='crew'?this.crewPage():this.levelsPage();
-      this.root.innerHTML=`<div class="sr-scroll lobby-sub"><header>${this.button('homePage','lobby','‹ 返回大厅')}<span>店铺资金 ¥${this.save.coins}</span></header><h1>${titles[page]}</h1>${content}</div>`;
+      this.root.innerHTML=`<div class="sr-scroll lobby-sub"><header>${this.button('homePage','lobby','‹ 返回大厅')}${page==='levels'?'':`<span>店铺资金 ¥${this.save.coins}</span>`}</header><h1>${titles[page]}</h1>${content}</div>`;
       if(page==='shop')this.setShopButtonStates();
+      if(page==='levels')drawLevelMap(this.root.querySelector('.level-map canvas'),LEVEL_STOPS);
       return;
     }
     const index=Math.min(this.save.cleared,SHIFTS.length-1);
@@ -44,8 +47,8 @@ export class ExpandingStaffRogue extends StaffRogue {
       </section>
       <section class="lobby-shift">
         <div class="lobby-shift-label"><small>${done?'主线已通关 · 重温营业':`下一关 · 第 ${index+1} 关`}</small>${done?`<span aria-label="最佳 ${stars} 星">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`:''}</div>
-        <h2>${mission.name}</h2><p>${mission.story}</p>
-        <small>${180+index*30} 秒 · 完成 ${target.orders} 单过关</small>
+        <h2>${mission.name}</h2>
+        <small>${180+index*30} 秒 · ${target.orders} 单</small>
         ${this.button('begin',index,done?'重玩这一班':'开始营业','primary')}
       </section>
       <nav class="lobby-nav" aria-label="营业大厅导航">
@@ -57,11 +60,21 @@ export class ExpandingStaffRogue extends StaffRogue {
     drawLobby(this.root.querySelector('canvas'),tier,this.save.team,this.facilityBonus('cafe')>0);
   }
   levelsPage(){
-    return SHIFTS.map((mission,index)=>{
-      const target=starTargets(index),stars=this.save.bestStars?.[index]||0;
-      const status=index>this.save.cleared?'未解锁':index<this.save.cleared?`已通关 · ${'★'.repeat(stars)}${'☆'.repeat(3-stars)}`:'可挑战';
-      return `<article class="sr-mission"><small>第 ${index+1} 关 · ${status}</small><h3>${mission.name}</h3><p>${mission.story}</p><small>${180+index*30} 秒 · ${target.orders} 单过关 · 三星营业额 ¥${target.gross}、接单率 82%</small>${this.button('begin',index,index>this.save.cleared?'完成前一关后开放':index<this.save.cleared?'再营业一次':'开始营业','primary')}</article>`;
+    const cleared=this.save.cleared;
+    const next=Math.min(cleared,SHIFTS.length-1);
+    const stops=SHIFTS.map((mission,index)=>{
+      const [x,y]=LEVEL_STOPS[index];
+      const locked=index>cleared, stars=this.save.bestStars?.[index]||0;
+      const state=locked?'未解锁':index<cleared?`已通关，${stars} 星`:'可挑战';
+      return `<div class="level-stop ${index===next?'level-next':''}" style="--stop-x:${x}%;--stop-y:${y}%">
+        <button data-sr="begin" data-arg="${index}" aria-label="第 ${index+1} 关 ${mission.name}，${state}" ${locked?'disabled':''}>
+          ${locked?'<i class="level-lock" aria-hidden="true"></i>':index+1}
+        </button>
+        <small>${mission.name}</small>
+        ${index<cleared?`<span class="level-stars" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`:''}
+      </div>`;
     }).join('');
+    return `<section class="level-map" aria-label="关卡路线"><canvas width="600" height="690" aria-hidden="true"></canvas>${stops}</section>`;
   }
   unitStats(unit){
     return crewStats(unit.id,trainingLevel(this.save,unit.id),unit.stars||1);

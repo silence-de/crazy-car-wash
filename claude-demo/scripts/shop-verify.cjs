@@ -24,7 +24,9 @@ async function verify() {
       assert.equal(await facility('pump').count(), 0);
       await page.screenshot({path:path.join(out,`${width}-lobby.png`)});
       await openPage('levels');
-      assert.equal(await page.locator('[data-sr=begin]:disabled').count(), 2);
+      assert.equal(await page.locator('.level-map [data-sr=begin]:disabled .level-lock').count(), 2);
+      assert.equal(await page.locator('.level-next [data-sr=begin]').getAttribute('data-arg'),'0');
+      await page.screenshot({path:path.join(out,`${width}-level-map.png`)});
       await openPage('lobby');
       await openPage('crew');
       assert.equal(await page.locator('[data-sr=train]').count(), 3);
@@ -57,6 +59,7 @@ async function verify() {
       await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;
         run.save.cleared = 2;
+        run.save.bestStars = {0:3,1:2};
         run.showHomePage('shop');
       });
       await page.locator('[data-sr=renovate]').click();
@@ -82,6 +85,9 @@ async function verify() {
       await page.screenshot({path:path.join(out,`${width}-facilities.png`)});
       await openPage('lobby');
       await openPage('levels');
+      assert.equal(await page.locator('.level-next [data-sr=begin]').getAttribute('data-arg'),'2');
+      assert.deepEqual(await page.locator('.level-stars').allTextContents(),['★★★','★★☆']);
+      await page.screenshot({path:path.join(out,`${width}-level-progress.png`)});
       await page.locator('[data-sr=begin][data-arg="0"]').click();
       await page.evaluate(() => {
         const run = window.__bb.game.staffRogue;

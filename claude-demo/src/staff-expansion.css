@@ -111,3 +111,15 @@
 .crew-radar figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 8px;font-size:9px;color:#4a6559}
 .crew-radar-current::before,.crew-radar-preview::before{content:'';display:inline-block;width:9px;margin-right:3px;vertical-align:middle;border-top:2px solid #26775a}
 .crew-radar-preview::before{border-top:2px dashed #99660c}
+
+.lobby-shift>small{margin-top:3px}
+.lobby-sub .level-map{position:relative;margin:12px 0;border:2px solid #8cb29b;border-radius:18px;overflow:hidden;background:#dcecc6}
+.level-map canvas{display:block;width:100%;height:auto}
+.level-stop{position:absolute;left:var(--stop-x);top:var(--stop-y);transform:translate(-50%,-27px);text-align:center}
+.sr .level-stop button{display:grid;place-items:center;width:53px;height:53px;min-height:0;margin:0 auto;border-radius:50%;background:#fce3a0;color:#62462a;font-size:24px;border:2px solid #795d39;box-shadow:0 4px #795d39}
+.sr .level-stop.level-next button{background:#ffca58;outline:4px solid #fff6d9;outline-offset:1px}
+.sr .level-stop button:disabled{opacity:1;background:#e3ede0;color:#587166;border-color:#789387;box-shadow:0 4px #789387}
+.level-stop small{margin-top:8px;padding:1px 7px;border-radius:9px;background:#fffae8;color:#344d42;font-weight:800;white-space:nowrap}
+.level-stars{color:#85521c;font-size:14px;letter-spacing:1px}
+.level-lock{position:relative;width:15px;height:12px;margin-top:5px;background:currentColor;border-radius:3px}
+.level-lock::before{content:'';position:absolute;bottom:9px;left:3px;width:9px;height:9px;border:2px solid currentColor;border-radius:6px 6px 0 0}

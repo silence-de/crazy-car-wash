@@ -322,3 +322,37 @@ export function drawLobby(canvas,tier,team,cafe){
     box(ctx,x-2,194,14,15,'#86aa63',6);
   }
 }
+
+export function drawLevelMap(canvas,stops){
+  const ctx=canvas.getContext('2d'), {width:w,height:h}=canvas;
+  const gradient=ctx.createLinearGradient(0,0,w,h);
+  gradient.addColorStop(0,'#dcecc6');gradient.addColorStop(1,'#a9d3a3');
+  box(ctx,0,0,w,h,gradient);
+  const points=stops.map(([x,y])=>[w*x/100,h*y/100]);
+  const route=[[65,h+45],...points,[290,-55]];
+  ctx.lineCap='round';
+  const trace=()=>{
+    ctx.beginPath();ctx.moveTo(...route[0]);
+    for(let i=1;i<route.length;i++){
+      const [x,y]=route[i], [px,py]=route[i-1], mid=(y+py)/2;
+      ctx.bezierCurveTo(px,mid,x,mid,x,y);
+    }
+  };
+  for(const [color,weight] of [['#86a589',69],['#f9edce',57],['#cfb581',3]]){
+    ctx.strokeStyle=color;ctx.lineWidth=weight;
+    ctx.setLineDash(weight===3?[9,13]:[]);
+    trace();ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for(const [x,y] of [[74,81],[529,85],[79,278],[513,475],[94,402],[388,604],[517,608]]){
+    box(ctx,x-20,y+13,45,16,'#60846b42',9);
+    box(ctx,x-4,y+2,8,26,'#a27c57',2);
+    box(ctx,x-17,y-13,34,29,'#72a477',12);
+    box(ctx,x-10,y-10,16,10,'#9fc589',6);
+  }
+  for(const [x,y,color] of [[395,143,'#5c9897'],[313,369,'#ce814e'],[370,510,'#758aa1']]){
+    prop(ctx,x,y,71,50,color,'#4f6d68',7);
+    polygon(ctx,[[x-6,y],[x+35,y-26],[x+78,y]],'#f1bf79');
+    box(ctx,x+24,y+17,19,31,'#e6eabf',3);
+  }
+}
