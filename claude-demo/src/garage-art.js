@@ -1,6 +1,6 @@
 import {avatarURL} from './avatar.js';
 import {CREW} from './staff-rogue.js';
-import {SPECIAL_MANUAL_SHARE} from './run-rules.js';
+import {SPECIAL_TARGET_RADIUS} from './run-rules.js';
 import materialsUrl from './art/garage-materials.jpg?inline';
 
 const materials = new Image();
@@ -237,9 +237,19 @@ function drawBayCar(ctx,r,b,time,run){
     b.model.drawOverlay?.(ctx,time,'happy');
   }
   ctx.restore();
-  if(b.car&&b.customer.special){
-    const share=run.manualShare(b),reached=share>=SPECIAL_MANUAL_SHARE;
-    label(ctx,`精洗 手动 ${Math.floor(share*100)}% / ${Math.round(SPECIAL_MANUAL_SHARE*100)}%`,r.left+7,r.top+16,9,reached?'#b8f4c7':'#ffe08a');
+  const task=b.precision;
+  if(b.car&&task&&b.age>=.32&&!run.precisionComplete(b)&&time<=task.until){
+    const target=task.targets[task.next];
+    if(target){
+      const x=r.cx+target.x*r.scale,y=r.cy+target.y*r.scale;
+      const radius=Math.max(8,SPECIAL_TARGET_RADIUS*r.scale);
+      ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);
+      ctx.fillStyle='#ffd67430';ctx.fill();ctx.strokeStyle='#ffe789';ctx.lineWidth=1.8;ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,radius,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,target.removed/target.goal));
+      ctx.strokeStyle='#89ffd1';ctx.lineWidth=2.8;ctx.stroke();
+      label(ctx,String(task.next+1),x-3,y+3,9,'#fef5d5');
+      if(Number.isFinite(task.until))label(ctx,`${Math.max(1,Math.ceil(task.until-time))}s`,r.left+7,r.top+16,10,'#ffe08a');
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {mergeUnits,mergeCandidates,EXPANSION} from '../src/expansion-rules.js';
-import {boostOrderMark,boostTimeFraction,isSpecialOrder,replayModifier,specialBonus,specialInterval,SPECIAL_MANUAL_SHARE} from '../src/run-rules.js';
+import {boostOrderMark,boostTimeFraction,isSpecialOrder,replayModifier,specialBonus,specialInterval} from '../src/run-rules.js';
 const u=[{uid:1,id:'duck',stars:1},{uid:2,id:'rabbit',stars:1},{uid:3,id:'duck',stars:1},{uid:4,id:'dog',stars:2}];
 let draws=0;assert.equal(mergeUnits(u,[1,2,4],['duck'],()=>{draws++;return 0;},5),null);assert.equal(draws,0);
 assert.equal(mergeCandidates(u,[1,1,2]),null);assert.equal(mergeCandidates(u,[1,2,99]),null);
@@ -15,10 +15,10 @@ for(let level=0;level<3;level++){
 assert.deepEqual(Array.from({length:6},(_,pick)=>boostTimeFraction(pick)),[0,.12,.26,.42,.60,.78]);
 assert.equal(isSpecialOrder(4),false);assert.equal(isSpecialOrder(5),true);assert.equal(isSpecialOrder(19),true);assert.equal(isSpecialOrder(20),false);
 assert.equal(isSpecialOrder(15,10),true);assert.equal(isSpecialOrder(19,10),false);
-assert.equal(specialBonus(20,SPECIAL_MANUAL_SHARE-.01,replayModifier(0)),0);
-assert.equal(specialBonus(20,SPECIAL_MANUAL_SHARE,replayModifier(0)),20);
-assert.equal(specialBonus(30,SPECIAL_MANUAL_SHARE,replayModifier(2)),45);
+assert.equal(specialBonus(20,false,replayModifier(0)),0);
+assert.equal(specialBonus(20,true,replayModifier(0)),20);
+assert.equal(specialBonus(30,true,replayModifier(2)),45);
 assert.equal(replayModifier(0).id,'standard');assert.equal(replayModifier(1).id,'rush');assert.equal(replayModifier(2).id,'heavy');assert.equal(replayModifier(4).id,'rush');
 assert.equal(specialInterval(replayModifier(3)),10);
 console.log('PASS: merge validation, unique equal-probability pools, 2/3 stars, no draw on invalid input, immutable source, 8-bay limit');
-console.log('PASS: boost pacing, special-order intervals and 20% manual-share rewards, replay modifier rotation');
+console.log('PASS: boost pacing, special-order intervals and precision-order rewards, replay modifier rotation');

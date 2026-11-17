@@ -7,7 +7,7 @@ import { store } from './save.js';
 import { avatarURL } from './avatar.js';
 import { Rng } from './util.js';
 import { sound } from './audio.js';
-import { boostOrderMark, boostTimeFraction, specialBonus } from './run-rules.js';
+import { boostOrderMark, boostTimeFraction, specialBonus, precisionTargets, zoneDirt, SPECIAL_TARGET_RADIUS } from './run-rules.js';
 
 export const CREW = [
   {id:'duck',name:'小黄',species:'duck',color:'#FFD95A',desc:'擅长揽客 · 洗完车给同事加速',tools:['water','foam','scraper']},
@@ -132,10 +132,27 @@ export class StaffRogue {
   carPaint(){return '#67C2EE';}
   nextCustomerIndex(){return Math.max(0,this.queue.findIndex(c=>c.id===this.selected));}
   addWear(b){b.wear=Math.min(.36,(b.wear||0)+.028);}
-  seat(b,c){b.customer=c;b.model=buildCar(c.type,{paint:this.carPaint(c)});b.car=new WashCar(b.model,c.plan,c.seed,1);b.age=0;b.tail=0;b.manualWork=0;b.autoWork=0;b.lastPayment=0;b.carScale=this.rects()[this.bays.indexOf(b)].scale;b.worker.car=null;
+  seat(b,c){b.customer=c;b.model=buildCar(c.type,{paint:this.carPaint(c)});b.car=new WashCar(b.model,c.plan,c.seed,1);b.age=0;b.tail=0;b.manualWork=0;b.lastPayment=0;b.carScale=this.rects()[this.bays.indexOf(b)].scale;b.worker.car=null;
     const keep=1-Math.min(.3,.15*(this.cards.prewash||0));for(const i of b.car.g.cells){b.car.mud.set(i,b.car.mud.amt[i]*keep);b.car.film.set(i,b.car.film.amt[i]*keep);}b.car.mud.markAll();b.car.film.markAll();if(this.cards.turnover)b.worker.boost=3;
+    b.precision=c.special?{targets:precisionTargets(b.car,!!c.reverse),next:0,until:c.timed?this.time+7:Infinity}:null;
   }
-  manualShare(b){const total=(b.manualWork||0)+(b.autoWork||0);return total>0?(b.manualWork||0)/total:0;}
+  recordManualWash(bay,x,y,apply){
+    const order=bay.precision,target=order?.targets[order.next];
+    const aimed=target&&this.time<=order.until&&Math.hypot(x-target.x,y-target.y)<=SPECIAL_TARGET_RADIUS;
+    const zoneBefore=aimed?zoneDirt(bay.car,target.indices):0;
+    const progress=bay.car.progress();
+    apply();
+    const delta=Math.max(0,bay.car.progress()-progress);
+    bay.manualWork+=delta;
+    if(aimed){
+      target.removed+=Math.max(0,zoneBefore-zoneDirt(bay.car,target.indices));
+      if(target.removed>=target.goal){order.next++;sound.ding(order.next);}
+    }
+    return delta;
+  }
+  precisionComplete(bay){
+    return !!bay.precision?.targets.length&&bay.precision.next===bay.precision.targets.length;
+  }
   update(dt){if(!this.running||this.mode!=='run')return;this.time+=dt;
     if(this.time<this.mission.duration){this.next-=dt;if(this.next<=0){this.admit();this.next=this.mission.gap;}const wave=this.wavePlan()[this.wave];if(wave&&this.time>this.mission.duration*wave.at){this.wave++;for(let i=0;i<wave.size;i++)this.admit();this.next+=this.mission.gap;}}
     for(let i=this.queue.length-1;i>=0;i--)if((this.queue[i].wait-=dt)<=0){this.leave(this.queue.splice(i,1)[0]);}
@@ -143,15 +160,13 @@ export class StaffRogue {
       b.change=Math.max(0,b.change-dt);b.turn=Math.max(0,b.turn-dt);
       if(!b.car&&b.worker&&b.turn<=0&&this.queue.length){const c=this.queue.splice(this.nextCustomerIndex(),1)[0];if(c.id===this.selected)this.selected=0;this.seat(b,c);}
       if(!b.car)continue;b.carScale=this.simulationScale||this.rects()[i].scale;b.age+=dt;
-      const autoBefore=b.car.progress();
       if(b.change<=0&&b.worker){b.worker.stationLevel=b.level||1;b.worker.equipmentWear=b.wear||0;b.worker.update(b,dt,this.time);}
-      b.autoWork+=Math.max(0,b.car.progress()-autoBefore);
       if(this.pointer?.bay===i)this.support(b,dt);
       b.car.update(dt,this.time);b.car.events.length=0;
       if(b.car.progress()>.96){b.tail+=dt;if(b.tail>1.5)b.car.sweepUp();}
       if(b.car.isComplete()){
         this.addWear(b);b.paidAt=this.time;sound.coinTick();this.served++;
-        const basePrice=20+this.index*5,bonus=b.customer.special?specialBonus(basePrice,this.manualShare(b),this.modifier):0;
+        const basePrice=20+this.index*5,bonus=specialBonus(basePrice,this.precisionComplete(b),this.modifier);
         b.lastPayment=basePrice+bonus;b.specialSuccess=bonus>0;this.income+=b.lastPayment;this.energy=Math.min(1,this.energy+.2+(bonus>0?.2:0));
         if(this.shiftStats){
           if((b.manualWork||0)>0)this.shiftStats.manualOrders++;
@@ -174,9 +189,8 @@ export class StaffRogue {
   down(x,y){if(this.mode!=='run')return;const i=this.rects().findIndex(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);if(i<0||!this.bays[i].car)return;
     if(this.armed&&this.energy>=1){
       const b=this.bays[i],r=this.rects()[i];
-      const before=b.car.progress();
-      b.car.water((x-r.cx)/r.scale,(y-r.cy)/r.scale,55/r.scale,1,8);
-      b.manualWork+=Math.max(0,b.car.progress()-before);
+      const aimX=(x-r.cx)/r.scale,aimY=(y-r.cy)/r.scale;
+      this.recordManualWash(b,aimX,aimY,()=>b.car.water(aimX,aimY,55/r.scale,1,8));
       this.energy=0;this.armed=false;this.paintHud();return;
     }
     this.pointer={bay:i,x,y,px:x,py:y};

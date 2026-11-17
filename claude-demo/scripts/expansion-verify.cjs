@@ -49,6 +49,30 @@ const impact=await p.evaluate(()=>{
 });
 assert.deepEqual(impact,{progress:true,impact:true,focus:true,fits:true});
 await p.screenshot({path:path.join(out,name+'-wash-polish.png')});
+const precision=await p.evaluate(()=>{
+  const run=window.__bb.game.staffRogue;
+  run.begin(0);
+  while(run.serial<5)run.arrive();
+  const bay=run.bays[0],customer=run.queue.find(c=>c.special);
+  run.seat(bay,customer);
+  const task=bay.precision;
+  const blast=(target)=>run.recordManualWash(bay,target.x,target.y,()=>bay.car.water(target.x,target.y,57,1,8));
+  blast(task.targets[1]);
+  const ignoresWrongRing=task.next===0;
+  bay.car.dispose();
+  run.seat(bay,customer);
+  const reordered=bay.precision;
+  for(const target of reordered.targets){
+    for(let i=0;i<8&&reordered.targets[reordered.next]===target;i++)blast(target);
+  }
+  const complete=run.precisionComplete(bay);
+  bay.car.dispose();
+  run.seat(bay,{...customer,timed:true});
+  run.time=bay.precision.until+1;
+  blast(bay.precision.targets[0]);
+  return {ignoresWrongRing,complete,expired:bay.precision.next===0};
+});
+assert.deepEqual(precision,{ignoresWrongRing:true,complete:true,expired:true});
 const cardPool=await p.evaluate(()=>{
   const run=window.__bb.game.staffRogue;
   run.begin(0);

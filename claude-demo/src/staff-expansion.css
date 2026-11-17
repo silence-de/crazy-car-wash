@@ -237,3 +237,8 @@
 .sr-controls>small{font-size:10px}
 .se-roster-units b,.sr .se-roster-units small{font-size:10px}
 .lobby-shift .lobby-modifier{margin:6px 0;color:#49685c;line-height:1.45}
+.challenge-list{display:grid;gap:8px}
+.sr .challenge-list button{text-align:left;position:relative;padding:10px 12px;border-color:#aebcaa}
+.challenge-list b{font-size:14px}
+.challenge-list span{position:absolute;right:10px;top:10px;color:#986322;letter-spacing:1px}
+.sr .equipment-forecast{font-size:11px;color:#426d5c;background:#e5eedf;border-radius:7px;padding:5px 8px}
