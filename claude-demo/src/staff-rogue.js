@@ -7,6 +7,7 @@ import { store } from './save.js';
 import { avatarURL } from './avatar.js';
 import { Rng } from './util.js';
 import { sound } from './audio.js';
+import { boostOrderMark, boostTimeFraction, specialBonus } from './run-rules.js';
 
 export const CREW = [
   {id:'duck',name:'小黄',species:'duck',color:'#FFD95A',desc:'擅长揽客 · 洗完车给同事加速',tools:['water','foam','scraper']},
@@ -74,7 +75,7 @@ export class StaffRogue {
   dispose(){for(const b of this.bays||[])b.car?.dispose();this.bays=[];}
   home(){
     const s=this.save;this.mode='home';
-    this.root.innerHTML=`<div class="sr-scroll"><header><small>泡泡车行 · 员工肉鸽试营业</small><h1>街坊的车，交给我们</h1><p>配好两位员工，营业时安排工位、拖动支援，再把强化组合起来。</p></header><div class="sr-shop">🏠 <b>${['街角小店','招牌修好了','有了预约板','社区服务站'][Math.min(3,s.cleared)]}</b><span>店铺资金 ¥${s.coins}</span></div><h2>两位上岗，一位候补</h2><small>点击已上岗员工可对调位置；候补可换入一号位。</small><div class="sr-crew">${CREW.map(c=>`<article>${this.avatar(c.id)}<b>${c.name} · Lv.${(s.training[c.id]||0)+1}</b><small>${c.desc}</small>${this.button('team',c.id,s.team.includes(c.id)?`✓ ${s.team.indexOf(c.id)+1}号工位`:'换入一号工位',s.team.includes(c.id)?'chosen':'')}${this.button('train',c.id,(s.training[c.id]||0)>=3?'已完成培训':'培训 ¥60','minor')}</article>`).join('')}</div><div class="sr-cafe"><span><b>☕ 咖啡角</b><small>顾客基础耐心 +10 秒</small></span>${this.button('cafe','',s.cafe?'已建成':'建设 ¥100',s.cafe?'chosen':'')}</div><h2>社区主线 <small>${s.cleared}/3</small></h2>${SHIFTS.map((m,i)=>`<article class="sr-mission"><small>${i+1} · ${m.person}的托付</small><h3>${m.name}${i<s.cleared?' ✓':''}</h3><p>${m.story}</p><small>${m.duration} 秒营业 · 完成 ${m.goal} 单 · ${m.award}</small>${this.button('begin',i,i>s.cleared?'完成前一关后开放':i<s.cleared?'再营业一次':'开始这班营业','primary')}${i>s.cleared?'<span class="sr-lock">尚未开放</span>':''}</article>`).join('')}<p class="sr-note">试营业版：3 位员工、2 个工位、8 项强化。培训最多三级，每级基础效率 +4%。旧版本存档独立。</p></div>`;
+    this.root.innerHTML=`<div class="sr-scroll"><header><small>泡泡车行 · 员工肉鸽试营业</small><h1>街坊的车，交给我们</h1><p>配好两位员工，营业时安排工位、拖动支援，再把强化组合起来。</p></header><div class="sr-shop">🏠 <b>${['街角小店','招牌修好了','有了预约板','社区服务站'][Math.min(3,s.cleared)]}</b><span>店铺资金 ¥${s.coins}</span></div><h2>两位上岗，一位候补</h2><small>点击已上岗员工可对调位置；候补可换入一号位。</small><div class="sr-crew">${CREW.map(c=>`<article>${this.avatar(c.id)}<b>${c.name} · Lv.${(s.training[c.id]||0)+1}</b><small>${c.desc}</small>${this.button('team',c.id,s.team.includes(c.id)?`✓ ${s.team.indexOf(c.id)+1}号工位`:'换入一号工位',s.team.includes(c.id)?'chosen':'')}${this.button('train',c.id,(s.training[c.id]||0)>=3?'已完成培训':'培训 ¥60','minor')}</article>`).join('')}</div><div class="sr-cafe"><span><b>☕ 咖啡角</b><small>顾客基础耐心 +10 秒</small></span>${this.button('cafe','',s.cafe?'已建成':'建设 ¥100',s.cafe?'chosen':'')}</div><h2>社区主线 <small>${s.cleared}/3</small></h2>${SHIFTS.map((m,i)=>`<article class="sr-mission"><small>${i+1} · ${m.person}的托付</small><h3>${m.name}${i<s.cleared?' ✓':''}</h3><p>${m.story}</p><small>${m.duration} 秒营业 · 完成 ${m.goal} 单 · ${m.award}</small>${this.button('begin',i,i>s.cleared?'完成前一关后开放':i<s.cleared?'再营业一次':'开始这班营业','primary')}${i>s.cleared?'<span class="sr-lock">尚未开放</span>':''}</article>`).join('')}<p class="sr-note">试营业版：3 位员工、2 个工位、8 项强化。培训最多三级，每级基础作业 +12%。旧版本存档独立。</p></div>`;
   }
   action(a,arg){
     const s=this.save;
@@ -91,7 +92,7 @@ export class StaffRogue {
     if(a==='queue'&&this.mode==='run'){this.selected=+arg;this.paintHud();}
   }
   begin(index){
-    this.dispose();this.index=index;this.mission=SHIFTS[index];this.rng=new Rng(this.mission.seed);this.mode='run';this.running=true;this.time=0;this.served=0;this.lost=0;this.income=0;this.queue=[];this.serial=0;this.next=0;this.cards={};this.energy=1;this.armed=false;this.pickN=0;this.selected=0;this.wave=false;this.hudT=0;
+    this.dispose();this.index=index;this.mission=SHIFTS[index];this.rng=new Rng(this.mission.seed);this.mode='run';this.running=true;this.time=0;this.served=0;this.lost=0;this.income=0;this.queue=[];this.serial=0;this.next=0;this.cards={};this.energy=1;this.armed=false;this.pickN=0;this.selected=0;this.wave=0;this.hudT=0;
     this.bays=this.save.team.map(id=>({car:null,worker:new Colleague(CREW.find(c=>c.id===id),this),change:0,turn:0}));
     this.root.innerHTML=`<header class="sr-hud"></header><div class="sr-stations">${this.bays.map((b,i)=>`<div class="sr-station"><div>${this.avatar(b.worker.def.id)}<b data-worker="${i}"></b></div><small data-work="${i}"></small><div class="sr-meter"><i data-progress="${i}"></i></div></div>`).join('')}</div><footer class="sr-controls"><div class="sr-queue"></div><div class="sr-buttons">${this.button('swap','','⇄ 调换员工')}${this.button('skill','','⚡ 定点强冲')}</div><div class="sr-cards"></div><small>按住工位内车身拖动来支援 · 其他员工照常工作</small></footer>`;
     this.paintHud();
@@ -119,6 +120,11 @@ export class StaffRogue {
   patience(){return 45+(this.save.cafe?10:0)+12*(this.cards.coffee||0);}
   leave(customer){this.lost++;}
   waveSize(){return 2;}
+  wavePlan(){return [{at:.55,size:this.waveSize()}];}
+  offerIfDue(){
+    if(this.mode!=='run'||this.pickN>=6||this.served<boostOrderMark(this.index,this.pickN)||this.time<this.mission.duration*boostTimeFraction(this.pickN)||this.armed||this.pointer)return false;
+    this.pickN++;this.offer();return true;
+  }
   admit(){
     if(this.queue.length<(this.queueCapacity||4))this.arrive();
     else this.lost++;
@@ -126,34 +132,53 @@ export class StaffRogue {
   carPaint(){return '#67C2EE';}
   nextCustomerIndex(){return Math.max(0,this.queue.findIndex(c=>c.id===this.selected));}
   addWear(b){b.wear=Math.min(.36,(b.wear||0)+.028);}
-  seat(b,c){b.customer=c;b.model=buildCar(c.type,{paint:this.carPaint(c)});b.car=new WashCar(b.model,c.plan,c.seed,1);b.age=0;b.tail=0;b.carScale=this.rects()[this.bays.indexOf(b)].scale;b.worker.car=null;
+  seat(b,c){b.customer=c;b.model=buildCar(c.type,{paint:this.carPaint(c)});b.car=new WashCar(b.model,c.plan,c.seed,1);b.age=0;b.tail=0;b.manualWork=0;b.autoWork=0;b.lastPayment=0;b.carScale=this.rects()[this.bays.indexOf(b)].scale;b.worker.car=null;
     const keep=1-Math.min(.3,.15*(this.cards.prewash||0));for(const i of b.car.g.cells){b.car.mud.set(i,b.car.mud.amt[i]*keep);b.car.film.set(i,b.car.film.amt[i]*keep);}b.car.mud.markAll();b.car.film.markAll();if(this.cards.turnover)b.worker.boost=3;
   }
+  manualShare(b){const total=(b.manualWork||0)+(b.autoWork||0);return total>0?(b.manualWork||0)/total:0;}
   update(dt){if(!this.running||this.mode!=='run')return;this.time+=dt;
-    if(this.time<this.mission.duration){this.next-=dt;if(this.next<=0){this.admit();this.next=this.mission.gap;}if(!this.wave&&this.time>this.mission.duration*.55){this.wave=true;for(let i=0;i<this.waveSize();i++)this.admit();this.next+=this.mission.gap;}}
+    if(this.time<this.mission.duration){this.next-=dt;if(this.next<=0){this.admit();this.next=this.mission.gap;}const wave=this.wavePlan()[this.wave];if(wave&&this.time>this.mission.duration*wave.at){this.wave++;for(let i=0;i<wave.size;i++)this.admit();this.next+=this.mission.gap;}}
     for(let i=this.queue.length-1;i>=0;i--)if((this.queue[i].wait-=dt)<=0){this.leave(this.queue.splice(i,1)[0]);}
     for(const [i,b]of this.bays.entries()){
       b.change=Math.max(0,b.change-dt);b.turn=Math.max(0,b.turn-dt);
       if(!b.car&&b.worker&&b.turn<=0&&this.queue.length){const c=this.queue.splice(this.nextCustomerIndex(),1)[0];if(c.id===this.selected)this.selected=0;this.seat(b,c);}
       if(!b.car)continue;b.carScale=this.simulationScale||this.rects()[i].scale;b.age+=dt;
+      const autoBefore=b.car.progress();
       if(b.change<=0&&b.worker){b.worker.stationLevel=b.level||1;b.worker.equipmentWear=b.wear||0;b.worker.update(b,dt,this.time);}
+      b.autoWork+=Math.max(0,b.car.progress()-autoBefore);
       if(this.pointer?.bay===i)this.support(b,dt);
       b.car.update(dt,this.time);b.car.events.length=0;
       if(b.car.progress()>.96){b.tail+=dt;if(b.tail>1.5)b.car.sweepUp();}
       if(b.car.isComplete()){
-        this.addWear(b);b.paidAt=this.time;sound.coinTick();this.served++;this.income+=20+(this.index*5);this.energy=Math.min(1,this.energy+.2);
+        this.addWear(b);b.paidAt=this.time;sound.coinTick();this.served++;
+        const basePrice=20+this.index*5,bonus=b.customer.special?specialBonus(basePrice,this.manualShare(b),this.modifier):0;
+        b.lastPayment=basePrice+bonus;b.specialSuccess=bonus>0;this.income+=b.lastPayment;this.energy=Math.min(1,this.energy+.2+(bonus>0?.2:0));
+        if(this.shiftStats){
+          if((b.manualWork||0)>0)this.shiftStats.manualOrders++;
+          if(b.customer.special){this.shiftStats.specialCompleted+=Number(bonus>0);this.shiftStats.specialBonus+=bonus;}
+        }
         if(b.worker?.def.id==='duck'||this.cards.handoff)for(const other of this.bays)if(other!==b&&other.worker)other.worker.boost=6;
         if(this.pointer?.bay===i)this.pointer=null;
         b.car.dispose();b.car=null;b.turn=this.cards.turnover ? .3 : 1.8;
-        if(this.served%2===0&&this.pickN<6&&this.time<this.mission.duration-8){this.pickN++;this.offer();break;}
       }
     }
-    if(this.time>=this.mission.duration&&(!this.queue.length&&this.bays.every(b=>!b.car)||this.time>=this.mission.duration+25))this.finish();
+    const closing=this.time>=this.mission.duration;
+    if(closing&&((!this.queue.length&&this.bays.every(b=>!b.car))||this.time>=this.mission.duration+25)){
+      this.finish();
+      return;
+    }
+    this.offerIfDue();
     this.hudT-=dt;if(this.hudT<=0){this.hudT=.15;this.paintHud();}
   }
   support(b,dt){const before=b.car.progress();const p=this.pointer,r=this.rects()[p.bay],x=(p.x-r.cx)/r.scale,y=(p.y-r.cy)/r.scale;const w=b.worker,ox=w.x,oy=w.y,px=w.px,py=w.py;w.px=(p.px-r.cx)/r.scale;w.py=(p.py-r.cy)/r.scale;w.x=x;w.y=y;w.boost=Math.max(w.boost||0,.1);w.wash(b.car,r.scale,dt);w.x=ox;w.y=oy;w.px=px;w.py=py;p.px=p.x;p.py=p.y;if(b.car.progress()>before)this.energy=Math.min(1,this.energy+dt*.015);}
   down(x,y){if(this.mode!=='run')return;const i=this.rects().findIndex(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);if(i<0||!this.bays[i].car)return;
-    if(this.armed&&this.energy>=1){const b=this.bays[i],r=this.rects()[i];b.car.water((x-r.cx)/r.scale,(y-r.cy)/r.scale,55/r.scale,1,8);this.energy=0;this.armed=false;this.paintHud();return;}
+    if(this.armed&&this.energy>=1){
+      const b=this.bays[i],r=this.rects()[i];
+      const before=b.car.progress();
+      b.car.water((x-r.cx)/r.scale,(y-r.cy)/r.scale,55/r.scale,1,8);
+      b.manualWork+=Math.max(0,b.car.progress()-before);
+      this.energy=0;this.armed=false;this.paintHud();return;
+    }
     this.pointer={bay:i,x,y,px:x,py:y};
   }
   move(x,y){if(this.pointer){this.pointer.x=x;this.pointer.y=y;}}
@@ -163,7 +188,7 @@ export class StaffRogue {
     this.bays.forEach((b,i)=>{const el=this.root.querySelectorAll('.sr-station')[i];el.querySelector('img').src=avatarURL(b.worker.def.species,b.worker.def.color,'happy',80);el.querySelector('[data-worker]').textContent=`${i+1}号 · ${b.worker.def.name}`;el.querySelector('[data-work]').textContent=b.change>0?'交接中…':b.car?`${{water:'冲洗',foam:'泡沫软化',scraper:'刮除'}[b.worker.tool]||'清洗'} · ${Math.floor(b.car.progress()*100)}%`:'准备接待下一辆';el.querySelector('[data-progress]').style.width=`${b.car?b.car.progress()*100:0}%`;});
     this.root.querySelector('.sr-queue').innerHTML=`<span>等候 ${this.queue.length}/4</span>${this.queue.map(c=>this.button('queue',c.id,`🚗${Math.ceil(c.wait)}s`,c.id===this.selected?'chosen':'')).join('')}`;
     const skill=this.root.querySelector('[data-sr=skill]');skill.textContent=this.armed?'点车身释放强冲':`⚡ 强冲 ${Math.floor(this.energy*100)}%`;skill.classList.toggle('chosen',this.armed);
-    this.root.querySelector('.sr-cards').textContent=BOOSTS.filter(c=>this.cards[c.id]).map(c=>`${c.icon}${this.cards[c.id]}`).join(' ')||'每完成两单，暂停三选一';
+    this.root.querySelector('.sr-cards').textContent=BOOSTS.filter(c=>this.cards[c.id]).map(c=>`${c.icon}${this.cards[c.id]}`).join(' ')||'按订单与营业进度三选一';
   }
   finish(resultContent){this.running=false;this.pointer=null;this.mode='result';const win=this.served>=this.mission.goal;this.save.coins+=this.income;if(win)this.save.cleared=Math.max(this.save.cleared,this.index+1);store.save();this.panel(resultContent??`<small>${this.mission.person}的回信</small><h2>${win?'谢谢你们，接住了这份托付':'这班辛苦了，调整后再试试'}</h2><p>${win?this.mission.award+'。街坊开始记住这家店了。':'已完成的营业收入保留。可以换一套员工、亲自支援厚泥，或建设咖啡角缓解等待。'}</p><p>完成 ${this.served} 单 · 流失 ${this.lost} 单 · 收入 ¥${this.income}</p><p>${BOOSTS.filter(c=>this.cards[c.id]).map(c=>`${c.icon}${c.name}`).join('、')}</p>${this.button('home','','回店，准备下一班','primary')}`);}
   render(ctx){const{W,H}=this.game;if(!this.garageLayer){ctx.fillStyle='#edf2e8';ctx.fillRect(0,0,W,H);}if(!this.running&&this.mode!=='result')return;for(const[i,r]of this.rects().entries()){if(r.right<0)continue;if(!this.garageLayer){ctx.fillStyle='#d5e6e2';ctx.fillRect(r.left,r.top,r.right-r.left,r.bottom-r.top);}const b=this.bays[i];if(b.car){ctx.save();ctx.beginPath();ctx.rect(r.left,r.top,r.right-r.left,r.bottom-r.top);ctx.clip();ctx.translate(r.cx,r.cy);ctx.scale(r.scale,r.scale);b.car.render(ctx,this.time,'idle');ctx.restore();

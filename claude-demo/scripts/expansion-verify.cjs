@@ -10,6 +10,28 @@ const {chromium}=require('../../node_modules/playwright-core');const fs=require(
   return {both,foam:tools.has('foam'),progress:cars.every(car=>car.progress()>0)};
 });
 assert.deepEqual(opening,{both:true,foam:true,progress:true});
+const strong=await p.evaluate(()=>{
+  const run=window.__bb.game.staffRogue;
+  run.begin(0);
+  for(let i=0;i<9;i++)run.update(.05);
+  const bay=run.bays[0],rect=run.rects()[0];
+  run.armed=true;
+  run.down(rect.cx,rect.cy);
+  return {manual:bay.manualWork,spent:run.energy===0};
+});
+assert(strong.manual>0&&strong.spent);
+const closing=await p.evaluate(()=>{
+  const run=window.__bb.game.staffRogue;
+  const save={...run.save};
+  run.begin(0);run.time=run.mission.duration;run.served=2;run.queue.length=0;
+  run.update(.05);
+  const result={mode:run.mode,panels:run.root.querySelectorAll('.sr-overlay').length};
+  Object.assign(run.save,save);
+  delete run.save.attempts;
+  localStorage.clear();
+  return result;
+});
+assert.deepEqual(closing,{mode:'result',panels:1});
 const impact=await p.evaluate(()=>{
   const run=window.__bb.game.staffRogue;
   run.begin(0);

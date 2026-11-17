@@ -8,6 +8,7 @@ import {drawGarage,garageGeometry,customerPaint,drawLobby,drawLevelMap} from './
 import {Rng} from './util.js';
 import './staff-expansion.css';
 import {crewRadar} from './crew-radar.js';
+import {isSpecialOrder,replayModifier,specialInterval} from './run-rules.js';
 
 const FACILITY_ICONS={cafe:'☕',pump:'💧',workshop:'🔧',lounge:'🛋️'};
 const LEVEL_STOPS = [[27,77],[72,48],[36,20]];
@@ -17,6 +18,7 @@ export class ExpandingStaffRogue extends StaffRogue {
   get marketer(){return this.units?.find(u=>u.uid===this.marketingUnit&&!u.resting);}
   get pumpBonus(){return this.facilityBonus('pump');}
   facilityBonus(id){return facilityValue(id,facilityLevel(this.save,id));}
+  facilityFlags(){return Object.fromEntries(Object.keys(FACILITIES).map(id=>[id,this.facilityBonus(id)>0]));}
   orderWear(){return MAINTENANCE.wearPerOrder*(1-this.facilityBonus('workshop')/100);}
   addWear(bay){bay.wear=Math.min(MAINTENANCE.maxWear,(bay.wear||0)+this.orderWear());}
   get marketingRate(){
@@ -33,7 +35,7 @@ export class ExpandingStaffRogue extends StaffRogue {
       this.root.innerHTML=`<div class="sr-scroll lobby-sub ${page==='shop'?'shop-screen':''}"><header>${this.button('homePage','lobby','‹ 返回大厅')}${page==='levels'?'':`<span>店铺资金 ¥${this.save.coins}</span>`}</header><h1>${titles[page]}</h1>${content}</div>`;
       if(page==='shop'){
         this.setShopButtonStates();
-        drawLobby(this.root.querySelector('.shop-scene canvas'),this.save.shopTier||0,this.save.team,this.facilityBonus('cafe')>0);
+        drawLobby(this.root.querySelector('.shop-scene canvas'),this.save.shopTier||0,this.save.team,this.facilityBonus('cafe')>0,this.facilityFlags());
       }
       if(page==='levels')drawLevelMap(this.root.querySelector('.level-map canvas'),LEVEL_STOPS);
       return;
@@ -43,6 +45,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     const mission=SHIFTS[index],target=starTargets(index);
     const tier=this.save.shopTier||0;
     const stars=this.save.bestStars?.[index]||0;
+    const attempt=this.save.attempts?.[index]||0,modifier=replayModifier(attempt);
     this.root.innerHTML=`<div class="sr-scroll lobby-home">
       <header class="lobby-top"><h1>泡泡车行</h1><span>店铺资金 <b>¥${this.save.coins}</b></span></header>
       <section class="lobby-store" aria-label="${this.tier.name}">
@@ -53,6 +56,7 @@ export class ExpandingStaffRogue extends StaffRogue {
         <div class="lobby-shift-label"><small>${done?'主线已通关 · 重温营业':`下一关 · 第 ${index+1} 关`}</small>${done?`<span aria-label="最佳 ${stars} 星">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`:''}</div>
         <h2>${mission.name}</h2>
         <small>${180+index*30} 秒 · ${target.orders} 单</small>
+        <p class="lobby-modifier">${attempt?`重玩修饰 · ${modifier.name}：${modifier.desc}`:'首局标准车流 · 精洗订单手洗贡献 20%，额外车费翻倍'}</p>
         ${this.button('begin',index,done?'重玩这一班':'开始营业','primary')}
       </section>
       <nav class="lobby-nav" aria-label="营业大厅导航">
@@ -61,7 +65,7 @@ export class ExpandingStaffRogue extends StaffRogue {
         ${this.button('homePage','crew','<b>员工</b><small>阵容与培训</small>')}
       </nav>
     </div>`;
-    drawLobby(this.root.querySelector('canvas'),tier,this.save.team,this.facilityBonus('cafe')>0);
+    drawLobby(this.root.querySelector('canvas'),tier,this.save.team,this.facilityBonus('cafe')>0,this.facilityFlags());
   }
   levelsPage(){
     const cleared=this.save.cleared;
@@ -69,12 +73,13 @@ export class ExpandingStaffRogue extends StaffRogue {
     const stops=SHIFTS.map((mission,index)=>{
       const [x,y]=LEVEL_STOPS[index];
       const locked=index>cleared, stars=this.save.bestStars?.[index]||0;
-      const state=locked?'未解锁':index<cleared?`已通关，${stars} 星`:'可挑战';
+      const modifier=replayModifier(this.save.attempts?.[index]||0);
+      const state=locked?'未解锁':index<cleared?`已通关，${stars} 星，下场 ${modifier.name}`:'可挑战';
       return `<div class="level-stop ${index===next?'level-next':''}" style="--stop-x:${x}%;--stop-y:${y}%">
         <button data-sr="begin" data-arg="${index}" aria-label="第 ${index+1} 关 ${mission.name}，${state}" ${locked?'disabled':''}>
           ${locked?'<i class="level-lock" aria-hidden="true"></i>':index+1}
         </button>
-        <small>${mission.name}</small>
+        <small>${mission.name}${(this.save.attempts?.[index]||0)?` · ${modifier.name}`:''}</small>
         ${index<cleared?`<span class="level-stars" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`:''}
       </div>`;
     }).join('');
@@ -133,13 +138,16 @@ export class ExpandingStaffRogue extends StaffRogue {
     });
   }
   begin(index){
-    this.simulationScale=.55;this.units=null;this.lastSlots='';this.buttonsKey='';super.begin(index);this.mission={...this.mission,duration:180+index*30,goal:22+index*8,gap:6};
+    this.attempt=this.save.attempts?.[index]||0;this.modifier=replayModifier(this.attempt);
+    this.simulationScale=.55;this.units=null;this.lastSlots='';this.buttonsKey='';super.begin(index);
+    this.rng=new Rng(this.mission.seed+this.attempt*7919);
+    this.mission={...this.mission,duration:180+index*30,goal:22+index*8,gap:6,mud:this.mission.mud+this.modifier.mud};
     this.playerWasher=new Colleague({id:'player',tools:['water','foam','scraper']},this);
-    this.root.querySelector('.sr-controls>small').textContent='拖动车身洗车';
-    this.shiftStats={peakQueue:0,reliefs:0,unstaffedSeconds:0,services:0,serviceSpend:0};
+    this.root.querySelector('.sr-controls>small').textContent='拖动洗车 · 精洗贡献 20% 额外车费翻倍';
+    this.shiftStats={peakQueue:0,reliefs:0,unstaffedSeconds:0,services:0,serviceSpend:0,manualOrders:0,specialTotal:0,specialCompleted:0,specialBonus:0};
     this.queueAlertAt=-Infinity;this.staffMessage='选 3 位同星员工';this.managementUnit=null;
     this.marketingUnit=null;this.departures=[];this.impatient=0;this.bank=90;this.queueCapacity=8;this.page=0;this.unitSerial=2;this.mergeSelection=[];this.newUnit=null;
-    this.shopRng=new Rng(this.mission.seed^4351);this.mergeRng=new Rng(this.mission.seed^8211);
+    this.shopRng=new Rng((this.mission.seed+this.attempt*7919)^4351);this.mergeRng=new Rng((this.mission.seed+this.attempt*7919)^8211);
     this.units=this.save.team.map((id,i)=>({uid:i+1,id,stars:1}));this.owned=[...new Set(this.save.team)];
     this.bays.forEach((b,i)=>{b.unit=this.units[i].uid;b.worker.unit=b.unit;});
     this.root.append(this.root.querySelector('.sr-queue'));
@@ -147,7 +155,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     for(const _bay of this.bays)this.arrive();
     if(index===0&&this.queue[1])this.queue[1].plan.poop=1;
     this.next=this.arrivalGap()*this.queue.length;
-    this.lastSlots='';this.notice='开张资金 ¥90 · 招聘 ¥25 · 完成 3 单开放第 3 工位';this.paintHud();
+    this.lastSlots='';this.notice='精洗订单手洗贡献 20% 额外车费翻倍 · 当班结余不结转';this.paintHud();
   }
   reconcile(){
     const available=this.units.filter(unit=>!unit.resting&&unit.uid!==this.marketingUnit);
@@ -217,7 +225,7 @@ export class ExpandingStaffRogue extends StaffRogue {
       const shortage=!bay.build&&!bay.serviceQueued&&!bay.serviceLeft&&(bay.wear||0)>=MAINTENANCE.due&&this.bank<MAINTENANCE.cost;
       const condition=100-wear, health=(bay.wear||0)>=MAINTENANCE.critical?'critical':(bay.wear||0)>=MAINTENANCE.due?'worn':'ready';
       const control=bay.serviceQueued?this.button('cancelService',i,'取消预约'):this.button('service',i,`保养 ¥${MAINTENANCE.cost}`);
-      return `<article><div><b>${i+1}号 · 设备 ${condition}%</b><meter class="shop-condition ${health}" min="0" max="100" value="${condition}" aria-label="${i+1} 号设备状态"></meter><small>${status}${shortage?' · 当班资金不足':''}</small></div>${control}</article>`;
+      return `<article><div><b>${i+1}号 · 设备 ${condition}%</b><meter class="shop-condition ${health}" min="0" max="100" value="${condition}" aria-label="${i+1} 号设备状态"></meter><small>${status}${!bay.build?` · 冲洗 ${condition}%`:''}${shortage?' · 当班资金不足':''}</small></div>${control}</article>`;
     }).join('')}</section>`);
     this.overlay.querySelectorAll('[data-sr=service]').forEach(button=>{
       button.disabled=!this.canService(this.bays[Number(button.dataset.arg)]);
@@ -392,14 +400,20 @@ export class ExpandingStaffRogue extends StaffRogue {
   }
   upgradeCost(b){return (b.level||1)===1?55:95;}
   waveSize(){return 6+this.index;}
+  wavePlan(){return [
+    {at:.38,size:2+this.index+this.modifier.wave},
+    {at:.72,size:4+this.index+this.modifier.wave},
+  ];}
   arrive(){
     super.arrive();
     const customer=this.queue.at(-1);
     customer.patience=customer.wait;
     customer.entered=this.time;
+    customer.special=isSpecialOrder(this.serial,specialInterval(this.modifier));
+    if(customer.special)this.shiftStats.specialTotal++;
     this.shiftStats.peakQueue=Math.max(this.shiftStats.peakQueue,this.queue.length);
   }
-  patience(){return 18+this.facilityBonus('cafe')+12*(this.cards.coffee||0);}
+  patience(){return 18+this.facilityBonus('cafe')+12*(this.cards.coffee||0)+this.modifier.patience;}
   leave(customer){
     super.leave(customer);
     this.impatient++;
@@ -409,7 +423,7 @@ export class ExpandingStaffRogue extends StaffRogue {
   }
   arrivalGap(){
     const base=this.time<45?6.2:this.time<90?4.6:this.time<135?3.4:2.7;
-    return base/(1+this.marketingRate);
+    return base*this.modifier.arrivalScale/(1+this.marketingRate);
   }
   updateStamina(dt){
     let rotate=false;
@@ -491,6 +505,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     p.px=p.x;p.py=p.y;
     const after=b.car.progress(), delta=after-before;
     if(delta<=0)return;
+    b.manualWork=(b.manualWork||0)+delta;
     this.energy=Math.min(1,this.energy+dt*.015);
     const step=Math.min(3,Math.floor(after*4));
     const milestone=step>Math.floor(before*4)?step*25:0;
@@ -514,6 +529,7 @@ export class ExpandingStaffRogue extends StaffRogue {
       this.shiftStats.serviceSpend-=MAINTENANCE.cost;
     }
     if(stars===3)sound.fanfare();
+    (this.save.attempts||={})[this.index]=Math.max(this.save.attempts[this.index]||0,this.attempt+1);
     this.save.bestStars||={};
     this.save.bestStars[this.index]=Math.max(stars,this.save.bestStars[this.index]||0);
     this.income=Math.floor(gross*.3);
@@ -525,15 +541,17 @@ export class ExpandingStaffRogue extends StaffRogue {
       {label:'营业额',value:gross,goal:target.gross,format:n=>`¥${n}`},
       {label:'接单率',value:Math.floor(rate*100),goal:Math.round(target.retention*100),format:n=>`${n}%`},
     ];
-    const {peakQueue,reliefs,unstaffedSeconds,services,serviceSpend}=this.shiftStats;
+    const {peakQueue,reliefs,unstaffedSeconds,services,serviceSpend,manualOrders,specialTotal,specialCompleted,specialBonus}=this.shiftStats;
     const details=[
+      ['精洗达标',`${specialCompleted}/${specialTotal} · 额外 ¥${specialBonus}`],['手洗支援',`${manualOrders} 辆`],
       ['排队峰值',`${peakQueue} 辆`],['等不及离开',`${this.impatient} 辆`],
       ['入口满位',`${this.lost-this.impatient} 辆`],['替班接手',`${reliefs} 次`],
       ['有车空岗',`${Math.round(unstaffedSeconds)} 秒`],['可用工位',`${this.bays.filter(b=>!b.build).length} 个`],
       ['保养完成',`${services} 次`],['维护支出',`¥${serviceSpend}`],
+      ['当班结余',`¥${this.bank} · 不结转`],
     ];
     return `<section class="se-result">
-      <header class="se-result-head"><small>${this.mission.name}</small><h2>${stars?'营业完成':'未达目标'}</h2>
+      <header class="se-result-head"><small>${this.mission.name}${this.attempt?` · ${this.modifier.name}`:''}</small><h2>${stars?'营业完成':'未达目标'}</h2>
         <div class="se-result-stars" role="img" aria-label="${stars} 星，共 3 星">${[1,2,3].map(rank=>`<span class="${rank<=stars?'earned':''}" aria-hidden="true">${rank<=stars?'★':'☆'}</span>`).join('')}</div>
       </header>
       <div class="se-result-metrics">${metrics.map(({label,value,goal,format})=>`<div class="se-result-metric ${value>=goal?'reached':''}">
@@ -573,7 +591,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     const status=panel.querySelector('small');
     const pool=this.owned.map(id=>CREW.find(c=>c.id===id).name).join('、');
     const gain=recipe?Math.round(100*(crewStats('duck',0,recipe.stars).water/crewStats('duck',0,recipe.stars-1).water-1)):0;
-    const message=recipe?`3 人换 1 人\n${pool} · 同角色作业 +${gain}%`:this.staffMessage;
+    const message=recipe?`人数 ${this.units.length} → ${this.units.length-2}\n${pool} · 单人作业 +${gain}%`:this.staffMessage;
     if(status.textContent!==message)status.textContent=message;
     hire.disabled=this.bank<HIRE_COST||this.units.length>=16;
     merge.disabled=!recipe;
@@ -607,7 +625,7 @@ export class ExpandingStaffRogue extends StaffRogue {
     const wear=bay.wear||0,operational=!bay.build&&!bay.serviceLeft;
     label.classList.toggle('device-worn',operational&&wear>=MAINTENANCE.due);
     label.classList.toggle('device-critical',operational&&wear>=MAINTENANCE.critical);
-    label.querySelector('[data-worker]').textContent=`${index+1}号 Lv.${bay.level||1} · ${bay.worker?bay.worker.def.name+' '+'★'.repeat(bay.worker.stars||1):'空岗'}`;
+    label.querySelector('[data-worker]').textContent=`${index+1}号 · ${bay.worker?bay.worker.def.name+' '+'★'.repeat(bay.worker.stars||1):'空岗'}${bay.car&&bay.customer.special?' ✦':''}`;
     const progress=bay.car?.progress()||0;
     let phase='idle',status='等车';
     if(bay.serviceLeft){phase='service';status=`保养 ${Math.ceil(bay.serviceLeft)}s`;}
@@ -623,7 +641,8 @@ export class ExpandingStaffRogue extends StaffRogue {
     label.dataset.phase=phase;
     const stamina=this.units.find(u=>u.uid===bay.unit)?.stamina??100;
     const condition=label.querySelector('[data-condition]');
-    condition.textContent=bay.build?'建设中':`设备 ${100-Math.round(wear*100)}%`;
+    condition.textContent=bay.build?'建设中':`Lv.${bay.level||1} · 设备 ${100-Math.round(wear*100)}%`;
+    if(bay.car&&bay.customer.special)status=`${status} · 精洗 ${Math.floor(this.manualShare(bay)*100)}%`;
     label.querySelector('[data-work]').textContent=status;
     label.querySelector('[data-stamina]').textContent=bay.worker?`⚡${Math.floor(stamina)}%`:'';
     label.querySelector('[data-percent]').textContent=bay.car?`${Math.floor(progress*100)}%`:'';
@@ -638,7 +657,8 @@ export class ExpandingStaffRogue extends StaffRogue {
     const hud=this.root.querySelector('.sr-hud');
     hud.classList.add('se-compact-hud');
     const remaining=Math.max(0,Math.ceil(this.mission.duration-this.time));
-    const wave=this.time>=this.mission.duration?'收尾':this.wave?'车队已到':`车队 ${Math.max(0,Math.ceil(this.mission.duration*.55-this.time))}s`;
+    const nextWave=this.wavePlan()[this.wave];
+    const wave=this.time>=this.mission.duration?'收尾':nextWave?`车队 ${Math.max(0,Math.ceil(this.mission.duration*nextWave.at-this.time))}s`:'车队已到';
     const rate=Math.floor(this.served/Math.max(1,this.served+this.lost)*100);
     hud.innerHTML=`<div><small>${this.index+1} · ${this.mission.name}</small>${this.button('pause','','Ⅱ','sr-pause')}</div>
       <h2>${this.served}/${this.mission.goal} 单 <span>${remaining}s</span></h2>

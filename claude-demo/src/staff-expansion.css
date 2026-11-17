@@ -231,3 +231,9 @@
 @keyframes crew-arrival{from{transform:translateY(5px);opacity:.55}to{transform:translateY(0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.sr .se-roster-units button.new-unit{animation:none}}
 .sr .se-units img{display:block;width:27px;height:27px;margin:0 auto 2px}
+
+.sr-panel>[data-sr=manageClose]{position:sticky;bottom:-1px;z-index:2;box-shadow:0 -8px 12px #fff8e8,0 3px #23374d}
+.sr .sr-cards button{min-height:36px}
+.sr-controls>small{font-size:10px}
+.se-roster-units b,.sr .se-roster-units small{font-size:10px}
+.lobby-shift .lobby-modifier{margin:6px 0;color:#49685c;line-height:1.45}

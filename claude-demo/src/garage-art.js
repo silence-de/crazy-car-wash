@@ -1,5 +1,6 @@
 import {avatarURL} from './avatar.js';
 import {CREW} from './staff-rogue.js';
+import {SPECIAL_MANUAL_SHARE} from './run-rules.js';
 import materialsUrl from './art/garage-materials.jpg?inline';
 
 const materials = new Image();
@@ -218,7 +219,7 @@ export function customerPaint(customer){
   return COLORS[customer.id%COLORS.length];
 }
 
-function drawBayCar(ctx,r,b,time){
+function drawBayCar(ctx,r,b,time,run){
   const sincePaid=time-(b.paidAt??-Infinity);
   const outgoing=!b.car&&sincePaid<.42;
   if(!b.car&&!outgoing)return;
@@ -236,6 +237,10 @@ function drawBayCar(ctx,r,b,time){
     b.model.drawOverlay?.(ctx,time,'happy');
   }
   ctx.restore();
+  if(b.car&&b.customer.special){
+    const share=run.manualShare(b),reached=share>=SPECIAL_MANUAL_SHARE;
+    label(ctx,`精洗 手动 ${Math.floor(share*100)}% / ${Math.round(SPECIAL_MANUAL_SHARE*100)}%`,r.left+7,r.top+16,9,reached?'#b8f4c7':'#ffe08a');
+  }
 }
 
 function portrait(def){
@@ -284,7 +289,7 @@ export function drawGarage(ctx,run){
   for(const [i,r] of rects.entries()){
     if(r.right>0)bay(ctx,r,run.bays[i],p,run.time);
   }
-  for(const [i,r] of rects.entries())if(r.right>0)drawBayCar(ctx,r,run.bays[i],run.time);
+  for(const [i,r] of rects.entries())if(r.right>0)drawBayCar(ctx,r,run.bays[i],run.time,run);
   for(const [i,r] of rects.entries()){
     if(r.right<0)continue;
     const b=run.bays[i];
@@ -350,7 +355,7 @@ export function drawGarage(ctx,run){
           box(ctx,x-4,y-1,8,2,'#fff5bd',1);
         }
       }
-      label(ctx,`+¥${20+run.index*5}`,r.cx-19,r.cy-age*26,17,'#ffe074');
+      label(ctx,`+¥${b.lastPayment||20+run.index*5}${b.specialSuccess?' 精洗':''}`,r.cx-35,r.cy-age*26,17,'#ffe074');
       ctx.globalAlpha=1;
     }
   }
@@ -386,6 +391,7 @@ export function drawGarage(ctx,run){
       box(ctx,x-13,y-15,26,42,'#4c3437',4);
     }
     if(c.id===run.selected)box(ctx,x-12,y-15,24,42,'#5e7887',4);
+    if(c.special)box(ctx,x-13,y-16,26,44,'#9c8138',5);
     const age=run.time-c.entered;
     carIcon(ctx,x,y+Math.max(0,1-age*4)*5,customerPaint(c));
     const color=next&&c.wait<=4?'#ff8f78':next&&c.wait<=8?'#ffcf68':'#93e6b9';
@@ -402,7 +408,7 @@ export function drawGarage(ctx,run){
   }
 }
 
-export function drawLobby(canvas,tier,team,cafe){
+export function drawLobby(canvas,tier,team,cafe,facilities={}){
   const ctx=canvas.getContext('2d');
   const p=PALETTES[tier]||PALETTES[0];
   const sky=ctx.createLinearGradient(0,0,0,320);
@@ -419,17 +425,29 @@ export function drawLobby(canvas,tier,team,cafe){
   box(ctx,388,46,182,43,p.steel,10);
   box(ctx,395,51,168,29,'#173d4e',6);
   label(ctx,'泡 泡 车 行',423,73,21,'#ffebac');
-  for(let i=0;i<team.length;i++){
-    const x=380+i*107;
-    box(ctx,x,129,94,100,'#263f45',5);
-    box(ctx,x+4,134,86,14,p.steel,3);
-    box(ctx,x+7,152,80,77,p.tile);
-    stripes(ctx,x+10,220,74,6,p.light);
+  const doors=Math.min(4,2+tier),doorW=doors===2?94:doors===3?72:58,gap=doors===2?13:9;
+  const frontage=doors*doorW+(doors-1)*gap,startX=380+(267-frontage)/2;
+  for(let i=0;i<doors;i++){
+    const x=startX+i*(doorW+gap);
+    box(ctx,x,129,doorW,100,'#263f45',5);
+    box(ctx,x+4,134,doorW-8,14,p.steel,3);
+    box(ctx,x+7,152,doorW-14,77,p.tile);
+    stripes(ctx,x+10,220,doorW-20,6,p.light);
     ctx.save();
-    ctx.translate(x+47,185);ctx.scale(1.7,1.7);
-    carIcon(ctx,0,0,i===0?'#67c9ee':'#f99172');
+    ctx.translate(x+doorW/2,185);ctx.scale(doors===2?1.7:1.35,doors===2?1.7:1.35);
+    carIcon(ctx,0,0,i%2===0?'#67c9ee':'#f99172');
     ctx.restore();
-    box(ctx,x+20,122,54,4,p.light,2);
+    box(ctx,x+doorW*.2,122,doorW*.6,4,p.light,2);
+  }
+  if(facilities.pump){
+    box(ctx,198,147,34,66,'#315b6c',7);box(ctx,203,153,24,46,'#80d7e5',5);
+    box(ctx,207,139,16,10,'#273f4b',3);label(ctx,'水',209,182,14,'#173d4e');
+  }
+  if(facilities.workshop){
+    prop(ctx,245,176,43,31,'#d59a55','#5a4234',4);label(ctx,'🔧',253,193,16,'#fff1bd');
+  }
+  if(facilities.lounge){
+    box(ctx,296,181,29,23,'#755d86',5);box(ctx,300,174,21,14,'#c4a9dc',5);
   }
   if(cafe){
     box(ctx,330,147,33,54,'#3b5b58',4);
