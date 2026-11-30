@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>泡泡车行 · 四种游戏风格对比</title>
+<style>
+  :root{
+    --ink:#23374d; --soft:#5b6c7e; --paper:#fffdf6; --cream:#fff4dd;
+    --line:rgba(35,55,77,.18); --shadow:0 4px 0 rgba(35,55,77,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--cream); color:var(--ink);
+    font-family:ui-rounded,'SF Pro Rounded','PingFang SC','Microsoft YaHei',sans-serif;
+    -webkit-text-size-adjust:100%;
+    background-image:radial-gradient(rgba(35,55,77,.07) 1px,transparent 1px);
+    background-size:18px 18px;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:26px 16px 44px}
+  header{margin-bottom:22px}
+  .kicker{display:inline-block;padding:4px 12px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-size:12px;font-weight:900;letter-spacing:.06em}
+  h1{margin:14px 0 8px;font-size:30px;line-height:1.25;font-weight:900;letter-spacing:-.01em}
+  .lead{margin:0;color:var(--soft);font-size:14px;line-height:1.7;font-weight:700}
+  .grid{display:flex;flex-direction:column;gap:16px;margin-top:22px}
+  .card{
+    display:block;position:relative;overflow:hidden;text-decoration:none;color:inherit;
+    background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;
+    box-shadow:var(--shadow);padding:16px 16px 14px;transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .card:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(35,55,77,.16)}
+  .card .stripe{position:absolute;left:0;top:0;bottom:0;width:9px}
+  .card .top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:10px;font-size:14px;font-weight:900;background:#fff;flex:none}
+  .name{font-size:19px;font-weight:900;letter-spacing:-.01em}
+  .type{margin-left:auto;font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;white-space:nowrap}
+  .desc{margin:0 0 12px;font-size:13px;line-height:1.7;font-weight:650;color:#43566a}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+  .meta span{font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:#f2f5f8;border:1px solid var(--line)}
+  .go{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:11px 14px;border:2.5px solid var(--ink);border-radius:14px;
+    font-size:14px;font-weight:900;background:#fff;
+  }
+  .go i{font-style:normal;font-size:16px;line-height:1}
+  .s1 .stripe{background:#3d9bd8}.s1 .go{background:#dcecf8}
+  .s2 .stripe{background:#6d8a5c}.s2 .go{background:#e5eedb}
+  .s3 .stripe{background:#ffc94a}.s3 .go{background:#ffe9ac}
+  .s4 .stripe{background:#b06be0}.s4 .go{background:#ece0fa}
+  .note{
+    margin-top:24px;padding:15px 16px;border:2px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.6);
+  }
+  .note h2{margin:0 0 8px;font-size:15px;font-weight:900}
+  .note p{margin:0 0 8px;font-size:12.5px;line-height:1.75;font-weight:650;color:var(--soft)}
+  .note p:last-child{margin-bottom:0}
+  .swatches{display:flex;gap:6px;margin:10px 0 12px}
+  .swatches i{display:block;width:34px;height:18px;border:1.5px solid var(--ink);border-radius:6px}
+  footer{margin-top:22px;text-align:center;font-size:11.5px;color:var(--soft);font-weight:700;line-height:1.7}
+  @media(min-width:760px){.wrap{padding-top:40px}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap" data-check="hub-root">
+  <header data-check="hub-header">
+    <span class="kicker">风格对比 · 阶段二</span>
+    <h1>四种玩法，四种界面</h1>
+    <p class="lead">不是同一套界面换配色：每一版从底层操作逻辑、信息层级到交互反馈都独立实现。逐个点进去玩几关，再告诉我哪一版最想接着玩。</p>
+  </header>
+
+  <div class="grid" data-check="hub-grid">
+    <a class="card s1" href="tunnel.html" data-check="hub-card-s1">
+      <span class="stripe"></span>
+      <div class="top"><span class="num">S1</span><span class="name">洗车隧道</span><span class="type">编排规划</span></div>
+      <p class="desc">在 6 个工位上排设备顺序，一次「开线」看整队车流过。车型有禁忌、预算和用水都有限，改一个工位，预计洗净率立刻变。</p>
+      <div class="meta"><span>工业蓝图冷蓝</span><span>横向流水线主视图</span><span>一次编排 · 一次演出</span></div>
+      <div class="go"><span>进入试玩 · 4 关</span><i>→</i></div>
+    </a>
+
+    <a class="card s2" href="tactics.html" data-check="hub-card-s2">
+      <span class="stripe"></span>
+      <div class="top"><span class="num">S2</span><span class="name">脏车战棋</span><span class="type">回合推理</span></div>
+      <p class="desc">6×5 车身棋盘，每回合 3 个行动点。湿泥几回合后变干块、油膜往哪扩、鸟下一回合落哪，全部提前标在格子上，点「结束回合」才兑现。</p>
+      <div class="meta"><span>战术沙盘橄榄</span><span>方格棋盘 + 预告徽标</span><span>每回合 3 个点</span></div>
+      <div class="go"><span>进入试玩 · 4 关</span><i>→</i></div>
+    </a>
+
+    <a class="card s3" href="craft.html" data-check="hub-card-s3">
+      <span class="stripe"></span>
+      <div class="top"><span class="num">S3</span><span class="name">工序格</span><span class="type">逐步相克</span></div>
+      <p class="desc">每步从 3 张工序卡选 1 张打到车面上。没预洗就下海绵会留旋纹，泡沫不冲会晒成水渍，擦干之前打蜡白费一步；一个面洗净还会给相邻面溢流加成。</p>
+      <div class="meta"><span>工艺手册米黄厚描边</span><span>车面 + 工序时间轴 + 手牌</span><span>每步一张牌</span></div>
+      <div class="go"><span>进入试玩 · 4 关</span><i>→</i></div>
+    </a>
+
+    <a class="card s4" href="rhythm.html" data-check="hub-card-s4">
+      <span class="stripe"></span>
+      <div class="top"><span class="num">S4</span><span class="name">洗车节拍</span><span class="type">即时执行</span></div>
+      <p class="desc">车顶 / 车身 / 轮毂三条轨，污渍音符落到判定线时点对应轨。连击就是水压，连到 8 触发增压，第 3 辆是大泥车 BOSS，纯点按、不长按。</p>
+      <div class="meta"><span>夜班街机深紫霓虹</span><span>三轨 + 判定线</span><span>每半秒一次点按</span></div>
+      <div class="go"><span>进入试玩 · 4 关</span><i>→</i></div>
+    </a>
+  </div>
+
+  <section class="note" data-check="hub-note">
+    <h2>对比时建议看这几点</h2>
+    <div class="swatches"><i style="background:#dcecf8"></i><i style="background:#e5eedb"></i><i style="background:#ffe9ac"></i><i style="background:#ece0fa"></i></div>
+    <p>一眼懂不懂（不读说明知不知道点哪）、出手前有没有「我在做决定」、操作后 0.2 秒内有没有可见变化、有没有「原来可以这样」的连锁、输了知不知道为什么、是不是又变成一直按着屏幕。</p>
+    <p>四版各自独立存档、独立代码，互不影响；手机竖屏效果最好，桌面打开会居中成一屏。方案全文见 <b>docs/style-proposals-2026-11-09.md</b>。</p>
+  </section>
+
+  <footer>泡泡车行 · 风格候选轮 · 2026-11-09</footer>
+</div>
+</body>
+</html>

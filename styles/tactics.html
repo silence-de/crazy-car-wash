@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>S2 · 脏车战棋 · 泡泡车行</title>
+<style>
+  :root{
+    --paper:#ede7d8; --card:#fbf7ec; --ink:#2f4a3c; --soft:#6f7f6d; --line:#c8c2ae;
+    --enemy:#b4553f; --warn:#e8a33d; --ally:#4c7c8c; --good:#5f9e78; --red:#c14535;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{background:#d9d3c1;color:var(--ink);font-family:ui-rounded,'SF Pro Rounded','PingFang SC','Microsoft YaHei',sans-serif;-webkit-text-size-adjust:100%}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(47,74,60,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(47,74,60,.07) 1px,transparent 1px);
+    background-size:24px 24px}
+  .app{position:relative;max-width:430px;margin:0 auto;min-height:0;
+    height:100vh;height:100dvh;overflow:hidden;padding:0 14px 14px;
+    display:flex;flex-direction:column;background:var(--paper);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .topbar{display:flex;align-items:center;gap:8px;padding:12px 0 10px;min-height:58px;flex:none}
+  .back{flex:none;text-decoration:none;color:var(--ink);font-size:12px;font-weight:900;padding:7px 9px;min-height:40px;border:1.5px solid var(--ink);border-radius:9px;background:var(--card);display:inline-flex;align-items:center;justify-content:center}
+  button.back{cursor:pointer}
+  .title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .title b{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .title small{font-size:10.5px;line-height:1.35;color:var(--soft);font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .metric{flex:none;text-align:center;padding:5px 7px;border:1.5px solid var(--ink);border-radius:9px;background:var(--card);min-width:58px}
+  .metric small{display:block;font-size:9px;font-weight:900;color:var(--soft);letter-spacing:.06em}
+  .metric strong{font-family:var(--mono);font-size:15px;font-weight:900}
+  .apdots{letter-spacing:2px;color:var(--ally);font-size:13px}
+  .mission{flex:none;padding:9px 10px;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;margin-bottom:9px}
+  .mission-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .mission-head span:first-child{font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--soft)}
+  .mission-head span:last-child{font-family:var(--mono);font-size:11px;font-weight:900;color:var(--enemy)}
+  .intel{display:flex;flex-direction:column;gap:3px;min-height:38px}
+  .intel div{font-size:10.5px;line-height:1.45;font-weight:750;display:flex;gap:6px;align-items:baseline}
+  .intel i{font-style:normal;flex:none;width:15px;height:15px;line-height:15px;text-align:center;border-radius:4px;background:var(--warn);color:#43320c;font-size:9px;font-weight:900}
+  .intel .ok{color:var(--good)}
+  .levels{display:flex;gap:5px;margin-top:8px}
+  .levels button{flex:1;min-height:40px;border:1.5px solid var(--ink);border-radius:7px;background:var(--card);color:var(--soft);font-family:var(--mono);font-size:10.5px;font-weight:900;cursor:pointer}
+  .levels button.on{background:var(--ink);color:#fff}
+  .levels button:disabled{opacity:.35;cursor:not-allowed}
+  .board-panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:9px}
+  .board-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+  .board-head span:first-child{font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--soft)}
+  .board-head span:last-child{font-family:var(--mono);font-size:11px;font-weight:900}
+  .cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:0 0 3px;width:100%;max-width:306px;margin:0 auto}
+  .cols span{text-align:center;font-family:var(--mono);font-size:9px;font-weight:900;color:var(--soft)}
+  .board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%;max-width:306px;margin:0 auto}
+  .board-notes{flex:1 1 auto;min-height:0;margin-top:9px;padding:8px 9px;border:1px dashed var(--line);border-radius:9px;background:rgba(255,255,255,.55);overflow:auto}
+  .board-notes b{display:block;font-size:9.5px;font-weight:900;letter-spacing:.09em;color:var(--soft);margin-bottom:5px}
+  .board-notes .keys{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+  .board-notes .keys span{font-size:9.5px;font-weight:800;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .board-notes p{margin:0;font-size:10px;line-height:1.6;font-weight:750;color:#5a6b58}
+  .cell{position:relative;aspect-ratio:1/1;border:1.5px solid #b9b09a;border-radius:8px;background:#f3f7f2;cursor:pointer;overflow:hidden;
+    transition:transform .1s,box-shadow .1s,opacity .1s;touch-action:manipulation}
+  .cell:hover{transform:translateY(-1px)}
+  .cell .sym{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+  .cell .badge{position:absolute;top:2px;right:2px;min-width:13px;height:13px;padding:0 2px;border-radius:4px;background:var(--warn);color:#3d2c08;font-family:var(--mono);font-size:8.5px;font-weight:900;line-height:13px;text-align:center;z-index:2}
+  .cell .badge.bird{background:#8d6b9e;color:#fff}
+  .cell .badge.foam{background:#dff1f6;color:#2b6377;border:1px solid #9dc6d3}
+  .cell .coord{position:absolute;bottom:1px;left:3px;font-family:var(--mono);font-size:7px;color:rgba(47,74,60,.5);font-weight:800}
+  .cell.t-dust{background:radial-gradient(circle at 30% 35%,#d8bf94 1.5px,transparent 2px),radial-gradient(circle at 70% 65%,#d8bf94 1.5px,transparent 2px),#eee0c1;background-size:11px 11px,13px 13px,auto}
+  .cell.t-mud{background:radial-gradient(circle at 35% 40%,#7d5d3c 3px,transparent 4px),radial-gradient(circle at 72% 70%,#6f5235 2px,transparent 3px),#ac8760;background-size:16px 16px,13px 13px,auto}
+  .cell.t-dry{background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(70,48,28,.35) 5px 6px),#8d6b47}
+  .cell.t-oil{background:linear-gradient(115deg,rgba(255,120,180,.55),rgba(120,220,255,.5),rgba(255,225,120,.5)),#5b8fa3}
+  .cell.t-bird{background:radial-gradient(circle at 50% 45%,#5b5348 0 5px,transparent 6px),#f0ead8}
+  .cell.t-mark{background:repeating-linear-gradient(160deg,transparent 0 6px,rgba(255,255,255,.6) 6px 7px),#cdbfb2}
+  .cell.t-ring{background:radial-gradient(circle at 50% 50%,#ffe9a3 0 8px,#d8a13c 9px 11px,transparent 12px),#f3f7f2}
+  .cell.t-clean{background:linear-gradient(150deg,#f4faf6,#e2f0ea)}
+  .cell.hasfoam::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 25% 30%,rgba(255,255,255,.9) 0 3px,transparent 4px),radial-gradient(circle at 70% 65%,rgba(255,255,255,.8) 0 4px,transparent 5px),radial-gradient(circle at 50% 15%,rgba(255,255,255,.7) 0 2px,transparent 3px);
+    background-size:17px 17px,19px 19px,13px 13px}
+  .cell.legal{box-shadow:inset 0 0 0 2px var(--ally),0 0 0 1px var(--ally)}
+  .cell.danger{box-shadow:inset 0 0 0 2px var(--enemy),0 0 0 1px var(--enemy)}
+  .cell.dim{opacity:.42}
+  .cell.hint{animation:pulse 1s ease-in-out infinite}
+  .cell.flash{animation:flash .45s ease-out}
+  @keyframes pulse{0%,100%{box-shadow:inset 0 0 0 2px var(--warn)}50%{box-shadow:inset 0 0 0 4px var(--warn)}}
+  @keyframes flash{0%{filter:brightness(1.9)}100%{filter:brightness(1)}}
+  .status{flex:none;margin:8px 0;padding:8px 10px;background:var(--card);border:1.5px solid var(--ink);border-left:4px solid var(--ally);border-radius:8px;font-size:11px;line-height:1.5;font-weight:800;min-height:34px}
+  .status.bad{border-left-color:var(--red);color:#8e3327}
+  .status.good{border-left-color:var(--good);color:#2f6a4b}
+  .dock{flex:none}
+  .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:7px}
+  .tool{padding:7px 3px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:2px}
+  .tool.sel{background:var(--ally);color:#fff;box-shadow:0 2px 0 #2f5661}
+  .tool b{font-size:11.5px;font-weight:900;white-space:nowrap}
+  .tool small{font-family:var(--mono);font-size:9px;font-weight:800;opacity:.8}
+  .actions{display:flex;gap:6px}
+  .actions button{min-height:44px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font-size:12px;font-weight:900;cursor:pointer}
+  #undo{flex:0 0 58px}#hinter{flex:0 0 58px}
+  #endTurn{flex:1;background:var(--ink);color:#fff;box-shadow:0 3px 0 #1c3025}
+  #endTurn:active{transform:translateY(2px);box-shadow:0 1px 0 #1c3025}
+  .log{flex:none;margin-top:8px;padding:7px 9px;border:1px dashed var(--line);border-radius:8px;background:rgba(255,255,255,.45);min-height:44px}
+  .log b{font-size:9.5px;color:var(--soft);font-weight:900;letter-spacing:.08em}
+  .log div{font-size:10px;line-height:1.5;font-weight:750;margin-top:2px}
+  .overlay{position:absolute;inset:0;z-index:40;background:rgba(28,42,32,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+  .hidden{display:none !important}
+  .sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .sheet h2{margin:0 0 4px;font-size:20px;font-weight:900}
+  .sheet .sub{margin:0 0 12px;font-size:11.5px;color:var(--soft);font-weight:700;line-height:1.65}
+  .sheet ul{margin:0 0 14px;padding-left:18px;font-size:11.5px;line-height:1.85;font-weight:750}
+  .sheet ul b{color:var(--enemy)}
+  .reasons{margin:0 0 14px;padding:8px 10px;background:#efe6d5;border-radius:9px;font-size:11px;line-height:1.7;font-weight:750}
+  .btns{display:flex;gap:8px}
+  .btns button{flex:1;min-height:44px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:900;cursor:pointer}
+  .btns button.pri{background:var(--ink);color:#fff}
+  .legend{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+  .legend span{font-size:10px;font-weight:800;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  @media(min-width:760px){
+    body{display:flex;align-items:center;justify-content:center;padding:20px 0}
+    .app{width:390px;max-width:390px;height:844px;min-height:0;max-height:calc(100vh - 40px);margin:0 auto;border-radius:22px;
+      border:2px solid var(--ink);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  }
+  @media(max-width:370px){.app{padding:0 11px 11px}.tool b{font-size:10.5px}.cell .sym{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-check="app">
+  <header class="topbar" data-check="topbar">
+    <a class="back" href="index.html">← 对比</a>
+    <div class="title"><b>S2 · 脏车战棋</b><small id="lvTitle">第 1 关</small></div>
+    <div class="metric" data-check="turn"><small>回合</small><strong id="turn">1/5</strong></div>
+    <button class="back" id="helpBtn">? 说明</button>
+  </header>
+
+  <section class="mission" data-check="mission">
+    <div class="mission-head"><span>下回合会发生的坏事 · 全部提前公开</span><span id="target">目标 洗净 ≥ 80%</span></div>
+    <div class="intel" id="intel" data-check="intel"></div>
+    <div class="levels" id="levels" data-check="levels"></div>
+  </section>
+
+  <main class="board-panel" data-check="board-panel">
+    <div class="board-head"><span>车身展开图 · A1 – F5</span><span id="clean">洗净 0%</span></div>
+    <div class="cols"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
+    <div class="board" id="board" data-check="board"></div>
+    <div class="board-notes" data-check="boardNotes">
+      <b>格子图例 · 看徽标再落子</b>
+      <div class="keys"><span>数字 = 湿泥倒计时</span><span>→ = 油膜扩散</span><span>泡 = 泡沫剩余</span><span>鸟 = 下回合落点</span><span>◎ = 失物戒指</span></div>
+      <p id="boardGoal">目标：洗净 ≥ 80%，旋纹 + 水渍 ≤ 2 处，戒指不能被水枪冲走。</p>
+    </div>
+  </main>
+
+  <div class="status" id="status" data-check="status">选一个工具，再点格子；蓝色高亮是这一工具的合法落点。</div>
+
+  <footer class="dock" data-check="dock">
+    <div class="tools" id="tools" data-check="tools"></div>
+    <div class="actions" data-check="actions">
+      <button id="undo">撤销</button>
+      <button id="hinter">提示</button>
+      <button id="endTurn">结束回合 · 预告兑现</button>
+    </div>
+    <div class="log" id="log" data-check="log"><b>回合事件</b></div>
+  </footer>
+
+  <div class="overlay hidden" id="overlay" data-check="overlay"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* S2 脏车战棋：所有危险先预告、再兑现；每回合 3 个行动点。 */
+var COLS=6,ROWS=5,N=COLS*ROWS;
+var TOOLS={
+  jet:   {name:'水枪',ap:1,desc:'冲目标格 + 右边一格'},
+  foam:  {name:'泡沫',ap:1,desc:'给 2×2 上泡沫'},
+  sponge:{name:'海绵',ap:1,desc:'擦掉有泡沫的污渍 / 拾起戒指'},
+  blade: {name:'刮板',ap:2,desc:'整行扫掉浮尘与水渍'}
+};
+var DIRTY=['dust','mud','dry','oil','bird','mark'];
+var LEVELS=[
+  {name:'预告是什么',hint:'湿泥会变干块',target:70,turns:8,
+   rows:['..dd..','.mm..d','d.mm.d','..dd..','..d...'],birdPath:null,sun:false},
+  {name:'油会抹开',hint:'先泡沫再冲油',target:70,turns:9,
+   rows:['..d.o.','.dm..d','d..m.d','.o.d..','..d...'],birdPath:null,sun:false},
+  {name:'别冲走戒指',hint:'戒指要用海绵拾起',target:70,turns:9,
+   rows:['..D...','.d.m.o','d.rm.d','..o.d.','..d...'],birdPath:null,sun:false},
+  {name:'鸟与太阳',hint:'鸟会落下，泡沫易干',target:70,turns:10,
+   rows:['..d.o.','.dm..d','d.rm.d','.o.d..','..d...'],birdPath:[3,16,27,9,22],sun:true,birdEvery:2}
+];
+var CHAR={'.':'clean','d':'dust','m':'mud','D':'dry','o':'oil','r':'ring'};
+var SYM={clean:'✓',dust:'尘',mud:'泥',dry:'干',oil:'油',bird:'鸟',mark:'渍',ring:'◎'};
+
+function makeCell(type,idx){
+  return {type:type,dryIn:type==='mud'?2:0,spread:type==='oil'?1:0,
+          arrow:(idx%2===0?'R':'L'),foam:0,markFlag:false,ringSaved:false};
+}
+function buildGrid(lv){
+  var g=[];
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+    var ch=lv.rows[r][c]||'.';g.push(makeCell(CHAR[ch]||'clean',r*COLS+c));
+  }
+  return g;
+}
+function cloneGrid(g){return g.map(function(c){return Object.assign({},c);});}
+function isDirty(c){return DIRTY.indexOf(c.type)>=0||c.markFlag;}
+function dirtyCount(g){return g.filter(isDirty).length;}
+function defectCount(state){
+  return state.swirls+state.grid.filter(function(c){return c.type==='mark'||c.markFlag;}).length;
+}
+function cleanRate(state){
+  var d=dirtyCount(state.grid);
+  return Math.max(0,Math.min(100,Math.round(100*(1-d/state.initial))));
+}
+function snapshot(state){
+  return {grid:cloneGrid(state.grid),ap:state.ap,turn:state.turn,swirls:state.swirls,
+          ringLost:state.ringLost,ringSaved:state.ringSaved,shadow:state.shadow,
+          log:state.log.slice(),flash:[]};
+}
+function restore(state,s){state.grid=cloneGrid(s.grid);state.ap=s.ap;state.turn=s.turn;state.swirls=s.swirls;
+  state.ringLost=s.ringLost;state.ringSaved=s.ringSaved;state.shadow=s.shadow;state.log=s.log.slice();state.flash=[];}
+function rc(i){return {r:Math.floor(i/COLS),c:i%COLS};}
+function idx(r,c){return r*COLS+c;}
+function coord(i){var p=rc(i);return 'ABCDEF'[p.c]+(p.r+1);}
+function neighbor(i,dir){
+  var p=rc(i),r=p.r,c=p.c;
+  if(dir==='R')c++;else if(dir==='L')c--;else if(dir==='D')r++;else r--;
+  return (r>=0&&r<ROWS&&c>=0&&c<COLS)?idx(r,c):-1;
+}
+
+/* 一次行动的真实规则，返回文字说明 */
+function applyTool(state,tool,i){
+  var g=state.grid,notes=[];
+  if(tool==='jet'){
+    var targets=[i];var right=neighbor(i,'R');if(right>=0)targets.push(right);
+    targets.forEach(function(t){
+      var c=g[t];
+      if(c.type==='ring'){state.ringLost=true;notes.push(coord(t)+' 的戒指被冲走了');return;}
+      if(c.foam>0){c.foam=0;notes.push(coord(t)+' 泡沫被冲掉');}
+      switch(c.type){
+        case 'dust':case 'mud':case 'bird':c.type='clean';notes.push(coord(t)+' 冲净');break;
+        case 'dry':c.type='mud';c.dryIn=2;notes.push(coord(t)+' 干泥泡软成湿泥');break;
+        case 'oil':
+          if(c.foamedForJet){c.type='clean';c.foamedForJet=false;notes.push(coord(t)+' 泡沫包裹的油被冲掉');}
+          else{var to=neighbor(t,c.arrow);if(to>=0&&(g[to].type==='clean'||g[to].type==='dust')){
+            g[to]=makeCell('oil',to);g[to].spread=Math.max(0,c.spread-1);g[to].arrow=c.arrow;
+            notes.push(coord(t)+' 的油抹到了 '+coord(to));}c.spread=Math.max(0,c.spread-1);}
+          break;
+        case 'mark':c.type='clean';notes.push(coord(t)+' 水渍冲掉');break;
+      }
+    });
+  }else if(tool==='foam'){
+    var p=rc(i),list=[];
+    for(var dr=0;dr<2;dr++)for(var dc=0;dc<2;dc++){
+      var rr=p.r+dr,cc=p.c+dc;if(rr<ROWS&&cc<COLS)list.push(idx(rr,cc));
+    }
+    var hit=[];
+    list.forEach(function(t){if(g[t].type==='oil'){g[t].foam=2;g[t].foamedForJet=true;hit.push(t);}});
+    notes.push(hit.length?(hit.map(coord).join('、')+' 的油膜被泡沫包住（2 回合内冲掉）'):'这片区域没有油膜，泡沫没附着');
+  }else if(tool==='sponge'){
+    var c2=g[i];
+    if(c2.type==='ring'){c2.type='clean';state.ringSaved=true;notes.push(coord(i)+' 戒指被拾起，小费 +1');}
+    else if(c2.foam>0){c2.type='clean';c2.foam=0;c2.markFlag=false;c2.foamedForJet=false;notes.push(coord(i)+' 泡沫裹着污渍一起擦掉');}
+    else if(isDirty(c2)||c2.type==='dry'){state.swirls++;notes.push(coord(i)+' 没上泡沫就下海绵，旋纹 +1');}
+    else notes.push(coord(i)+' 本来就是干净的');
+  }else if(tool==='blade'){
+    var row=rc(i).r,n=0;
+    for(var c3=0;c3<COLS;c3++){
+      var t=idx(row,c3),c4=g[t];
+      if(c4.type==='dust'||c4.type==='mark'||c4.type==='bird'){c4.type='clean';n++;}
+      if(c4.foam>0){c4.foam=0;c4.foamedForJet=false;}
+      if(c4.markFlag){c4.markFlag=false;n++;}
+      if(c3===COLS-1&&(c4.type==='mud'||c4.type==='dry')){c4.type='clean';n++;}
+    }
+    notes.push('第 '+(row+1)+' 行刮过，清掉 '+n+' 格；泡沫也被刮掉');
+  }
+  return notes.join('；');
+}
+function legalFor(state,tool,i){
+  var c=state.grid[i];
+  if(tool==='jet')return c.type!=='clean'||c.foam>0;
+  if(tool==='foam')return true;
+  if(tool==='sponge')return c.foam>0||c.type==='ring'||isDirty(c)||c.type==='dry';
+  return true;
+}
+function dangerFor(state,tool,i){
+  var c=state.grid[i];
+  if(tool==='jet')return c.type==='ring'||(c.type==='oil'&&c.foam===0)||i%COLS===0&&c.type==='ring';
+  if(tool==='sponge')return c.foam===0&&c.type!=='ring'&&c.type!=='clean';
+  return false;
+}
+
+/* 提示：按「能净几格 - 代价」给一个建议落点 */
+function hintAction(state){
+  var best=null;
+  Object.keys(TOOLS).forEach(function(tool){
+    if(TOOLS[tool].ap>state.ap)return;
+    for(var i=0;i<N;i++){
+      var s=snapshot(state),g=s.grid,copy={grid:s.grid,ap:s.ap,turn:s.turn,swirls:s.swirls,ringLost:false,ringSaved:s.ringSaved,shadow:s.shadow,log:[],initial:state.initial,flash:[]};
+      var note=applyTool(copy,tool,i);
+      var gain=state.grid.filter(isDirty).length-copy.grid.filter(isDirty).length;
+      var bad=(copy.ringLost?20:0)+(copy.swirls-state.swirls)*3+(copy.grid.filter(function(x){return x.type==='oil'&&x.spread>0;}).length-state.grid.filter(function(x){return x.type==='oil'&&x.spread>0;}).length)*2;
+      var foamBonus=copy.grid.filter(function(x){return x.type==='oil'&&x.foamedForJet;}).length-
+                    state.grid.filter(function(x){return x.type==='oil'&&x.foamedForJet;}).length;
+      var score=gain*3+foamBonus*2.5-bad-TOOLS[tool].ap*0.4;
+      if(score>0&&(!best||score>best.score))best={tool:tool,i:i,score:score,note:note};
+    }
+  });
+  return best;
+}
+
+/* ---------- 状态 ---------- */
+var S={lv:0,turn:1,ap:3,grid:[],initial:1,tool:null,swirls:0,ringLost:false,ringSaved:false,
+        shadow:0,log:[],undo:[],flash:[],phase:'play',banner:'',hint:null,hintTimer:null,unlocked:1,fast:false};
+try{var sv=JSON.parse(localStorage.getItem('bb.style.tactics')||'{}');
+  if(typeof sv.unlocked==='number')S.unlocked=Math.max(1,Math.min(LEVELS.length,sv.unlocked));}catch(e){}
+function save(){try{localStorage.setItem('bb.style.tactics',JSON.stringify({unlocked:S.unlocked}));}catch(e){}}
+var $=function(id){return document.getElementById(id);};
+function level(){return LEVELS[S.lv];}
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function loadLevel(n){
+  S.lv=n;S.turn=1;S.ap=3;S.tool=null;S.swirls=0;S.ringLost=false;S.ringSaved=false;
+  S.shadow=0;S.log=[];S.undo=[];S.flash=[];S.phase='play';S.banner='';S.hint=null;
+  var lv=level();S.grid=buildGrid(lv);S.initial=dirtyCount(S.grid)||1;
+  if(lv.birdPath)S.shadow=lv.birdPath[0];
+  addLog('第 1 回合开始：先看上方预告，再决定这 3 个点花在哪。');
+}
+function addLog(t){S.log.unshift(t);if(S.log.length>6)S.log.pop();}
+
+/* ---------- 渲染 ---------- */
+function intelLines(){
+  var lv=level(),out=[],g=S.grid;
+  var dry=g.filter(function(c){return c.type==='mud'&&c.dryIn>0;});
+  if(dry.length)out.push({t:'湿泥 '+dry.length+' 格：'+Math.min.apply(null,dry.map(function(c){return c.dryIn;}))+' 回合后开始变干块（干块要多冲一次）',k:'1'});
+  var oil=g.filter(function(c){return c.type==='oil'&&c.spread>0;});
+  if(oil.length)out.push({t:'油膜 '+oil.length+' 格：下回合往箭头方向扩；没泡沫直接冲会抹开',k:'2'});
+  var foam=g.filter(function(c){return c.foam>0;});
+  if(foam.length)out.push({t:'泡沫 '+foam.length+' 格：脏面上'+(lv.sun?'本回合':'最多 2 回合')+'不冲掉会晒成水渍',k:'3'});
+  if(lv.birdPath)out.push({t:'鸟的下一回合落点：'+coord(S.shadow)+'（阴影圈已标在格子上）',k:'4'});
+  if(!out.length)out.push({t:'本回合没有会变糟的东西，安心清剩下的污渍',k:'ok'});
+  out.unshift({t:'本关要点：'+lv.hint,k:'!'});
+  return out;
+}
+function badgeFor(i){
+  var c=S.grid[i],lv=level();
+  if(lv.birdPath&&S.shadow===i)return '<span class="badge bird">鸟</span>';
+  if(c.foam>0)return '<span class="badge foam">泡'+c.foam+'</span>';
+  if(c.type==='mud'&&c.dryIn>0)return '<span class="badge">'+c.dryIn+'</span>';
+  if(c.type==='oil'&&c.spread>0)return '<span class="badge">'+(c.arrow==='R'?'→':'←')+'</span>';
+  return '';
+}
+function render(){
+  var lv=level();
+  $('lvTitle').textContent='第 '+(S.lv+1)+' 关 · '+lv.name;
+  $('turn').textContent=S.turn+'/'+lv.turns;
+  $('target').textContent='目标 洗净 ≥ '+lv.target+'%';
+  $('clean').textContent='洗净 '+cleanRate(S)+'% · 事故 '+defectCount(S)+'/2'+(S.ringSaved?' · 戒指已收好':'');
+  $('boardGoal').textContent='目标：洗净 ≥ '+lv.target+'%，旋纹 + 水渍 ≤ 2 处，回合 ≤ '+lv.turns+'；戒指不能被水枪冲走。';
+  $('levels').innerHTML=LEVELS.map(function(l,i){return '<button type="button" data-lv="'+i+'" class="'+(i===S.lv?'on':'')+'" '+(i>=S.unlocked?'disabled':'')+'>L'+(i+1)+(i>=S.unlocked?' 锁':'')+'</button>';}).join('');
+  $('intel').innerHTML=intelLines().map(function(o){return '<div class="'+(o.k==='ok'?'ok':'')+'"><i>'+o.k+'</i><span>'+esc(o.t)+'</span></div>';}).join('');
+  $('board').innerHTML=S.grid.map(function(c,i){
+    var cls='cell t-'+c.type+(c.foam>0?' hasfoam':'')+(S.flash.indexOf(i)>=0?' flash':'')+(S.hint&&S.hint.i===i?' hint':'');
+    if(S.tool){
+      if(dangerFor(S,S.tool,i))cls+=' danger';
+      else if(legalFor(S,S.tool,i))cls+=' legal';
+      else cls+=' dim';
+    }
+    return '<button type="button" class="'+cls+'" data-i="'+i+'" aria-label="'+coord(i)+'">'+
+      '<span class="sym">'+SYM[c.type]+'</span>'+badgeFor(i)+'<span class="coord">'+coord(i)+'</span></button>';
+  }).join('');
+  $('tools').innerHTML=Object.keys(TOOLS).map(function(k){
+    var t=TOOLS[k];
+    return '<button type="button" class="tool '+(S.tool===k?'sel':'')+'" data-tool="'+k+'" '+(t.ap>S.ap?'disabled':'')+'>'+
+      '<b>'+t.name+'</b><small>'+t.ap+' 点</small></button>';
+  }).join('');
+  var st=$('status');
+  if(S.banner){st.className='status bad';st.textContent=S.banner;}
+  else if(S.tool){st.className='status';st.textContent='已选「'+TOOLS[S.tool].name+'」（'+TOOLS[S.tool].ap+' 点）：'+TOOLS[S.tool].desc+'。蓝色可落，红框会出事。';}
+  else{st.className='status';st.textContent='本回合还有 '+S.ap+' 个行动点。选一个工具，再点格子；点「提示」看建议。';}
+  $('log').innerHTML='<b>回合事件 · 行动点 <span class="apdots">'+'●'.repeat(S.ap)+'○'.repeat(3-S.ap)+'</span></b>'+
+    S.log.slice(0,3).map(function(t){return '<div>'+esc(t)+'</div>';}).join('');
+  $('endTurn').textContent=S.phase==='resolve'?'正在兑现预告…':'结束回合 · 预告兑现';
+}
+function setFlash(list){S.flash=list;render();setTimeout(function(){S.flash=[];render();},420);}
+
+/* ---------- 回合结算 ---------- */
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function turnStages(){
+  return [
+    {label:'泥在变干…',run:function(){
+      var hit=[];
+      S.grid.forEach(function(c,i){
+        if(c.type==='mud'&&c.dryIn>0){c.dryIn--;if(c.dryIn===0){c.type='dry';hit.push(i);}}
+      });
+      if(hit.length)addLog(hit.map(coord).join('、')+' 的湿泥变成了干泥块，要多冲一次了。');
+      return hit;
+    }},
+    {label:'油污在扩散…',run:function(){
+      var sources=[];
+      S.grid.forEach(function(c,i){if(c.type==='oil'&&c.spread>0)sources.push({i:i,c:c});});
+      var hit=[];
+      sources.forEach(function(s){
+        var to=neighbor(s.i,s.c.arrow);
+        if(to>=0&&(S.grid[to].type==='clean'||S.grid[to].type==='dust')){
+          S.grid[to]=makeCell('oil',to);S.grid[to].spread=s.c.spread-1;S.grid[to].arrow=s.c.arrow;hit.push(to);
+        }
+        s.c.spread=Math.max(0,s.c.spread-1);hit.push(s.i);
+      });
+      if(hit.length)addLog('油膜扩散：'+sources.map(function(s){return coord(s.i);}).join('、')+' 往箭头方向抹开了。');
+      return hit;
+    }},
+    {label:'泡沫在变干…',run:function(){
+      var hit=[],lv=level();
+      S.grid.forEach(function(c,i){
+        if(c.foam>0){c.foam-=lv.sun?2:1;hit.push(i);
+          if(c.foam<=0){c.foam=0;c.foamedForJet=false;
+            // 只有还脏的面才会把残留泡沫晒成水渍；干净面上的泡沫自己消散
+            if(c.type==='oil'||c.type==='dry'||c.type==='mud'){
+              c.markFlag=true;
+              addLog(coord(i)+' 的泡沫没冲掉，在污渍上晒成了水渍。');
+            }
+          }}
+      });
+      return hit;
+    }},
+    {label:'鸟落下来了…',run:function(){
+      var lv=level();if(!lv.birdPath)return [];
+      if((S.turn-1)%(lv.birdEvery||1)!==0){S.shadow=lv.birdPath[(S.turn)%(lv.birdPath.length)];return [];}
+      var at=S.shadow;
+      if(S.grid[at].type==='clean'||S.grid[at].type==='dust'){S.grid[at]=makeCell('bird',at);}
+      addLog(coord(at)+' 落下鸟粪，下一回合阴影圈移到 '+coord(lv.birdPath[(S.turn)%lv.birdPath.length])+'。');
+      S.shadow=lv.birdPath[(S.turn)%lv.birdPath.length];
+      return [at];
+    }}
+  ];
+}
+function advanceTurn(){
+  S.turn++;S.ap=3;S.phase='play';S.undo=[];
+  addLog('第 '+S.turn+' 回合开始，行动点恢复到 3。');
+}
+async function resolveTurn(){
+  if(S.phase!=='play')return;
+  S.phase='resolve';S.tool=null;
+  var stages=turnStages();
+  for(var s=0;s<stages.length;s++){
+    S.banner=stages[s].label;render();
+    await sleep(S.fast?0:280);
+    var hit=stages[s].run();S.banner='';
+    if(hit.length)setFlash(hit);else render();
+    await sleep(S.fast?0:220);
+  }
+  advanceTurn();render();checkEnd(true);
+}
+function applyTurnNow(){
+  if(S.phase!=='play')return;
+  var stages=turnStages();
+  stages.forEach(function(st){st.run();});
+  advanceTurn();render();return checkEnd(true);
+}
+function checkEnd(afterResolve){
+  var lv=level();
+  if(S.ringLost){finish(false,'戒指被高压水冲走了','戒指要用「海绵」拾起；水枪会同时冲目标格和它右边一格，落点要避开。');return true;}
+  if(defectCount(S)>2){finish(false,'工艺事故超过 2 处','没上泡沫就下海绵会留旋纹，泡沫没及时冲掉会晒成水渍。先用泡沫铺 2×2，再擦或冲。');return true;}
+  if(cleanRate(S)>=lv.target){
+    if(!S.ringSaved&&lv.rows.join('').indexOf('r')>=0){addLog('还有戒指没拾起，先别急着结束。');render();return false;}
+    finish(true,'车身洗到 '+cleanRate(S)+'%','预告全部兑现了，污渍也没有扩散到失控。');return true;
+  }
+  if(afterResolve&&S.turn>lv.turns){finish(false,'回合用尽了','还差 '+(lv.target-cleanRate(S))+' 个百分点。优先处理带数字的湿泥和会扩散的油膜，别把行动点花在已经干净的格子上。');return true;}
+  return false;
+}
+function finish(pass,title,why){
+  var lv=level();
+  if(pass){S.unlocked=Math.max(S.unlocked,Math.min(LEVELS.length,S.lv+2));save();}
+  S.phase='result';
+  openOverlay('<h2>'+(pass?'过关 · '+esc(title):'没过 · '+esc(title))+'</h2>'+
+    '<p class="sub">第 '+(S.lv+1)+' 关 · '+esc(lv.name)+' · 第 '+S.turn+' 回合</p>'+
+    '<div class="reasons"><b>复盘：</b>'+esc(why)+'<br>洗净 '+cleanRate(S)+'% · 旋纹/水渍 '+defectCount(S)+' 处 · 剩余行动点 '+S.ap+'</div>'+
+    '<div class="btns"><button type="button" data-act="retry">'+(pass?'重玩本关':'再试一次')+'</button>'+
+    (pass&&S.lv+1<LEVELS.length?'<button type="button" class="pri" data-act="next">下一关</button>':'')+
+    (pass?'<button type="button" data-act="help">看规则</button>':'')+'</div>');
+  renderLevelsOnly();
+}
+function renderLevelsOnly(){
+  $('levels').innerHTML=LEVELS.map(function(l,i){return '<button type="button" data-lv="'+i+'" class="'+(i===S.lv?'on':'')+'" '+(i>=S.unlocked?'disabled':'')+'>L'+(i+1)+(i>=S.unlocked?' 锁':'')+'</button>';}).join('');
+}
+function openOverlay(html){$('sheet').innerHTML=html;$('overlay').classList.remove('hidden');}
+function closeOverlay(){$('overlay').classList.add('hidden');}
+function showHelp(){
+  openOverlay('<h2>怎么玩 · 脏车战棋</h2><p class="sub">车身摊成 6×5 格。每回合 3 个行动点，所有坏事都提前一格一格标出来，点「结束回合」才兑现。</p>'+
+    '<div class="legend"><span>数字 = 湿泥几回合后变干块</span><span>→ = 油膜扩散方向</span><span>泡2 = 泡沫剩余回合</span><span>鸟 = 下回合落点</span><span>◎ = 失物戒指</span></div>'+
+    '<ul><li><b>水枪</b>：冲目标格和它右边一格；干泥块要先泡软；没泡沫直接冲油膜会把它抹到旁边。</li>'+
+    '<li><b>泡沫</b>：在 2×2 范围内把油膜包住，被包住的油才能冲掉；油膜上的泡沫 2 回合内不冲掉会晒成水渍，其他格子不会挂泡沫。</li>'+
+    '<li><b>海绵</b>：擦掉有泡沫的污渍，或拾起戒指；没泡沫就硬擦会留旋纹。</li>'+
+    '<li><b>刮板</b>：花 2 点，整行扫掉浮尘、鸟粪、水渍，顺带把最右边的泥推下车。</li>'+
+    '<li><b>过关</b>：洗净率达标，旋纹 + 水渍不超过 2 处，戒指不能被冲走。输了会告诉你是哪一步导致的。</li></ul>'+
+    '<div class="btns"><button type="button" class="pri" data-act="close">知道了</button></div>');
+}
+
+/* ---------- 事件 ---------- */
+$('tools').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tool]');if(!b||b.disabled||S.phase!=='play')return;
+  S.tool=S.tool===b.dataset.tool?null:b.dataset.tool;S.hint=null;render();
+});
+$('board').addEventListener('click',function(e){
+  var b=e.target.closest('[data-i]');if(!b||S.phase!=='play')return;
+  var i=+b.dataset.i;
+  if(!S.tool){$('status').className='status bad';$('status').textContent='先选一个工具（下面四个按钮），再点格子。';return;}
+  var t=TOOLS[S.tool];
+  if(t.ap>S.ap){$('status').className='status bad';$('status').textContent='行动点不够了，点「结束回合」。';return;}
+  S.undo.push(snapshot(S));if(S.undo.length>12)S.undo.shift();
+  var note=applyTool(S,S.tool,i);
+  S.ap-=t.ap;addLog('第 '+S.turn+' 回合 · '+t.name+' → '+note);
+  setFlash([i]);
+  render();
+  checkEnd(false);
+});
+$('undo').addEventListener('click',function(){
+  if(S.phase!=='play'||!S.undo.length)return;
+  restore(S,S.undo.pop());addLog('撤销了上一步。');render();
+});
+$('hinter').addEventListener('click',function(){
+  if(S.phase!=='play')return;
+  var h=hintAction(S);
+  if(!h){$('status').className='status';$('status').textContent='暂时没有明显更优的一步，结束回合看看预告兑现。';return;}
+  S.hint=h;S.tool=h.tool;
+  $('status').className='status good';
+  $('status').textContent='建议：用「'+TOOLS[h.tool].name+'」点 '+coord(h.i)+'　'+h.note;
+  render();
+});
+$('endTurn').addEventListener('click',function(){if(S.phase==='play')resolveTurn();});
+$('levels').addEventListener('click',function(e){
+  var b=e.target.closest('[data-lv]');if(!b||b.disabled||S.phase==='resolve')return;
+  closeOverlay();loadLevel(+b.dataset.lv);render();
+});
+$('helpBtn').addEventListener('click',showHelp);
+$('sheet').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act;
+  if(a==='close'){closeOverlay();render();}
+  else if(a==='help'){showHelp();}
+  else if(a==='retry'){closeOverlay();loadLevel(S.lv);render();}
+  else if(a==='next'){closeOverlay();loadLevel(Math.min(LEVELS.length-1,S.lv+1));render();}
+});
+
+window.__styleTactics={
+  state:S,levels:LEVELS,tools:TOOLS,cleanRate:cleanRate,defectCount:defectCount,
+  hint:hintAction,applyTool:applyTool,
+  play:function(tool,i){S.tool=tool;S.undo.push(snapshot(S));var n=applyTool(S,tool,i);S.ap-=TOOLS[tool].ap;addLog(n);render();return n;},
+  endTurn:resolveTurn,loadLevel:function(n){loadLevel(n);render();},checkEnd:checkEnd,
+  setFast:function(v){S.fast=!!v;},applyTurnNow:applyTurnNow,grid:function(){return S.grid;},
+  loadLevelRaw:function(n){loadLevel(n);render();},
+  playRaw:function(tool,i){S.tool=tool;var n=applyTool(S,tool,i);S.ap-=TOOLS[tool].ap;addLog(n);return n;}
+};
+loadLevel(0);render();
+})();
+</script>
+</body>
+</html>
